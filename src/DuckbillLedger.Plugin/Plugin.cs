@@ -1,0 +1,148 @@
+using Dalamud.Game.Command;
+using Dalamud.Interface.Windowing;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using DuckbillLedger.Core;
+using DuckbillLedger.Plugin.Localization;
+using DuckbillLedger.Plugin.UI;
+using DuckbillLedger.Plugin.Diagnostics;
+using DuckbillLedger.Infrastructure.Storage;
+using DuckbillLedger.Plugin.Capture;
+using DuckbillLedger.Plugin.Catalog;
+using DuckbillLedger.Infrastructure.Catalog;
+
+namespace DuckbillLedger.Plugin;
+
+public sealed class Plugin : IDalamudPlugin
+{
+    private const string Command = "/duckbillledger";
+    private const string ShortCommand = "/dbld";
+    private readonly IDalamudPluginInterface pluginInterface;
+    private readonly ICommandManager commands;
+    private readonly IPluginLog log;
+    private readonly UiText text = new();
+    private readonly WindowSystem windows = new("DuckbillLedger");
+    private readonly MainWindow main;
+    private readonly LedgerBrowser browser;
+    private readonly CharacterCapture capture;
+    private readonly AssetNameCache names;
+    private readonly PlaceNames places;
+    private readonly ObservationProbe probe;
+    private readonly DiagnosticsWindow diagnostics;
+    private readonly CommandInfo commandInfo;
+    private readonly bool readOnlyConfiguration;
+    private bool commandRegistered, automaticRecording;
+    private bool shortCommandRegistered;
+    private bool disposed;
+
+    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IPluginLog log,
+        IFramework framework, IPlayerState player, IClientState client, ICondition conditions, IDataManager data, IGameGui gui,
+        IGameInteropProvider interop)
+    {
+        this.pluginInterface = pluginInterface;
+        this.commands = commands;
+        this.log = log;
+
+        var loaded = pluginInterface.GetPluginConfig();
+        var config = loaded as Configuration ?? new Configuration();
+        readOnlyConfiguration = loaded is not null && loaded is not Configuration || !config.HasSupportedVersion;
+        var recovered = !config.Preferences.IsValid;
+        var preferences = config.Preferences.Normalized();
+        text.SetLanguage(preferences.Language);
+
+        probe = new(pluginInterface, framework, player, log);
+        diagnostics = new(text, probe);
+        SqliteRuntime.ConfigureNativeDirectory(pluginInterface.AssemblyLocation.DirectoryName
+            ?? throw new InvalidOperationException("The registered DuckbillLedger plugin directory is unavailable."));
+        var operationLog = log;
+        capture = new(pluginInterface, framework, player, client, conditions, log, pluginInterface.ConfigDirectory.FullName, probe.MarkExternalInventoryUse, data, gui, interop);
+        browser = new(preferences.DefaultHistoryMonths,
+            exception => operationLog.Error(exception, "DuckbillLedger: saved-ledger operation failed"), includeCaptureScope: true,
+            saveAnnotation: capture.SaveAnnotationAsync, saveLink: capture.SaveLinkAsync);
+        var gameNames = new GameAssetNames(data);
+        names = new(gameNames.Lookup, exception => operationLog.Error(exception, "DuckbillLedger: item name lookup failed"));
+        places = new(gameNames.Place, exception => operationLog.Error(exception, "DuckbillLedger: place name lookup failed"));
+        main = new(text, preferences, readOnlyConfiguration, recovered, SavePreferences, OpenDiagnostics, browser, capture, names, places, pluginInterface.ConfigDirectory.FullName);
+        automaticRecording = preferences.AutomaticRecording;
+        commandInfo = new CommandInfo(OnCommand) { HelpMessage = text.Get(TextKey.CommandHelp) };
+
+        try
+        {
+            probe.Initialize();
+            capture.Initialize();
+            // Waits for a loaded character. An unreadable configuration may have turned this off.
+            if (automaticRecording && !readOnlyConfiguration) capture.Request(true);
+            if (!commands.AddHandler(Command, commandInfo))
+                throw new InvalidOperationException("DuckbillLedger command already registered: " + Command);
+            commandRegistered = true;
+            shortCommandRegistered = commands.AddHandler(ShortCommand, commandInfo);
+            if (!shortCommandRegistered) log.Warning("DuckbillLedger: alias {Command} is already registered; use {Primary}", ShortCommand, Command);
+            windows.AddWindow(main);
+            windows.AddWindow(diagnostics);
+            pluginInterface.UiBuilder.Draw += Draw;
+            pluginInterface.UiBuilder.OpenMainUi += OpenMain;
+            pluginInterface.UiBuilder.OpenConfigUi += OpenSettings;
+            if (readOnlyConfiguration) log.Warning("DuckbillLedger: unsupported configuration; preferences are read-only");
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    private void OnCommand(string command, string arguments)
+    {
+        if (disposed) return;
+        if (arguments.Trim().Equals("config", StringComparison.OrdinalIgnoreCase)) main.OpenSettings();
+        else if (arguments.Trim().Equals("probe", StringComparison.OrdinalIgnoreCase)) OpenDiagnostics();
+        else main.IsOpen = !main.IsOpen;
+    }
+
+    private void OpenMain() { if (!disposed) main.IsOpen = true; }
+    private void OpenSettings() { if (!disposed) main.OpenSettings(); }
+    private void OpenDiagnostics() { if (!disposed) diagnostics.IsOpen = true; }
+    private void Draw()
+    {
+        if (disposed) return;
+        using var theme = main.BeginTheme();
+        windows.Draw();
+    }
+
+    private bool SavePreferences(Preferences preferences)
+    {
+        if (disposed || readOnlyConfiguration || !preferences.IsValid) return false;
+        try
+        {
+            pluginInterface.SavePluginConfig(Configuration.From(preferences));
+            text.SetLanguage(preferences.Language);
+            if (preferences.AutomaticRecording != automaticRecording) capture.Request(automaticRecording = preferences.AutomaticRecording);
+            commandInfo.HelpMessage = text.Get(TextKey.CommandHelp);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            log.Error(exception, "DuckbillLedger: preference save failed");
+            return false;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        pluginInterface.UiBuilder.Draw -= Draw;
+        pluginInterface.UiBuilder.OpenMainUi -= OpenMain;
+        pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
+        probe.Dispose();
+        capture.Dispose();
+        // Owned jobs finish cancellation/drain with managed values and their SQLite connections.
+        _ = browser.StopAsync();
+        _ = main.StopAssetBrowsingAsync();
+        _ = names.DisposeAsync();
+        _ = places.DisposeAsync();
+        if (shortCommandRegistered) commands.RemoveHandler(ShortCommand);
+        if (commandRegistered) commands.RemoveHandler(Command);
+        windows.RemoveAllWindows();
+    }
+}

@@ -1,0 +1,953 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CommandHelp" xml:space="preserve"><value>길 내역을 엽니다. /dbld config는 설정을 엽니다.</value></data>
+  <data name="MainTitle" xml:space="preserve"><value>DuckbillLedger 베타</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>DuckbillLedger · 설정</value></data>
+  <data name="ScaffoldNotice" xml:space="preserve"><value>개발용 빌드입니다. 화면 이동·설정과 선택적으로 켜는 읽기 전용 M0 진단을 제공합니다. 원장 저장과 거래 확정 분류는 아직 연결되지 않았습니다.</value></data>
+  <data name="CollectionNotConnected" xml:space="preserve"><value>원장 수집 미연결</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>대시보드</value></data>
+  <data name="Timeline" xml:space="preserve"><value>전체 내역</value></data>
+  <data name="Assets" xml:space="preserve"><value>아이템·재화</value></data>
+  <data name="Locations" xml:space="preserve"><value>보관 위치</value></data>
+  <data name="Statistics" xml:space="preserve"><value>통계</value></data>
+  <data name="DashboardPending" xml:space="preserve"><value>관측 계약 검증 후 확인된 보유량, 기간별 흐름과 수집 범위를 표시할 영역입니다.</value></data>
+  <data name="TimelinePending" xml:space="preserve"><value>기록 연결 후 개별 사건과 펼칠 수 있는 묶음을 조회할 영역입니다.</value></data>
+  <data name="AssetsPending" xml:space="preserve"><value>아이템·재화별 수량과 보관 위치 분포, 관련 내역을 조회할 영역입니다.</value></data>
+  <data name="LocationsPending" xml:space="preserve"><value>개인 보관 위치별 마지막 확인 시각과 수집 상태를 표시할 영역입니다.</value></data>
+  <data name="StatisticsPending" xml:space="preserve"><value>통계는 기록된 사건을 필요할 때 계산합니다. 아직 표시할 합계가 없습니다.</value></data>
+  <data name="OpenSettings" xml:space="preserve"><value>설정</value></data>
+  <data name="Language" xml:space="preserve"><value>표시 언어</value></data>
+  <data name="DefaultHistoryMonths" xml:space="preserve"><value>‘최근 몇 개월’ 메뉴의 개월 수</value></data>
+  <data name="MonthsBounds" xml:space="preserve"><value>1~120개월을 입력하세요.</value></data>
+  <data name="LongRangeNotice" xml:space="preserve"><value>기간이 길면 화면을 여는 데 시간이 더 걸릴 수 있습니다.</value></data>
+  <data name="RetentionNotice" xml:space="preserve"><value>기록은 무기한 보존하도록 기획되어 있습니다. 기본 조회 기간은 오래된 기록을 삭제하지 않습니다.</value></data>
+  <data name="Save" xml:space="preserve"><value>저장</value></data>
+  <data name="Saved" xml:space="preserve"><value>설정을 저장했습니다.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>설정을 저장하지 못했습니다. 이전 설정을 유지합니다.</value></data>
+  <data name="UnsupportedConfiguration" xml:space="preserve"><value>더 새로운 버전에서 만든 설정이라 바꿀 수 없습니다. 기존 파일은 그대로 둡니다.</value></data>
+  <data name="RecoveredPreferences" xml:space="preserve"><value>올바르지 않은 설정이 있어 기본값으로 바꿔 표시합니다.</value></data>
+  <data name="OpenDiagnostics" xml:space="preserve"><value>관측 진단(M0)</value></data>
+  <data name="ProbeTitle" xml:space="preserve"><value>DuckbillLedger · M0 관측 진단</value></data>
+  <data name="ProbeIntro" xml:space="preserve"><value>읽기 전용 진단 표본은 제한된 메모리에만 둡니다. 집사 전환 가드는 후보별 미확정 차분을 보관하며, 수신 증거가 없어 거래로 확정하지 않습니다. 원장은 저장하지 않습니다. 이 화면을 닫아도 진행 중인 측정은 계속됩니다.</value></data>
+  <data name="ProbeSteps" xml:space="preserve"><value>재로드 후 기준 측정을 약 20초 진행한 다음 관측을 시작하세요. 가방 이동·분리/합침, 소액 구매, 집사 전환을 해본 뒤 중지하고 표본을 복사하세요.</value></data>
+  <data name="ProbeBaseline" xml:space="preserve"><value>1. 기준 측정</value></data>
+  <data name="ProbeObserve" xml:space="preserve"><value>2. 관측 시작</value></data>
+  <data name="ProbeStop" xml:space="preserve"><value>중지</value></data>
+  <data name="ProbeModeStopped" xml:space="preserve"><value>측정 중지 상태입니다.</value></data>
+  <data name="ProbeModeBaseline" xml:space="preserve"><value>인벤토리 서비스를 새로 요청하지 않고 Framework 갱신 간격을 측정 중입니다.</value></data>
+  <data name="ProbeModeObserve" xml:space="preserve"><value>선택한 인벤토리 변화·집사 후보·한국 로그 후보를 관측 중입니다.</value></data>
+  <data name="ProbeResidentNotice" xml:space="preserve"><value>진단 관측 또는 본체 기록을 시작하면 인벤토리 서비스는 언로드까지 남습니다. 중지는 우리 구독만 해제합니다. 깨끗한 기준은 재로드 후 본체 기록을 켜기 전에 측정하세요. 다른 플러그인도 서비스를 사용 중일 수 있습니다.</value></data>
+  <data name="ProbeMetricsNotice" xml:space="preserve"><value>Frame은 전체 Framework 간격, Own은 우리 측정 구간입니다. 최근 통계의 집계 구간은 서로 다를 수 있으며 RunMax와 Peak는 전체 측정의 큰 지연을 보존합니다. Loaded/Added만으로 최신 소유 데이터나 획득을 확정하지 않습니다.</value></data>
+  <data name="ProbeRefresh" xml:space="preserve"><value>표본 새로고침</value></data>
+  <data name="ProbeCopy" xml:space="preserve"><value>표본 복사</value></data>
+  <data name="ProbeCopied" xml:space="preserve"><value>복사했습니다.</value></data>
+  <data name="DataSource" xml:space="preserve"><value>데이터 원본</value></data>
+  <data name="OfflineNotice" xml:space="preserve"><value>합성 표본은 별도 오프라인 DB를 사용합니다. 실제 기록은 위의 본체 기록 시작과 현재 캐릭터 원장 열기를 사용하세요.</value></data>
+  <data name="CreateOffline" xml:space="preserve"><value>오프라인 표본 생성·열기</value></data>
+  <data name="DatabasePath" xml:space="preserve"><value>DB 절대 경로</value></data>
+  <data name="CharacterId" xml:space="preserve"><value>캐릭터 ContentId (16자리 16진수)</value></data>
+  <data name="OfflineDatabase" xml:space="preserve"><value>오프라인 테스트 DB</value></data>
+  <data name="OpenDatabase" xml:space="preserve"><value>저장된 DB 열기</value></data>
+  <data name="InvalidFilter" xml:space="preserve"><value>경로·식별자·기간·필터를 확인하세요.</value></data>
+  <data name="Working" xml:space="preserve"><value>처리 중…</value></data>
+  <data name="CancelOperation" xml:space="preserve"><value>취소</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>작업 실패:</value></data>
+  <data name="Backup" xml:space="preserve"><value>백업 만들기</value></data>
+  <data name="OfflineActive" xml:space="preserve"><value>오프라인 합성 자료 ·</value></data>
+  <data name="SavedDatabase" xml:space="preserve"><value>저장된 캐릭터 자료 ·</value></data>
+  <data name="DataManagement" xml:space="preserve"><value>데이터 관리</value></data>
+  <data name="Filters" xml:space="preserve"><value>기간·필터</value></data>
+  <data name="RecordTimeBasis" xml:space="preserve"><value>기간 집계는 기록 시각 기준입니다. 실제 발생 시각을 모르면 미확인으로 남습니다.</value></data>
+  <data name="Today" xml:space="preserve"><value>오늘</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>최근 7일</value></data>
+  <data name="DefaultPeriod" xml:space="preserve"><value>설정된 기본 기간</value></data>
+  <data name="AllTime" xml:space="preserve"><value>전체 기간</value></data>
+  <data name="FromLocal" xml:space="preserve"><value>시작 (현지 시각, 포함)</value></data>
+  <data name="ToLocal" xml:space="preserve"><value>종료 (현지 시각, 제외)</value></data>
+  <data name="ItemFilter" xml:space="preserve"><value>아이템 ID (빈칸=전체)</value></data>
+  <data name="DomainFilter" xml:space="preserve"><value>위치 키 (빈칸=전체)</value></data>
+  <data name="CauseConfidence" xml:space="preserve"><value>원인 확신</value></data>
+  <data name="Any" xml:space="preserve"><value>전체</value></data>
+  <data name="Unclassified" xml:space="preserve"><value>미분류</value></data>
+  <data name="Estimated" xml:space="preserve"><value>추정</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>확정</value></data>
+  <data name="GapsOnly" xml:space="preserve"><value>공백·미적용 수량만</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>필터 적용</value></data>
+  <data name="Refresh" xml:space="preserve"><value>새로고침</value></data>
+  <data name="ReadOnlyStorage" xml:space="preserve"><value>저장 상태: 저장된 DB 조회 중 · 게임 기록 작업자 미연결</value></data>
+  <data name="LastSaved" xml:space="preserve"><value>마지막 저장 시각:</value></data>
+  <data name="Unknown" xml:space="preserve"><value>미확인</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>마지막 세션 종료:</value></data>
+  <data name="Clean" xml:space="preserve"><value>정상 종료</value></data>
+  <data name="Unclean" xml:space="preserve"><value>정상 종료 표시 없음·미확인</value></data>
+  <data name="ConfirmedOnly" xml:space="preserve"><value>합계에는 수량이 검증되고 원인이 확정된 흐름을 반영합니다. 시작 잔고·내부 이동·미확정 근거는 제외합니다.</value></data>
+  <data name="UnconfirmedCount" xml:space="preserve"><value>미확정 흐름 항목</value></data>
+  <data name="UnverifiedCount" xml:space="preserve"><value>미적용 수량 항목</value></data>
+  <data name="RecentRecords" xml:space="preserve"><value>최근 기록</value></data>
+  <data name="NoConfirmedFlows" xml:space="preserve"><value>이 기간에 확정된 흐름이 없습니다.</value></data>
+  <data name="Acquired" xml:space="preserve"><value>획득·수입</value></data>
+  <data name="Expended" xml:space="preserve"><value>사용·지출</value></data>
+  <data name="Conversion" xml:space="preserve"><value>변환</value></data>
+  <data name="RelatedHistory" xml:space="preserve"><value>관련 내역</value></data>
+  <data name="NarrowFilter" xml:space="preserve"><value>더 보려면 아이템·위치·기간 필터를 좁혀 주세요.</value></data>
+  <data name="HoldingsNotice" xml:space="preserve"><value>마지막 확인 보유량은 기간 필터와 독립입니다. 관측한 위치만 표시하며, 공백·미확인 위치는 0이 아닙니다.</value></data>
+  <data name="NoObservedHoldings" xml:space="preserve"><value>검증된 보유량 표본이 없습니다.</value></data>
+  <data name="NoRecords" xml:space="preserve"><value>필터에 해당하는 기록이 없습니다.</value></data>
+  <data name="MoreRecords" xml:space="preserve"><value>다음 200개</value></data>
+  <data name="OccurredAt" xml:space="preserve"><value>실제 발생 시각</value></data>
+  <data name="Contract" xml:space="preserve"><value>관측 계약</value></data>
+  <data name="VerifiedAssertion" xml:space="preserve"><value>검증 주장·실제 적용 판정은 위 근거 확인</value></data>
+  <data name="Unverified" xml:space="preserve"><value>미확정</value></data>
+  <data name="LastKnown" xml:space="preserve"><value>마지막 확인</value></data>
+  <data name="CoverageGap" xml:space="preserve"><value>관측 공백·재대조 필요</value></data>
+  <data name="DataNotice" xml:space="preserve"><value>CSV는 현재 필터를 적용한 원본 기록 단위이며 묶음 보기와 행 수가 다를 수 있습니다. 분석용이며 복원용 백업이 아닙니다. DB 백업은 저장이 끝난 상태와 파일 해시 목록을 포함합니다. 설정은 참고용으로 포함하며 복원 시 자동 적용하지 않습니다.</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>내역 CSV 저장</value></data>
+  <data name="BackupDirectory" xml:space="preserve"><value>되돌릴 백업 폴더</value></data>
+  <data name="PreviewRestore" xml:space="preserve"><value>백업 확인</value></data>
+  <data name="RestoreNotice" xml:space="preserve"><value>원본을 보존하고 이 백업으로 DB를 교체합니다:</value></data>
+  <data name="RemovedRecords" xml:space="preserve"><value>복원 시 사라지는 기록</value></data>
+  <data name="ApplyRestore" xml:space="preserve"><value>이 백업으로 되돌리기</value></data>
+  <data name="ConfirmedEmpty" xml:space="preserve"><value>확인된 위치에 이 필터의 보유 항목이 없습니다.</value></data>
+  <data name="AppliedPeriod" xml:space="preserve"><value>적용된 조회 기간 (기록 시각·현지)</value></data>
+  <data name="CaptureNotice" xml:space="preserve"><value>본체 가방·길·크리스탈·착용·장비함·등록 재화 10종·중요 아이템을 기록합니다. 추억의 보관함·환상의 옷장은 평소 이용으로 게임이 내용을 로드한 뒤 관측하며, 로드 전은 미확인입니다. 의상 세트는 실제 열린 조각만 셉니다. 장비 속성은 가방·장비함도 포함합니다. 새 영역·원인은 게임 확인 대기입니다. 시작 잔고는 수입이 아니며 미분류 증감은 확정 합계에서 제외됩니다. 화면을 닫아도 기록합니다. 집사·다른 보관함은 수집하지 않습니다.</value></data>
+  <data name="StartRecording" xml:space="preserve"><value>본체 기록 시작</value></data>
+  <data name="StopRecording" xml:space="preserve"><value>기록 중지·저장</value></data>
+  <data name="OpenCurrentLedger" xml:space="preserve"><value>현재 캐릭터 원장 열기</value></data>
+  <data name="RecordingOpening" xml:space="preserve"><value>캐릭터 DB를 여는 중 — 기준 보유량 대기</value></data>
+  <data name="RecordingClosing" xml:space="preserve"><value>기록 작업자 종료·저장 중</value></data>
+  <data name="RecordingActive" xml:space="preserve"><value>기록 중</value></data>
+  <data name="RecordingWaiting" xml:space="preserve"><value>로그인·캐릭터 준비 대기</value></data>
+  <data name="RecordingStopped" xml:space="preserve"><value>기록 중지됨 — 재로드 후에는 직접 시작하세요</value></data>
+  <data name="CaptureCoverage" xml:space="preserve"><value>가방 / 길 / 크리스탈 / 착용 관측</value></data>
+  <data name="CaptureReads" xml:space="preserve"><value>조회</value></data>
+  <data name="CaptureSaved" xml:space="preserve"><value>저장 완료</value></data>
+  <data name="CapturePending" xml:space="preserve"><value>미저장</value></data>
+  <data name="CaptureRejected" xml:space="preserve"><value>큐 거부</value></data>
+  <data name="CaptureGaps" xml:space="preserve"><value>공백</value></data>
+  <data name="UnsavedRecording" xml:space="preserve"><value>지난번 기록의 마지막 부분이 저장되지 않았을 수 있습니다.</value></data>
+  <data name="CauseMailReceived" xml:space="preserve"><value>우편 수령</value></data>
+  <data name="CauseItemExchange" xml:space="preserve"><value>아이템 교환</value></data>
+  <data name="CauseItemDiscard" xml:space="preserve"><value>버리기</value></data>
+  <data name="CauseCraftResult" xml:space="preserve"><value>제작 결과물</value></data>
+  <data name="CauseCrafting" xml:space="preserve"><value>제작 (재료·결과)</value></data>
+  <data name="CauseMateriaMeld" xml:space="preserve"><value>마테리아 장착 소모 (실패분 포함)</value></data>
+  <data name="CauseMateriaLoss" xml:space="preserve"><value>장착 실패 마테리아 손실</value></data>
+  <data name="CauseDyeUse" xml:space="preserve"><value>염색 재료 사용</value></data>
+  <data name="CauseItemHandedOver" xml:space="preserve"><value>건네줌</value></data>
+  <data name="CauseDesynthesisInput" xml:space="preserve"><value>분해 투입물</value></data>
+  <data name="CauseDesynthesisResult" xml:space="preserve"><value>분해 결과 알림</value></data>
+  <data name="CauseReductionResult" xml:space="preserve"><value>정제 결과 알림</value></data>
+  <data name="CauseReductionInput" xml:space="preserve"><value>에테르 정제 투입물</value></data>
+  <data name="CauseMateriaExtraction" xml:space="preserve"><value>마테리아 정제 결과물</value></data>
+  <data name="CauseItemUse" xml:space="preserve"><value>사용</value></data>
+  <data name="CauseItemObtained" xml:space="preserve"><value>획득</value></data>
+  <data name="CauseNpcSale" xml:space="preserve"><value>NPC 판매</value></data>
+  <data name="CauseNpcPurchase" xml:space="preserve"><value>NPC 구매</value></data>
+  <data name="CauseMatching" xml:space="preserve"><value>원인 분류</value></data>
+  <data name="CauseContracts" xml:space="preserve"><value>로그 계약</value></data>
+  <data name="CauseMatched" xml:space="preserve"><value>대조됨</value></data>
+  <data name="CausePending" xml:space="preserve"><value>수량/로그 대기</value></data>
+  <data name="CauseAmbiguous" xml:space="preserve"><value>모호</value></data>
+  <data name="CauseUnmatched" xml:space="preserve"><value>불일치</value></data>
+  <data name="CauseDropped" xml:space="preserve"><value>대조 누락/콜백 생략</value></data>
+  <data name="CauseLogEvidence" xml:space="preserve"><value>원인 로그 근거</value></data>
+  <data name="CauseQuantityLink" xml:space="preserve"><value>수량/로그 원본</value></data>
+  <data name="RawHistory" xml:space="preserve"><value>원본 내역 보기</value></data>
+  <data name="GroupedHistoryNotice" xml:space="preserve"><value>원본 ID로 연결된 수량·로그·분류를 묶어 표시합니다. 필터에 맞는 묶음의 전체 변화와 근거를 보여주며, 한 관측에 여러 동작이 섞일 수 있습니다.</value></data>
+  <data name="StartingHoldings" xml:space="preserve"><value>시작 보유량</value></data>
+  <data name="QuantityChange" xml:space="preserve"><value>수량 변화</value></data>
+  <data name="AdditionalChanges" xml:space="preserve"><value>추가·미분류 변화 포함</value></data>
+  <data name="UnappliedChanges" xml:space="preserve"><value>공백·미적용 포함</value></data>
+  <data name="AssetTotalsNotice" xml:space="preserve"><value>합계는 기간과 독립된 마지막 확인 보유량입니다. 확인된 관측 위치만 더하며, 공백·미확정 위치의 마지막 값은 펼쳐서 따로 표시합니다. 다른 미관측 보관함을 포함한 전체 소유량은 아닙니다.</value></data>
+  <data name="KnownLocationTotal" xml:space="preserve"><value>확인 위치 합계</value></data>
+  <data name="IncompleteCoverage" xml:space="preserve"><value>범위 불완전</value></data>
+  <data name="LocationBreakdown" xml:space="preserve"><value>위치별 마지막 값</value></data>
+  <data name="Collectability" xml:space="preserve"><value>소장 가치</value></data>
+  <data name="CabinetLocation" xml:space="preserve"><value>추억의 보관함</value></data>
+  <data name="DresserLocation" xml:space="preserve"><value>환상의 옷장 (보유 조각)</value></data>
+  <data name="BagLocation" xml:space="preserve"><value>가방</value></data>
+  <data name="WalletLocation" xml:space="preserve"><value>내 캐릭터</value></data>
+  <data name="ActivityEvidence" xml:space="preserve"><value>원본 근거 수:</value></data>
+  <data name="FlowTransfer" xml:space="preserve"><value>이동</value></data>
+  <data name="ShowAllRecords" xml:space="preserve"><value>전체 보기</value></data>
+  <data name="ResetFiltersHint" xml:space="preserve"><value>아이템·위치·원인 확신·공백 조건을 해제합니다. 적용된 조회 기간은 유지합니다.</value></data>
+  <data name="ActiveFilters" xml:space="preserve"><value>적용 조건</value></data>
+  <data name="LiveHoldingsNotice" xml:space="preserve"><value>이 탭은 저장된 변경을 보통 2초 간격으로 자동 갱신합니다. 기록이 많아 읽는 데 오래 걸리면 간격을 최대 15초까지 늘립니다. 새 기준 수량이 확인·저장되기 전의 공백은 불완전으로 남습니다.</value></data>
+  <data name="RetainerEvidenceTitle" xml:space="preserve"><value>집사 연결 진단</value></data>
+  <data name="RetainerEvidenceNotice" xml:space="preserve"><value>본체 기록 중 선택 집사의 ID별 아이템 검색 캐시와 실제 컨테이너를 대조합니다. ValuesMatch·CurrentSessionCache는 이번 전체 수신 완료 증명이 아닙니다. 진단 전용이며 집사 잔고·수입으로 저장하지 않습니다. 복사본은 ID 대신 별칭을 쓰며 최근 전환 최대 16개만 포함합니다.</value></data>
+  <data name="RetainerEvidenceWaiting" xml:space="preserve"><value>본체 기록 중 관측을 기다리고 있습니다.</value></data>
+  <data name="RetainerEvidenceCopy" xml:space="preserve"><value>집사 진단 복사</value></data>
+  <data name="RetainerReceiveNotice" xml:space="preserve"><value>선택 수신 진단(기본 꺼짐): 기존 소지품 수신 함수 4곳을 관찰합니다. 집사 화면을 열기 전에 시작하세요. 후보/메뉴 문맥과 관측 슬롯 수는 패킷 소유자나 전체 수신 완료 증명이 아닙니다. 화면을 닫아도 유지되며 본체 기록 중지·문맥 이탈 때 종료합니다. 잔고로 기록하지 않습니다.</value></data>
+  <data name="RetainerReceiveStart" xml:space="preserve"><value>집사 수신 진단 시작</value></data>
+  <data name="RetainerReceiveStop" xml:space="preserve"><value>집사 수신 진단 중지</value></data>
+  <data name="RetainerReceiveCopy" xml:space="preserve"><value>진단 전체 복사</value></data>
+  <data name="CrystalLocation" xml:space="preserve"><value>크리스탈</value></data>
+  <data name="EquippedLocation" xml:space="preserve"><value>착용 장비</value></data>
+  <data name="ArmouryLocation" xml:space="preserve"><value>장비함</value></data>
+  <data name="GearMainHand" xml:space="preserve"><value>주무기</value></data>
+  <data name="GearOffHand" xml:space="preserve"><value>보조무기</value></data>
+  <data name="GearHead" xml:space="preserve"><value>머리</value></data>
+  <data name="GearBody" xml:space="preserve"><value>몸통</value></data>
+  <data name="GearHands" xml:space="preserve"><value>손</value></data>
+  <data name="GearLegs" xml:space="preserve"><value>다리</value></data>
+  <data name="GearFeet" xml:space="preserve"><value>발</value></data>
+  <data name="GearEars" xml:space="preserve"><value>귀</value></data>
+  <data name="GearNeck" xml:space="preserve"><value>목</value></data>
+  <data name="GearWrists" xml:space="preserve"><value>손목</value></data>
+  <data name="GearRings" xml:space="preserve"><value>반지</value></data>
+  <data name="GearSoulCrystal" xml:space="preserve"><value>소울 크리스탈</value></data>
+  <data name="CurrencyWallet" xml:space="preserve"><value>화폐</value></data>
+  <data name="CurrencyContracts" xml:space="preserve"><value>재화 계약</value></data>
+  <data name="CurrencyHoldings" xml:space="preserve"><value>마지막 확인 재화 보유량</value></data>
+  <data name="PeriodConfirmedFlows" xml:space="preserve"><value>조회 기간의 확정 획득·사용</value></data>
+  <data name="CurrencySupportNotice" xml:space="preserve"><value>군표 3종·명예 점수·동맹 휘장·MGP와 시학·천도·수리·기억 석판을 등록합니다. 석판은 시트의 유일한 슬롯과 로드된 실제 행·보유량 조회값이 일치해야 관측됩니다. 미확인·불일치는 0이 아닙니다. 추가 수집은 게임 실측 대기입니다.</value></data>
+  <data name="KeyItemsLocation" xml:space="preserve"><value>중요 아이템</value></data>
+  <data name="ScopeTitle" xml:space="preserve"><value>수집 범위와 저장된 수량 관측 상태</value></data>
+  <data name="ScopeNotice" xml:space="preserve"><value>현재 버전이 지원하는 본체 영역의 저장된 수량 관측 상태입니다. 기간·아이템 필터와 별개이며 집사 등 미지원 영역은 지원 개수에 포함하지 않습니다. 마지막 확인은 서버 전체 수신 완료나 현재 실시간 값의 증명이 아닙니다.</value></data>
+  <data name="ScopeSupported" xml:space="preserve"><value>현재 지원 영역</value></data>
+  <data name="ScopeFiltered" xml:space="preserve"><value>선택한 위치의 저장된 수량 관측 상태입니다. 기간·아이템 필터와 별개이며 다른 위치의 상태를 미관측으로 바꾸지 않습니다.</value></data>
+  <data name="NeverObserved" xml:space="preserve"><value>수량 미관측</value></data>
+  <data name="NeverObservedNotice" xml:space="preserve"><value>저장된 수량 관측이 없어 잔고를 확인할 수 없습니다. 비어 있거나 0이라는 뜻이 아닙니다. 관련 내역에서 별도로 남은 흐름 근거를 조회할 수 있습니다.</value></data>
+  <data name="ScopeOutsideRegistry" xml:space="preserve"><value>현재 지원 등록 외 영역</value></data>
+  <data name="ScopeAdditional" xml:space="preserve"><value>등록 외 저장 영역</value></data>
+  <data name="RecordingRetry" xml:space="preserve"><value>저장이 늦어지고 있습니다. 자동으로 다시 시도합니다.</value></data>
+  <data name="LastDataOutput" xml:space="preserve"><value>저장 완료</value></data>
+  <data name="CopyOutputPath" xml:space="preserve"><value>경로 복사</value></data>
+  <data name="UseBackup" xml:space="preserve"><value>이 백업 선택</value></data>
+  <data name="BackupListNotice" xml:space="preserve"><value>지금 보는 캐릭터의 백업만 보입니다. 되돌리기 전에 내용을 검사하고, 사라질 기록 수를 먼저 보여 줍니다.</value></data>
+  <data name="RefreshBackups" xml:space="preserve"><value>백업 목록 보기</value></data>
+  <data name="BackupScanCount" xml:space="preserve"><value>조회 폴더</value></data>
+  <data name="BackupExcluded" xml:space="preserve"><value>다른 캐릭터·자료 종류 제외</value></data>
+  <data name="BackupSkipped" xml:space="preserve"><value>임시·연결 폴더 제외</value></data>
+  <data name="BackupListTruncated" xml:space="preserve"><value>조회 한도에 도달한 부분 목록입니다. 전체 폴더 중 최신 백업이라는 보장은 없습니다. 필요한 백업 폴더를 아래에 직접 입력할 수도 있습니다.</value></data>
+  <data name="NoBackupCandidates" xml:space="preserve"><value>저장된 백업이 없습니다.</value></data>
+  <data name="BackupCandidate" xml:space="preserve"><value>검사 전</value></data>
+  <data name="BackupDifferentDataset" xml:space="preserve"><value>다른 기록의 백업</value></data>
+  <data name="BackupUnsupported" xml:space="preserve"><value>지원하지 않는 형식</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>백업이 온전하지 않음</value></data>
+  <data name="ValidatedRestoreSource" xml:space="preserve"><value>확인한 백업:</value></data>
+  <data name="StopBeforeRestore" xml:space="preserve"><value>기록을 일시 중지한 뒤 되돌릴 수 있습니다.</value></data>
+  <data name="PreservedOriginalPath" xml:space="preserve"><value>교체 전 원본 보존 파일</value></data>
+  <data name="NextHistoryWindow" xml:space="preserve"><value>다음 구간 계속 보기</value></data>
+  <data name="FirstHistoryPage" xml:space="preserve"><value>같은 조회의 처음 200개</value></data>
+  <data name="HistoryVisibleRange" xml:space="preserve"><value>표시 중인 기록</value></data>
+  <data name="HistoryWindowNotice" xml:space="preserve"><value>최대 2,000행을 유지합니다. 다음 구간은 같은 저장 조회 범위의 다음 200개로 화면을 교체합니다. 처음 200개로 돌아갈 수 있고, 새 기록은 새로고침으로 조회합니다.</value></data>
+  <data name="AssetSearch" xml:space="preserve"><value>보유 아이템 이름 또는 ID</value></data>
+  <data name="AssetSearchClear" xml:space="preserve"><value>검색 해제</value></data>
+  <data name="AssetPagePrevious" xml:space="preserve"><value>이전 보유 목록</value></data>
+  <data name="AssetPageNext" xml:space="preserve"><value>다음 보유 목록</value></data>
+  <data name="AssetMatches" xml:space="preserve"><value>검색 일치 / 저장 자산</value></data>
+  <data name="AssetNamesLoading" xml:space="preserve"><value>저장된 보유 목록과 표시 이름을 준비하는 중…</value></data>
+  <data name="AssetSearchNotice" xml:space="preserve"><value>현재 조회의 마지막 확인 보유 목록을 검색합니다. 숫자는 정확한 아이템 ID, 이름은 표시·저장 이름의 부분 일치입니다. 원장 필터와 기간 집계는 바꾸지 않습니다.</value></data>
+  <data name="OfflineViewBadge" xml:space="preserve"><value>오프라인 합성 자료 · 실제 캐릭터 보유량이 아닙니다.</value></data>
+  <data name="CharacterViewBadge" xml:space="preserve"><value>저장된 캐릭터 원장 · 이 탭은 저장된 관측을 조회합니다.</value></data>
+  <data name="NoNarrowingConditions" xml:space="preserve"><value>원장 필터: 아이템·위치·확신·공백 제한 없음. 내역·흐름에는 선택한 기간이 적용됩니다.</value></data>
+  <data name="CopySupportStatus" xml:space="preserve"><value>상태 복사</value></data>
+  <data name="SupportStatusNotice" xml:space="preserve"><value>현재 관리된 기록·조회 상태를 복사합니다. 큐·관측 범위·필터 여부를 포함하며 DB 경로·캐릭터 ID·검색 문구·아이템 내용은 제외합니다. 게임이나 DB를 추가로 읽지 않습니다.</value></data>
+  <data name="ListStoredLedgers" xml:space="preserve"><value>저장된 캐릭터 원장 목록</value></data>
+  <data name="StoredLedgerListNotice" xml:space="preserve"><value>캐릭터 원장 폴더의 메타데이터를 읽기 전용으로 확인한 후보입니다. 합성 DB는 제외합니다. 열 때 기존 조회 검증을 다시 거치며 전체 무결성 검사 결과는 아닙니다.</value></data>
+  <data name="StoredLedgerScan" xml:space="preserve"><value>확인한 캐릭터 폴더</value></data>
+  <data name="StoredLedgerListTruncated" xml:space="preserve"><value>일부 목록입니다. 최대 256개 폴더를 확인하고 후보 100개를 표시하며, 제한 밖의 최신 파일이 빠질 수 있습니다. 직접 경로 입력은 계속 사용할 수 있습니다.</value></data>
+  <data name="NoStoredLedgers" xml:space="preserve"><value>저장된 캐릭터 원장 후보가 없습니다.</value></data>
+  <data name="ScopeAttentionOnly" xml:space="preserve"><value>확인 필요 영역만</value></data>
+  <data name="ScopeAttentionNotice" xml:space="preserve"><value>미관측·관측 공백·미검증 영역만 표시합니다. 저장된 수량과 원장 필터는 바뀌지 않습니다.</value></data>
+  <data name="NoScopeAttention" xml:space="preserve"><value>이 조회 범위에 확인이 필요한 영역이 없습니다. 미지원 보관함까지 확인됐다는 뜻은 아닙니다.</value></data>
+  <data name="UserAnnotation" xml:space="preserve"><value>사용자 분류·메모</value></data>
+  <data name="UserAnnotationNotice" xml:space="preserve"><value>사용자가 붙인 해석입니다. 원본 수량·자동 판정·확정 수입·지출은 바뀌지 않습니다. 저장 시 이전 수정도 이력에 보존합니다. 분류 없음과 빈 메모를 저장하면 해제 이력을 남깁니다.</value></data>
+  <data name="UserClassification" xml:space="preserve"><value>사용자 분류</value></data>
+  <data name="UserNote" xml:space="preserve"><value>메모 (최대 512자)</value></data>
+  <data name="EditUserAnnotation" xml:space="preserve"><value>분류·메모 편집</value></data>
+  <data name="SaveUserAnnotation" xml:space="preserve"><value>분류·메모 저장</value></data>
+  <data name="CancelUserAnnotation" xml:space="preserve"><value>편집 취소</value></data>
+  <data name="AnnotationHistory" xml:space="preserve"><value>사용자 수정 이력</value></data>
+  <data name="AnnotationHistoryLimited" xml:space="preserve"><value>최근 20개 수정만 표시합니다. 전체 수정 원본은 DB·백업과 전체 기간 원본 CSV에 보존됩니다.</value></data>
+  <data name="AnnotationCleared" xml:space="preserve"><value>분류·메모 해제</value></data>
+  <data name="UserNone" xml:space="preserve"><value>분류 없음</value></data>
+  <data name="UserOther" xml:space="preserve"><value>기타</value></data>
+  <data name="StatisticsNotice" xml:space="preserve"><value>적용 기간의 저장된 흐름을 현지 달력 기준 일·월요일 시작 주·월별로 조회합니다. 자산과 자동 원인별로 확정·추정을 구분하며 내부 이동·시작 잔고는 수입·지출 합계에서 제외합니다. 사용자 분류는 자동 합계를 바꾸지 않습니다. 한 구간 최대 128기간, 한 페이지 200행이며 다음 페이지·이전 기간으로 이어집니다. 현재 보유량이나 관측되지 않은 날의 잔고를 뜻하지 않습니다.</value></data>
+  <data name="StatisticsDay" xml:space="preserve"><value>일별</value></data>
+  <data name="StatisticsWeek" xml:space="preserve"><value>주별 (월요일 시작)</value></data>
+  <data name="StatisticsMonth" xml:space="preserve"><value>월별</value></data>
+  <data name="StatisticsPeriod" xml:space="preserve"><value>통계 단위</value></data>
+  <data name="FirstStatistics" xml:space="preserve"><value>통계 처음</value></data>
+  <data name="NextStatistics" xml:space="preserve"><value>다음 통계 페이지</value></data>
+  <data name="OlderStatistics" xml:space="preserve"><value>이전 기간 통계</value></data>
+  <data name="NoStatistics" xml:space="preserve"><value>이 구간에 저장된 흐름이 없습니다. 미관측과 실제 변화 없음을 이 결과만으로 구분하지 않습니다.</value></data>
+  <data name="StatisticsUnresolved" xml:space="preserve"><value>미해결 흐름 수</value></data>
+  <data name="StatisticsTransfers" xml:space="preserve"><value>이동 흐름 수</value></data>
+  <data name="StatisticsHistory" xml:space="preserve"><value>이 기간·아이템 내역</value></data>
+  <data name="ReadbackTitle" xml:space="preserve"><value>본체 수집 검증 상태</value></data>
+  <data name="ReadbackNotice" xml:space="preserve"><value>현재 캐릭터 문맥에서 마지막으로 읽은 검증 결과입니다. 미관측 이유를 구분하며 잔고 0이나 서버 전체 수신 완료를 뜻하지 않습니다. 지원 상태 복사는 이름·ID·수량 없이 이유별 개수만 포함합니다.</value></data>
+  <data name="ReadbackContract" xml:space="preserve"><value>정적 계약 대기·불일치</value></data>
+  <data name="ReadbackAddress" xml:space="preserve"><value>명명된 읽기 함수 준비 안 됨</value></data>
+  <data name="ReadbackContainer" xml:space="preserve"><value>컨테이너 없음</value></data>
+  <data name="ReadbackUnloaded" xml:space="preserve"><value>컨테이너 로드 안 됨</value></data>
+  <data name="ReadbackLayout" xml:space="preserve"><value>컨테이너·슬롯·크기 검증 실패</value></data>
+  <data name="ReadbackMissing" xml:space="preserve"><value>실제 수량 행 미관측</value></data>
+  <data name="ReadbackDuplicate" xml:space="preserve"><value>중복 수량 행</value></data>
+  <data name="ReadbackSymbolic" xml:space="preserve"><value>실물 아닌 참조 행</value></data>
+  <data name="ReadbackFlags" xml:space="preserve"><value>지원 밖 플래그</value></data>
+  <data name="ReadbackQuantity" xml:space="preserve"><value>수량 형태 검증 실패</value></data>
+  <data name="ReadbackGetter" xml:space="preserve"><value>이름 있는 수량 조회 준비 안 됨</value></data>
+  <data name="ReadbackMismatch" xml:space="preserve"><value>물리 행과 조회 수량 불일치</value></data>
+  <data name="ReadbackSheetSlot" xml:space="preserve"><value>정적 시트 슬롯 불일치</value></data>
+  <data name="ReadbackNamespace" xml:space="preserve"><value>중요 아이템 ID 영역 검증 실패</value></data>
+  <data name="UserAnnotationList" xml:space="preserve"><value>분류·메모</value></data>
+  <data name="UserAnnotationListNotice" xml:space="preserve"><value>각 원본 기록의 최신 사용자 분류·메모만 조회합니다. 원장 기간·아이템·위치·자동 확신 조건은 원본 기록에 적용합니다. 메모는 대소문자를 구분하는 문자 그대로의 부분 검색이며 입력 후 조회를 누릅니다. 페이지당 200개, 저장 시점은 페이지 사이에 고정됩니다. CSV는 적용된 조건의 전체 목록을 내보내며 수식 실행을 방지합니다.</value></data>
+  <data name="AnnotationSearch" xml:space="preserve"><value>메모 부분 검색 (최대 256자)</value></data>
+  <data name="IncludeClearedAnnotations" xml:space="preserve"><value>분류·메모가 해제된 기록 포함</value></data>
+  <data name="LoadAnnotations" xml:space="preserve"><value>분류·메모 조회</value></data>
+  <data name="ClearAnnotationSearch" xml:space="preserve"><value>분류·메모 검색 해제</value></data>
+  <data name="AppliedAnnotationQuery" xml:space="preserve"><value>적용된 사용자 분류·메모 조건</value></data>
+  <data name="FirstAnnotations" xml:space="preserve"><value>분류·메모 처음</value></data>
+  <data name="NextAnnotations" xml:space="preserve"><value>다음 분류·메모 페이지</value></data>
+  <data name="ExportAnnotations" xml:space="preserve"><value>사용자 분류·메모 CSV</value></data>
+  <data name="NoAnnotations" xml:space="preserve"><value>조건에 맞는 최신 사용자 분류·메모가 없습니다.</value></data>
+  <data name="AnnotationEditedAt" xml:space="preserve"><value>수정</value></data>
+  <data name="ViewNotLoaded" xml:space="preserve"><value>아직 불러오지 못했습니다.</value></data>
+  <data name="ExportStatistics" xml:space="preserve"><value>전체 조건 통계 CSV</value></data>
+  <data name="StatisticsCsvProgress" xml:space="preserve"><value>통계 CSV 저장 중 (행 / 페이지)</value></data>
+  <data name="StatisticsData" xml:space="preserve"><value>통계 자료</value></data>
+  <data name="FlowStatistics" xml:space="preserve"><value>흐름 (원인·확신)</value></data>
+  <data name="QuantityStatistics" xml:space="preserve"><value>관측 수량 비교</value></data>
+  <data name="QuantityStatisticsNotice" xml:space="preserve"><value>원인 분류와 별도로 저장된 수량 원본을 비교합니다. 적용된 전후 값의 순변화만 소계로 표시하며 시작 기준·미적용 값은 더하지 않습니다. 비교가 없으면 미확인이고 실제 비교가 상쇄되면 0입니다. 내부 이동의 상쇄도 수입·지출로 바꾸지 않습니다. 미관측 보관함까지의 전체 소유 변화나 개별 거래 전수·과거 잔고는 아닙니다. 공백 수는 해당 기간/위치의 보수적 정보이므로 자산 사이에 더하지 마세요.</value></data>
+  <data name="ExportQuantityStatistics" xml:space="preserve"><value>전체 수량 비교 CSV</value></data>
+  <data name="NoQuantityStatistics" xml:space="preserve"><value>이 구간에 저장된 수량 비교·기준 자료가 없습니다. 수량 0을 뜻하지 않습니다.</value></data>
+  <data name="ObservedNet" xml:space="preserve"><value>관측 비교 순변화 소계</value></data>
+  <data name="ComparedValues" xml:space="preserve"><value>비교 값</value></data>
+  <data name="BaselineValues" xml:space="preserve"><value>시작 기준 값</value></data>
+  <data name="UnappliedValues" xml:space="preserve"><value>미적용 값</value></data>
+  <data name="ObservedDomains" xml:space="preserve"><value>관측 위치 수</value></data>
+  <data name="PeriodGapRecords" xml:space="preserve"><value>기간 공백 기록</value></data>
+  <data name="MissingQuantityLabels" xml:space="preserve"><value>원본 표시 정보 누락</value></data>
+  <data name="QuantityUnitUnknown" xml:space="preserve"><value>원본의 재화 단위 표시가 없거나 서로 다릅니다.</value></data>
+  <data name="QuantityPartial" xml:space="preserve"><value>관측 소계입니다. 기준 초기화·공백·미적용·누락 정보를 함께 확인하세요.</value></data>
+  <data name="AllUserLinks" xml:space="preserve"><value>모든 기록의 연결 보기</value></data>
+  <data name="CancelUserLink" xml:space="preserve"><value>연결 선택 해제</value></data>
+  <data name="EditUserLink" xml:space="preserve"><value>연결 수정 · 이력</value></data>
+  <data name="ExportUserLinks" xml:space="preserve"><value>전체 조건 연결 CSV</value></data>
+  <data name="IncludeUnlinked" xml:space="preserve"><value>해제된 연결 포함</value></data>
+  <data name="LoadUserLinks" xml:space="preserve"><value>연결 조건 적용 · 새로고침</value></data>
+  <data name="NoUserLinks" xml:space="preserve"><value>이 조건에 저장된 사용자 연결이 없습니다.</value></data>
+  <data name="PrepareUserLink" xml:space="preserve"><value>선택한 기록과 연결 편집</value></data>
+  <data name="RecordUserLinks" xml:space="preserve"><value>이 기록의 연결 보기</value></data>
+  <data name="SaveUserLink" xml:space="preserve"><value>연결 상태 저장</value></data>
+  <data name="SelectedLinkRecord" xml:space="preserve"><value>연결 기준 기록</value></data>
+  <data name="SelectLinkRecord" xml:space="preserve"><value>연결 기준으로 선택</value></data>
+  <data name="UserLinkActive" xml:space="preserve"><value>연결 유지</value></data>
+  <data name="UserLinkHistory" xml:space="preserve"><value>연결 수정 이력</value></data>
+  <data name="UserLinkHistoryLimited" xml:space="preserve"><value>최근 20개만 표시합니다. 전체 수정 이력은 원본 내역·CSV·DB 백업에 보존됩니다.</value></data>
+  <data name="UserLinkInactive" xml:space="preserve"><value>연결 해제됨</value></data>
+  <data name="UserLinkKind" xml:space="preserve"><value>연결 종류</value></data>
+  <data name="UserLinkNotice" xml:space="preserve"><value>사용자 해석으로 두 기록을 연결합니다. 자동 원인·거래 증명·보유량·확정 수입/지출은 바뀌지 않습니다. 해제도 수정 이력으로 보존합니다. 목록 조건은 양쪽 중 한 원본 기록의 시각·아이템·위치 등에 적용됩니다.</value></data>
+  <data name="UserLinks" xml:space="preserve"><value>기록 연결</value></data>
+  <data name="UserRelated" xml:space="preserve"><value>관련 기록</value></data>
+  <data name="UserTrade" xml:space="preserve"><value>교환</value></data>
+  <data name="AnnotationComparison" xml:space="preserve"><value>사용자 분류 · 자동 확신 비교</value></data>
+  <data name="AnnotationComparisonNotice" xml:space="preserve"><value>현재 저장 조회의 최신 사용자 분류가 있는 전체 기록을 비교합니다. 화면의 200개 목록에 제한되지 않습니다. 사용자 분류는 자동 확신이나 확정 금융 합계를 높이지 않습니다. 품질 개수는 원본 전체 기준이며 서로 겹칠 수 있습니다. 기준 수량 개수는 적용된 값이 있는 경우이며 빈 기준은 제외됩니다.</value></data>
+  <data name="ComparisonApplied" xml:space="preserve"><value>적용된 수량 비교 있음</value></data>
+  <data name="ComparisonBaselines" xml:space="preserve"><value>적용된 기준 수량 있음</value></data>
+  <data name="ComparisonGaps" xml:space="preserve"><value>관측 공백 있음</value></data>
+  <data name="ComparisonNotes" xml:space="preserve"><value>메모 있음</value></data>
+  <data name="ComparisonRecordCount" xml:space="preserve"><value>기록 수</value></data>
+  <data name="ComparisonUnapplied" xml:space="preserve"><value>미적용 수량 있음</value></data>
+  <data name="ExportAnnotationComparison" xml:space="preserve"><value>분류 비교 CSV</value></data>
+  <data name="LoadAnnotationComparison" xml:space="preserve"><value>분류 비교 조회</value></data>
+  <data name="OriginalAutomaticConfidence" xml:space="preserve"><value>원본 자동 확신</value></data>
+  <data name="ActivityLabelsIncomplete" xml:space="preserve"><value>원본 이름·단위 불완전</value></data>
+  <data name="ExportGroupedHistory" xml:space="preserve"><value>전체 조건 묶음 내역 CSV</value></data>
+  <data name="ActivityFlowAmount" xml:space="preserve"><value>흐름 근거 수량</value></data>
+  <data name="HistoricalBalances" xml:space="preserve"><value>과거 보유량</value></data>
+  <data name="HistoricalBalanceNotice" xml:space="preserve"><value>정확한 아이템 구분·보관 위치 한 곳의 마지막 관측 수량을 각 표시 시각 직전 기준으로 조회합니다. 적용된 날짜 범위를 사용하며 확신·공백만·아이템·위치 필터로 잔고 근거를 제외하지 않습니다. 시작 잔고는 수입이 아니며 미관측·공백은 0이 아닙니다.</value></data>
+  <data name="BalanceSelection" xml:space="preserve"><value>과거 보유량 조회 대상</value></data>
+  <data name="BalanceSelectLocation" xml:space="preserve"><value>저장된 아이템·위치 선택</value></data>
+  <data name="BalanceAssetKey" xml:space="preserve"><value>정확한 아이템 키 (영역:ID:HQ:수집품:가치:범위)</value></data>
+  <data name="LoadHistoricalBalances" xml:space="preserve"><value>과거 보유량 조회</value></data>
+  <data name="ExportHistoricalBalances" xml:space="preserve"><value>전체 기간 관측점 CSV</value></data>
+  <data name="BalancePoints" xml:space="preserve"><value>관측점 상세 (표시 시각 직전)</value></data>
+  <data name="BalancePlotNotice" xml:space="preserve"><value>점은 표시 시각 직전의 마지막 관측값이고 ×는 미확인입니다. 마우스를 올리면 수량과 시각이 보입니다. 기록 번호가 있는 점이나 공백을 누르면 원본을 확인할 수 있습니다.</value></data>
+  <data name="BalanceInspect" xml:space="preserve"><value>원본 보기</value></data>
+  <data name="CloseBalanceEvidence" xml:space="preserve"><value>원본 닫기</value></data>
+  <data name="BalanceSeparateUnits" xml:space="preserve"><value>관측 단위가 달라 그래프와 눈금을 따로 표시합니다.</value></data>
+  <data name="BalanceNoKnownValues" xml:space="preserve"><value>이 구간에는 확인된 보유량이 없습니다.</value></data>
+  <data name="OriginalPayloadUnavailable" xml:space="preserve"><value>원본의 일부 항목을 읽을 수 없어 기록 정보와 저장 당시의 판정만 표시합니다.</value></data>
+  <data name="BalanceClockConflict" xml:space="preserve"><value>관측 시각 순서 충돌</value></data>
+  <data name="BalanceMissingOriginal" xml:space="preserve"><value>원본 시작 잔고 근거 누락</value></data>
+  <data name="BalanceObservedAt" xml:space="preserve"><value>수량 관측 시각</value></data>
+  <data name="ShowFlowTrend" xml:space="preserve"><value>기간별 그래프</value></data>
+  <data name="FlowTrendNotice" xml:space="preserve"><value>같은 달력 구간의 정확한 자산·단위·자동 원인 하나를 비교합니다. 확정·추정의 획득/지출/변환을 구분합니다. 0은 해당 조건의 금융 기록 합계이며 보유량 0이나 완전한 관측을 뜻하지 않습니다. 금융 통계 전체 CSV에는 모든 페이지·이전 기간이 포함됩니다.</value></data>
+  <data name="TrendMetric" xml:space="preserve"><value>그래프 수량</value></data>
+  <data name="TrendConversionIn" xml:space="preserve"><value>변환으로 받은 수량</value></data>
+  <data name="TrendConversionOut" xml:space="preserve"><value>변환에 쓴 수량</value></data>
+  <data name="TrendCurrency" xml:space="preserve"><value>재화 단위</value></data>
+  <data name="TrendItems" xml:space="preserve"><value>아이템 수량</value></data>
+  <data name="NoTrendRecords" xml:space="preserve"><value>이 구간에 조건이 맞는 금융 기록이 없습니다. 기록 합계는 0이며 실제 보유량·관측 범위와 별개입니다.</value></data>
+  <data name="TrendClickHistory" xml:space="preserve"><value>클릭하면 해당 기간·숫자 아이템 ID의 관련 내역을 엽니다. 다른 아이템 구분·원인의 근거도 표시될 수 있습니다.</value></data>
+  <data name="EquipmentAttributes" xml:space="preserve"><value>장비 속성</value></data>
+  <data name="EquipmentNotice" xml:space="preserve"><value>본체 가방·착용 슬롯·장비함의 물리 장비 마테리아·염색·투영 원시값을 기록합니다. 아래에서 위치를 선택하세요. 마지막 저장 상태는 날짜와 독립적이며 이력·CSV는 적용된 날짜를 사용합니다. 아이템·위치·확신·공백만 금융 조건과 별개입니다. 빈 슬롯·속성 미확인·관측 공백을 구분합니다. 슬롯 변화는 동일 개체·특정 행동·획득을 증명하지 않습니다. 시트의 마테리아 슬롯 수가 양수인 장비에서만 마테리아를 관측하며 나머지는 미확인입니다. 염색·투영은 별도로 검증합니다. 비장비 물품 점유와 빈 슬롯을 구분하며 수량·금융 흐름은 별도로 유지합니다.</value></data>
+  <data name="EquipmentCurrent" xml:space="preserve"><value>마지막 저장 장비 상태</value></data>
+  <data name="EquipmentHistory" xml:space="preserve"><value>적용 기간의 장비 속성 관측</value></data>
+  <data name="ExportEquipment" xml:space="preserve"><value>선택 위치·기간 전체 장비 속성 CSV</value></data>
+  <data name="EquipmentRawNotice" xml:space="preserve"><value>원본 슬롯의 원시값입니다. 채택·이용 가능 여부와 별도로 표시합니다. ID·등급으로 행동·동일 개체·금융 흐름을 추정하지 않습니다.</value></data>
+  <data name="EquipmentSlotComparison" xml:space="preserve"><value>슬롯 관측 비교</value></data>
+  <data name="EquipmentSlot" xml:space="preserve"><value>물리 슬롯</value></data>
+  <data name="EquipmentMateria" xml:space="preserve"><value>마테리아 종류 ID (원시값)</value></data>
+  <data name="EquipmentGrades" xml:space="preserve"><value>마테리아 등급 (원시값)</value></data>
+  <data name="EquipmentStains" xml:space="preserve"><value>염색 ID</value></data>
+  <data name="EquipmentGlamour" xml:space="preserve"><value>투영 아이템 ID</value></data>
+  <data name="EquipmentCurrentNamesNotice" xml:space="preserve"><value>아래 이름은 현재 게임 시트의 해석입니다. 과거 원시 ID·미확인·채택 결과·CSV는 유지합니다. 명시적으로 기록을 시작해 장비 시트가 준비되면 이름을 표시합니다.</value></data>
+  <data name="EquipmentMateriaNames" xml:space="preserve"><value>마테리아 이름 (현재 시트)</value></data>
+  <data name="EquipmentStainNames" xml:space="preserve"><value>염색 이름 (현재 시트)</value></data>
+  <data name="EquipmentGlamourName" xml:space="preserve"><value>투영 이름 (현재 시트)</value></data>
+  <data name="EquipmentNonGear" xml:space="preserve"><value>비장비 물품 점유 · 장비 속성 대상 아님</value></data>
+  <data name="CauseRouletteBonus" xml:space="preserve"><value>무작위 임무 보너스</value></data>
+  <data name="CauseAdventurerBonus" xml:space="preserve"><value>부족한 역할 보너스</value></data>
+  <data name="CauseFirstTimeBonus" xml:space="preserve"><value>초행 파티 보너스</value></data>
+  <data name="CauseGilObtained" xml:space="preserve"><value>그 밖의 수입</value></data>
+  <data name="MoneyTitle" xml:space="preserve"><value>내 자본의 흐름</value></data>
+  <data name="MoneyNotice" xml:space="preserve"><value>현재 캐릭터 본체 길의 흐름입니다. 선택 기간 기준이며 아이템·위치·확신 등 다른 내역 필터와 별개입니다. 직접 분류하거나 메모를 입력할 필요가 없습니다.</value></data>
+  <data name="MoneyIncludeEstimates" xml:space="preserve"><value>추정 출처 포함</value></data>
+  <data name="MoneySource" xml:space="preserve"><value>자동 출처</value></data>
+  <data name="MoneySavedBalance" xml:space="preserve"><value>최근 저장 길</value></data>
+  <data name="MoneyPeriodIncome" xml:space="preserve"><value>기간 수입 · 길</value></data>
+  <data name="MoneyPeriodExpense" xml:space="preserve"><value>기간 지출 · 길</value></data>
+  <data name="MoneyClassifiedNet" xml:space="preserve"><value>분류된 순증감 · 길</value></data>
+  <data name="MoneyPreviousBalance" xml:space="preserve"><value>이전 참고 길</value></data>
+  <data name="MoneyDifference" xml:space="preserve"><value>분류 합계와 차이</value></data>
+  <data name="MoneyDifferenceNotice" xml:space="preserve"><value>관측 증감은 확인된 수량 변화의 합입니다. 차이에는 출처 미확인·추정 제외·이동/변환 등이 포함될 수 있습니다. 시작 잔고와 공백 뒤 재확인은 수입으로 세지 않으며 이 합계를 기간 말 잔고로 취급하지 않습니다.</value></data>
+  <data name="MoneyUnresolved" xml:space="preserve"><value>미확정 흐름 · 길</value></data>
+  <data name="MoneySources" xml:space="preserve"><value>자동 출처별 수입 · 지출</value></data>
+  <data name="MoneyIncomeShare" xml:space="preserve"><value>수입 비중</value></data>
+  <data name="MoneyShareNotice" xml:space="preserve"><value>수입·지출 비중은 각각 현재 표시한 분류 합계 기준이며 추정 포함 설정을 따릅니다. 정렬은 행 순서만 바꾸며 기록과 합계를 바꾸지 않습니다. 미확정은 제외하며 일반 길 알림으로 던전 출처를 단정하지 않습니다.</value></data>
+  <data name="MoneyNoSources" xml:space="preserve"><value>이 기간에 분류된 길 흐름이 없습니다. 미확인 변화는 전체 길 내역에서 볼 수 있습니다.</value></data>
+  <data name="MoneyAllHistory" xml:space="preserve"><value>전체 길 내역 보기</value></data>
+  <data name="MoneyTechnicalDetails" xml:space="preserve"><value>저장·수집 상세</value></data>
+  <data name="MoneyTrendTitle" xml:space="preserve"><value>기간별 길 흐름</value></data>
+  <data name="MoneyTrendNotice" xml:space="preserve"><value>수입·지출은 분류된 기록 합계이며 추정 포함 설정을 따릅니다. 기록 없는 구간의 0은 실제 잔고나 관측된 0을 뜻하지 않습니다. 그래프는 최대 128구간씩 표시하고 위 요약은 전체 적용 기간입니다. 막대를 누르면 해당 기간의 길 내역을 엽니다.</value></data>
+  <data name="MoneyTrendLatest" xml:space="preserve"><value>최신 구간</value></data>
+  <data name="MoneyTrendValues" xml:space="preserve"><value>기간별 숫자 보기</value></data>
+  <data name="MoneyUnresolvedOnly" xml:space="preserve"><value>원인 미확인 길 증감만</value></data>
+  <data name="MoneyUnresolvedHistory" xml:space="preserve"><value>원인 미확인 길 내역</value></data>
+  <data name="MoneyUnresolvedHistoryNotice" xml:space="preserve"><value>수량은 확인됐지만 이 조회 시점에 자동 원인이 연결되지 않은 길 변화입니다. 대조 대기나 근거 부족 등이 포함될 수 있으며 정확한 사유를 추측하지 않습니다. 나중에 원인이 연결되면 새로고침한 목록에서 빠집니다. 원본에 함께 관측된 다른 변화도 상세에 보존됩니다. 직접 분류할 필요는 없습니다.</value></data>
+  <data name="MoneyLiveToggle" xml:space="preserve"><value>대시보드 자동 갱신</value></data>
+  <data name="MoneyLiveNotice" xml:space="preserve"><value>이 화면을 보는 동안 현재 캐릭터의 새 저장 내용만 따라갑니다. 과거/조건 조회와 펼친 상세는 고정합니다. 끄면 새 자동 조회를 예약하지 않으며 진행 중인 조회는 마무리될 수 있습니다. 기록 자체를 켜거나 끄지 않습니다.</value></data>
+  <data name="MoneyLivePending" xml:space="preserve"><value>저장된 새 내용 반영 대기</value></data>
+  <data name="MoneyLiveFollowing" xml:space="preserve"><value>현재 흐름 · 새 저장 내용 자동 반영</value></data>
+  <data name="MoneyLivePaused" xml:space="preserve"><value>대시보드 자동 갱신 일시 정지</value></data>
+  <data name="MoneyLiveSnapshot" xml:space="preserve"><value>선택한 기간·조건을 고정해 보고 있습니다.</value></data>
+  <data name="MoneyLiveInspecting" xml:space="preserve"><value>조회·입력 확인 중 · 자동 갱신 보류</value></data>
+  <data name="MoneyLiveStopped" xml:space="preserve"><value>기록 중지 · 마지막 저장 내용 반영 완료</value></data>
+  <data name="MoneyLiveError" xml:space="preserve"><value>조회 오류로 자동 갱신을 멈췄습니다. 새로고침으로 다시 확인하세요.</value></data>
+  <data name="MoneyLiveUnavailable" xml:space="preserve"><value>현재 원장의 자동 갱신 조건이 충족되지 않아 수동 조회로 표시합니다.</value></data>
+  <data name="MoneyLiveCurrent" xml:space="preserve"><value>현재 흐름 보기</value></data>
+  <data name="MoneyLiveCurrentNotice" xml:space="preserve"><value>선택한 기간·조건과 펼친 상세를 지우고 기본 최근 기간의 최신 저장 내용을 불러옵니다.</value></data>
+  <data name="MoneyPeriodTitle" xml:space="preserve"><value>돈 흐름 조회 기간</value></data>
+  <data name="MoneyPeriodNotice" xml:space="preserve"><value>기간을 선택하면 출처·아이템 조건을 초기화합니다. 현재 기간은 새 저장 내용과 현지 날짜 변경을 따라갑니다. 지난달은 다시 선택할 때까지 고정합니다. 직접 날짜를 정하려면 고급 필터를 사용하세요.</value></data>
+  <data name="MoneyPeriodThisWeek" xml:space="preserve"><value>이번 주</value></data>
+  <data name="MoneyPeriodThisMonth" xml:space="preserve"><value>이번 달</value></data>
+  <data name="MoneyPeriodPreviousMonth" xml:space="preserve"><value>지난달</value></data>
+  <data name="MoneyPeriodLast30" xml:space="preserve"><value>최근 30일</value></data>
+  <data name="MoneyPeriodRecentMonths" xml:space="preserve"><value>최근 {0}개월</value></data>
+  <data name="MoneyLivePeriodChanged" xml:space="preserve"><value>조회 기간 변경 반영 대기</value></data>
+  <data name="MoneyUnprovenQuantityValues" xml:space="preserve"><value>화폐 단위 근거 미확인 수량 {0:N0}개 · 관측 증감·시작 기준·미적용 집계에서 제외합니다.</value></data>
+  <data name="WorkspaceTools" xml:space="preserve"><value>도구 · 수집 상태</value></data>
+  <data name="WorkspaceCaptureDetails" xml:space="preserve"><value>기록 · 수집 상세</value></data>
+  <data name="WorkspaceSavedCounts" xml:space="preserve"><value>저장 {0:N0}/{1:N0} · 대기 {2:N0}</value></data>
+  <data name="WorkspaceIntro" xml:space="preserve"><value>본체 기록을 시작한 뒤 현재 캐릭터 원장을 여세요. 저장 파일과 오프라인 표본은 도구에서 열 수 있습니다.</value></data>
+  <data name="ViewCharacterShort" xml:space="preserve"><value>저장된 캐릭터 원장</value></data>
+  <data name="ViewOfflineShort" xml:space="preserve"><value>오프라인 표본</value></data>
+  <data name="MoneyReadingGuide" xml:space="preserve"><value>집계 기준</value></data>
+  <data name="MoneyEvidenceDetails" xml:space="preserve"><value>관측 변화 · 집계 근거</value></data>
+  <data name="MoneyMetricBreakdown" xml:space="preserve"><value>확정 {0:N0} · 추정 {1:N0}</value></data>
+  <data name="MoneyMetricConfirmedOnly" xml:space="preserve"><value>확정 {0:N0} · 추정 제외</value></data>
+  <data name="MoneyMetricUnknown" xml:space="preserve"><value>관측 전·공백은 미확인입니다.</value></data>
+  <data name="MoneyMetricNet" xml:space="preserve"><value>분류된 수입 - 지출</value></data>
+  <data name="ViewHelp" xml:space="preserve"><value>안내</value></data>
+  <data name="ViewTime" xml:space="preserve"><value>기록 시각</value></data>
+  <data name="ViewSource" xml:space="preserve"><value>자동 출처</value></data>
+  <data name="ViewChange" xml:space="preserve"><value>관측 변화</value></data>
+  <data name="ViewState" xml:space="preserve"><value>관측 · 확신</value></data>
+  <data name="ViewChecks" xml:space="preserve"><value>관측 근거</value></data>
+  <data name="ViewCommit" xml:space="preserve"><value>저장 번호</value></data>
+  <data name="ViewPartial" xml:space="preserve"><value>일부 관측</value></data>
+  <data name="ViewRecordDetails" xml:space="preserve"><value>기록 · 원본 근거</value></data>
+  <data name="ViewSelectRecord" xml:space="preserve"><value>목록에서 기록을 선택하면 저장된 원본 근거를 볼 수 있습니다.</value></data>
+  <data name="ViewSelectAsset" xml:space="preserve"><value>아이템을 선택하면 저장된 위치와 과거 보유량을 볼 수 있습니다.</value></data>
+  <data name="ViewDataExport" xml:space="preserve"><value>백업·CSV 만들기</value></data>
+  <data name="ViewDataBackups" xml:space="preserve"><value>저장된 백업</value></data>
+  <data name="ViewDataRestore" xml:space="preserve"><value>백업으로 되돌리기</value></data>
+  <data name="ViewExplicitKeys" xml:space="preserve"><value>고급 아이템 · 위치 키</value></data>
+  <data name="ViewQuantity" xml:space="preserve"><value>수량</value></data>
+  <data name="CauseWindowTitle" xml:space="preserve"><value>별도 저장 로그</value></data>
+  <data name="CauseWindowNotice" xml:space="preserve"><value>같은 세션·조회 시점에서 관측 시각 앞뒤 3초의 독립 원본입니다. 시간 인접성이 이 수량과의 연결이나 보상 전체 수신을 뜻하지 않습니다. 분류를 변경하지 않고 숫자 로그 필드를 보여줍니다.</value></data>
+  <data name="CauseWindowCopy" xml:space="preserve"><value>로그 확인 내용 복사</value></data>
+  <data name="CauseWindowTruncated" xml:space="preserve"><value>처음 64개 원본만 표시합니다. 이 구간에 더 있으므로 전체 목록이 아닙니다.</value></data>
+  <data name="CauseWindowEmpty" xml:space="preserve"><value>이 세션·시간 구간·조회 시점에서 저장된 원인 로그 원본을 찾지 못했습니다. 보상이 없었다는 뜻은 아닙니다.</value></data>
+  <data name="CauseWindowInvalid" xml:space="preserve"><value>원본 필드와 저장 메타데이터의 정합성을 확인하지 못했습니다. 분류 근거로 사용하지 않습니다.</value></data>
+  <data name="OriginalNumber" xml:space="preserve"><value>원본 번호</value></data>
+  <data name="OpenOriginalNumber" xml:space="preserve"><value>번호로 열기</value></data>
+  <data name="CloseOriginalNumber" xml:space="preserve"><value>목록 선택으로</value></data>
+  <data name="OriginalNumberInvalid" xml:space="preserve"><value>현재 조회 시점에 있는 양의 원본 번호를 입력하세요. 더 새로운 기록은 먼저 새로고침하세요.</value></data>
+  <data name="OriginalNumberNotice" xml:space="preserve"><value>목록 조건·페이지와 관계없이 이 원장의 같은 조회 시점에서 번호로 연 원본입니다. 목록과 조회 조건은 유지합니다.</value></data>
+  <data name="OriginalNumberMissing" xml:space="preserve"><value>선택한 원장에 이 원본 번호가 없습니다. 번호는 원장마다 별개입니다.</value></data>
+  <data name="BaselineObservation" xml:space="preserve"><value>기준 보유량</value></data>
+  <data name="MixedBaselineObservation" xml:space="preserve"><value>기준·증감 관측</value></data>
+  <data name="ObservationRecord" xml:space="preserve"><value>관측 기록</value></data>
+  <data name="ObservationTypeUnknown" xml:space="preserve"><value>관측 유형 미확인</value></data>
+  <data name="EmptyBaselineObservation" xml:space="preserve"><value>기준 항목 없음</value></data>
+  <data name="BaselineQuantity" xml:space="preserve"><value>기준</value></data>
+  <data name="BaselineObservationNotice" xml:space="preserve"><value>기록 시작·재확인 때의 기준 수량이며 수입·지출이 아닙니다. 선택한 기간의 시작 잔고를 뜻하지 않습니다. 공백·미적용 원본은 현재 보유량을 입증하지 않습니다.</value></data>
+  <data name="MixedBaselineNotice" xml:space="preserve"><value>기준 수량과 증감 관측이 함께 기록된 원본입니다. 기준값은 돈 흐름에서 제외합니다. 같은 자산의 기준값과 증감은 알려진 총증감으로 합산하지 않습니다.</value></data>
+  <data name="MultipleAutomaticSources" xml:space="preserve"><value>복수 출처</value></data>
+  <data name="MoneyExpenseShare" xml:space="preserve"><value>지출 비중</value></data>
+  <data name="MoneySourceOrder" xml:space="preserve"><value>출처 정렬 기준</value></data>
+  <data name="MoneySourceIncomeOrder" xml:space="preserve"><value>수입 많은 순</value></data>
+  <data name="MoneySourceExpenseOrder" xml:space="preserve"><value>지출 많은 순</value></data>
+  <data name="MoneyOnlyEstimatedSources" xml:space="preserve"><value>이 기간의 분류 출처는 모두 추정입니다. 추정 포함을 켜면 표시됩니다. 미확인 변화는 전체 길 내역에서 볼 수 있습니다.</value></data>
+  <data name="MoneyTrendEvidenceLegend" xml:space="preserve"><value>금액 0은 분류 합계입니다. 밝은 점은 저장 근거가 있고 흐린 점은 기록이 없는 구간입니다. 숫자 표에서 기록 상태를 확인할 수 있습니다.</value></data>
+  <data name="MoneyTrendNoEvidence" xml:space="preserve"><value>기록 없음</value></data>
+  <data name="MoneyTrendRecordedEvidence" xml:space="preserve"><value>기록 있음</value></data>
+  <data name="MoneyTrendIncompleteEvidence" xml:space="preserve"><value>공백·미확인 포함</value></data>
+  <data name="ExactAssetFilter" xml:space="preserve"><value>선택한 자산</value></data>
+  <data name="ExactAssetFilterNotice" xml:space="preserve"><value>관련 내역은 선택한 자산의 종류·품질·수집가치·자원 범위를 유지합니다. 번호를 수정하거나 이 제한을 풀면 같은 번호의 모든 종류를 조회합니다.</value></data>
+  <data name="ClearExactAssetFilter" xml:space="preserve"><value>같은 번호의 모든 종류 포함</value></data>
+  <data name="MoneyWalletEvidence" xml:space="preserve"><value>길 전체 내역 · 지갑 공백 포함</value></data>
+  <data name="MoneyConfirmedSource" xml:space="preserve"><value>길 수입·지출 · 확정만</value></data>
+  <data name="MoneySourceWithEstimates" xml:space="preserve"><value>길 수입·지출 · 추정 포함</value></data>
+  <data name="ClearMoneyScope" xml:space="preserve"><value>길 전용 조건 해제</value></data>
+  <data name="ClearMoneyScopeNotice" xml:space="preserve"><value>적용하면 선택한 자산·위치·출처는 유지하고 일반 내역을 조회합니다. 수량 없이 남은 지갑 공백은 제외됩니다.</value></data>
+  <data name="MoneySourceEvidenceNotice" xml:space="preserve"><value>금액과 분류 상태는 선택한 출처 기준입니다. 연결 근거에는 금액을 중복 표시하지 않습니다. 상세에서 함께 관측된 다른 변화도 볼 수 있습니다.</value></data>
+  <data name="MoneySelectedAmount" xml:space="preserve"><value>선택한 출처 금액 (길)</value></data>
+  <data name="MoneyOriginalAmounts" xml:space="preserve"><value>원본 전체 수량</value></data>
+  <data name="RawExportSnapshot" xml:space="preserve"><value>CSV에는 내역에서 고른 조건의 기록을 #{0}번까지 모두 담습니다.</value></data>
+  <data name="ReturnDashboard" xml:space="preserve"><value>홈으로 돌아가기</value></data>
+  <data name="ReturnAssets" xml:space="preserve"><value>자산 목록으로 돌아가기</value></data>
+  <data name="ReturnLocations" xml:space="preserve"><value>위치 목록으로 돌아가기</value></data>
+  <data name="ReturnFinancialStatistics" xml:space="preserve"><value>흐름 통계로 돌아가기</value></data>
+  <data name="ReturnQuantityStatistics" xml:space="preserve"><value>수량 통계로 돌아가기</value></data>
+  <data name="HistoryFrozenNotice" xml:space="preserve"><value>저장 기록 #{0}까지 표시합니다. 새로고침하거나 조건을 적용하면 최신 기록을 불러오고 돌아가기가 해제됩니다.</value></data>
+  <data name="StatisticsRecordedSource" xml:space="preserve"><value>통계에 기록된 출처</value></data>
+  <data name="QuantityRecordsOnly" xml:space="preserve"><value>수량을 기록한 원본만</value></data>
+  <data name="ClearStatisticsScope" xml:space="preserve"><value>통계 행 조건 해제</value></data>
+  <data name="StatisticsEvidenceNotice" xml:space="preserve"><value>선택한 통계 행에 포함된 근거입니다. 미검증 기록도 보이지만 확정·추정 금액에서는 제외됩니다. 원본에는 다른 출처의 변화가 함께 있을 수 있습니다.</value></data>
+  <data name="AssetUnit" xml:space="preserve"><value>자산 단위</value></data>
+  <data name="AssetUnitNotice" xml:space="preserve"><value>단위를 고르면 원본에서 해당 단위를 확인한 기록만 찾습니다. 전체를 고르면 단위가 없는 기록도 포함합니다. 같은 기록에 담긴 다른 변화는 함께 표시합니다.</value></data>
+  <data name="UnitCurrency" xml:space="preserve"><value>재화</value></data>
+  <data name="UnitItem" xml:space="preserve"><value>아이템</value></data>
+  <data name="UnitUnspecified" xml:space="preserve"><value>단위 미확인</value></data>
+  <data name="SeparateQuantityNotice" xml:space="preserve"><value>단위가 다른 증감은 따로 표시하며 CSV의 합계 칸은 비워 둡니다. 한 단위만 내보내려면 관련 내역을 열고 필터에서 자산 단위를 선택하세요.</value></data>
+  <data name="WalletBalanceHistory" xml:space="preserve"><value>길 잔고 추이</value></data>
+  <data name="WalletBalanceNotice" xml:space="preserve"><value>각 잔고는 표시 시각 직전에 마지막으로 확인한 길입니다. 대시보드의 최근 저장 길은 이보다 나중의 값일 수 있습니다. 시작 잔고와 재확인 값은 수입에 넣지 않습니다.</value></data>
+  <data name="WalletWindowStart" xml:space="preserve"><value>구간 시작 직전</value></data>
+  <data name="WalletWindowEnd" xml:space="preserve"><value>구간 종료 직전</value></data>
+  <data name="WalletEndEvidence" xml:space="preserve"><value>종료 시점 원본</value></data>
+  <data name="WalletDifferentUnit" xml:space="preserve"><value>아이템으로 기록됨</value></data>
+  <data name="WalletUnprovenUnit" xml:space="preserve"><value>길 단위 미확인</value></data>
+  <data name="GilUnit" xml:space="preserve"><value>길</value></data>
+  <data name="OriginalClaimed" xml:space="preserve"><value>수집 시 검증됨</value></data>
+  <data name="OriginalUnverified" xml:space="preserve"><value>수집 시 미검증</value></data>
+  <data name="OriginalAssertionUnknown" xml:space="preserve"><value>수집 시 검증 여부 미확인</value></data>
+  <data name="OriginalApplied" xml:space="preserve"><value>보유량에 반영</value></data>
+  <data name="OriginalNotApplied" xml:space="preserve"><value>보유량 미반영</value></data>
+  <data name="OriginalDecisionUnknown" xml:space="preserve"><value>저장 판정 미확인</value></data>
+  <data name="OriginalFlowPassed" xml:space="preserve"><value>저장 시 수량 검증 통과</value></data>
+  <data name="OriginalFlowFailed" xml:space="preserve"><value>저장 시 수량 미검증 · 합계 제외</value></data>
+  <data name="OriginalNoValues" xml:space="preserve"><value>수량 항목 없음</value></data>
+  <data name="OriginalDirectionUnknown" xml:space="preserve"><value>방향 미확인</value></data>
+  <data name="OriginalCaptureDetails" xml:space="preserve"><value>수집 정보와 저장 판정 원문</value></data>
+  <data name="OriginalFlowNotice" xml:space="preserve"><value>각 줄은 원본에 기록된 출처와 확신을 표시합니다. 수량 검증만으로 수입·지출이 확정되지는 않습니다.</value></data>
+  <data name="MoneyTrendSource" xml:space="preserve"><value>그래프 출처</value></data>
+  <data name="MoneyTrendAllSources" xml:space="preserve"><value>전체 출처 · 지갑 변화</value></data>
+  <data name="MoneyTrendSourceLegend" xml:space="preserve"><value>선택한 출처만 집계합니다. 빈 구간에는 조건에 맞는 분류 기록이 없습니다. 지갑 전체의 증감과 공백은 전체 출처에서 확인할 수 있습니다.</value></data>
+  <data name="MoneyTrendNoSource" xml:space="preserve"><value>해당 흐름 없음</value></data>
+  <data name="MoneyTrendSourceRecords" xml:space="preserve"><value>해당 흐름 있음</value></data>
+  <data name="MoneyTrendHiddenEstimates" xml:space="preserve"><value>표시 구간에 이 출처의 추정 기록만 있습니다. 추정 포함을 켜면 금액과 내역을 볼 수 있습니다.</value></data>
+  <data name="MoneyTrendWindow" xml:space="preserve"><value>표시 구간</value></data>
+  <data name="MoneyTrendSourceLegs" xml:space="preserve"><value>해당 흐름 수</value></data>
+  <data name="CompareGil" xml:space="preserve"><value>이전 기간 비교</value></data>
+  <data name="CompareGilNotice" xml:space="preserve"><value>같은 저장 시점에서 두 기간의 출처별 길 흐름을 비교합니다. 각 구간의 종료 시각은 제외합니다.</value></data>
+  <data name="CompareAllTime" xml:space="preserve"><value>비교할 수 있도록 전체 기간보다 짧은 기간을 선택하세요.</value></data>
+  <data name="CompareEarlier" xml:space="preserve"><value>이전 기간</value></data>
+  <data name="CompareSelected" xml:space="preserve"><value>선택 기간</value></data>
+  <data name="CompareDifference" xml:space="preserve"><value>차이</value></data>
+  <data name="CompareChangeRule" xml:space="preserve"><value>차이는 선택 기간 금액에서 이전 기간 금액을 뺀 값입니다. 지출 차이가 양수면 더 많이 쓴 것입니다.</value></data>
+  <data name="ComparePartial" xml:space="preserve"><value>공백·미검증·단위 미확인 또는 비교할 관측이 없는 기간이 있어 차이를 계산하지 않았습니다. 기록된 금액은 그대로 표시합니다.</value></data>
+  <data name="CompareDuration" xml:space="preserve"><value>바로 앞의 같은 길이 구간</value></data>
+  <data name="CompareDay" xml:space="preserve"><value>어제 같은 시각까지</value></data>
+  <data name="CompareWeek" xml:space="preserve"><value>지난주 같은 요일과 시각까지</value></data>
+  <data name="CompareMonth" xml:space="preserve"><value>지난달 같은 날짜와 시각까지</value></data>
+  <data name="CompareShortMonth" xml:space="preserve"><value>지난달이 더 짧아 지난달 전체를 표시합니다.</value></data>
+  <data name="CompareWholeMonth" xml:space="preserve"><value>연속된 두 달 전체</value></data>
+  <data name="CompareMetric" xml:space="preserve"><value>출처별 비교 기준</value></data>
+  <data name="CompareSourceNotice" xml:space="preserve"><value>관련 내역에는 해당 출처의 수입과 지출이 함께 나옵니다. 0은 선택한 기준의 분류 금액이 없다는 뜻입니다.</value></data>
+  <data name="CompareNoAmount" xml:space="preserve"><value>두 기간 모두 이 기준에 해당하는 분류 금액이 없습니다.</value></data>
+  <data name="CompareNoActivity" xml:space="preserve"><value>비교할 지갑 기록 없음</value></data>
+  <data name="CompareNoPrior" xml:space="preserve"><value>해당 범위의 이전 기간을 계산할 수 없습니다.</value></data>
+  <data name="ComparePreviousHistory" xml:space="preserve"><value>이전 내역</value></data>
+  <data name="CompareSelectedHistory" xml:space="preserve"><value>선택 내역</value></data>
+  <data name="ReturnComparison" xml:space="preserve"><value>기간 비교로 돌아가기</value></data>
+  <data name="CompareRecorded" xml:space="preserve"><value>변화 기록 있음</value></data>
+  <data name="CompareHidden" xml:space="preserve"><value>이 기준에는 추정 기록만 있습니다. 추정 포함을 켜면 금액을 비교할 수 있습니다.</value></data>
+  <data name="SavedEvidence" xml:space="preserve"><value>자동 분류 근거</value></data>
+  <data name="SavedEvidenceNotice" xml:space="preserve"><value>저장 판정과 원본이 일치하는 연결입니다. 추정으로 분류한 기록은 그대로 추정입니다. 시각만 가까운 로그는 이 연결에 포함하지 않습니다.</value></data>
+  <data name="SavedQuantity" xml:space="preserve"><value>수량 원본</value></data>
+  <data name="SavedClassification" xml:space="preserve"><value>분류 원본</value></data>
+  <data name="SavedLog" xml:space="preserve"><value>로그 원본</value></data>
+  <data name="SavedEvidenceClose" xml:space="preserve"><value>미리보기 닫기</value></data>
+  <data name="SavedEvidenceOpen" xml:space="preserve"><value>원본 미리보기</value></data>
+  <data name="SavedEvidenceLimited" xml:space="preserve"><value>원본을 최대 128건까지 대조했습니다. 빠진 연결이 있을 수 있습니다.</value></data>
+  <data name="SavedEvidenceUnproven" xml:space="preserve"><value>저장된 연결과 원본을 모두 확인하지 못했습니다. 원래 식별자는 수집 정보에서 볼 수 있습니다.</value></data>
+  <data name="SavedLogActor" xml:space="preserve"><value>주체</value></data>
+  <data name="SavedLogLocal" xml:space="preserve"><value>내 캐릭터</value></data>
+  <data name="SavedLogUnit" xml:space="preserve"><value>수량</value></data>
+  <data name="SavedLogGil" xml:space="preserve"><value>길</value></data>
+  <data name="SavedLogCounter" xml:space="preserve"><value>교환 상대 수량</value></data>
+  <data name="SavedLogUnlinked" xml:space="preserve"><value>저장된 알림입니다. 이 조회 시점에 확인된 자동 분류 연결이 없습니다.</value></data>
+  <data name="MoneyCsvSources" xml:space="preserve"><value>출처 CSV</value></data>
+  <data name="MoneyCsvSourcesHint" xml:space="preserve"><value>선택한 기간의 길 합계와 출처별 금액·비중을 저장합니다. 현재 추정 포함 설정을 적용하고 최근 저장 잔고는 기간 금액과 구분합니다.</value></data>
+  <data name="MoneyCsvTrend" xml:space="preserve"><value>전체 구간 CSV</value></data>
+  <data name="MoneyCsvTrendHint" xml:space="preserve"><value>앞뒤 화면을 포함해 선택 기간의 모든 구간을 저장합니다. 출처를 골랐다면 그 출처의 분류 금액과 건수만 저장합니다. 현재 추정 포함 설정을 적용합니다.</value></data>
+  <data name="MoneyCsvComparison" xml:space="preserve"><value>비교 CSV</value></data>
+  <data name="MoneyCsvComparisonHint" xml:space="preserve"><value>두 기간의 수입·지출·순변화와 출처별 차이를 저장합니다. 계산할 수 없는 차이는 비워 둡니다. 현재 추정 포함 설정을 적용합니다.</value></data>
+  <data name="RecordingSaveState" xml:space="preserve"><value>저장 상태</value></data>
+  <data name="RecordingGapWaiting" xml:space="preserve"><value>저장 대기 중인 공백 신호 {0:N0}건</value></data>
+  <data name="RecordingRejected" xml:space="preserve"><value>변화 {0:N0}건을 저장하지 못했습니다.</value></data>
+  <data name="RecordingSignalNote" xml:space="preserve"><value>표시된 기록의 모든 위치를 합산합니다. 관측과 공백 신호는 따로 셉니다. 여러 신호가 공백 기록 하나로 저장될 수 있습니다.</value></data>
+  <data name="RecordingSignalTotals" xml:space="preserve"><value>공백 신호 {0:N0}건 · 저장 {1:N0}건 · 대기 {2:N0}건</value></data>
+  <data name="RecordingQueueBytes" xml:space="preserve"><value>저장 대기 관측 {0:N0}건 · 대기열 추정 크기 {1:N0}바이트</value></data>
+  <data name="RecordingFinalPending" xml:space="preserve"><value>이전 기록 종료 시 미저장 관측 {0:N0}건 · 미저장 공백 신호 {1:N0}건</value></data>
+  <data name="RecordingLatestSave" xml:space="preserve"><value>원장 최근 저장</value></data>
+  <data name="RecordingPreviousState" xml:space="preserve"><value>이전 기록</value></data>
+  <data name="RecordingViewFence" xml:space="preserve"><value>현재 표시한 저장 시점</value></data>
+  <data name="MoneyLiveInterrupted" xml:space="preserve"><value>기록 중지 · 정상 저장을 확인하지 못한 자료가 있습니다. 대시보드에는 저장된 기록만 표시합니다.</value></data>
+  <data name="PinnedMoneyChart" xml:space="preserve"><value>이전 그래프를 보는 동안 #{0} 시점으로 고정합니다. 최신 구간으로 돌아가면 새 저장 내용을 반영합니다.</value></data>
+  <data name="PinnedMoneyComparison" xml:space="preserve"><value>기간 비교 중에는 #{0} 시점으로 고정합니다. 비교를 닫으면 새 저장 내용을 반영합니다.</value></data>
+  <data name="PinnedWallet" xml:space="preserve"><value>길 잔고 확인 중에는 #{0} 시점으로 고정합니다. 잔고 화면을 닫으면 새 저장 내용을 반영합니다.</value></data>
+  <data name="PinnedRelated" xml:space="preserve"><value>관련 내역에서 열어 본 #{0} 시점으로 고정합니다. 내역에서 원래 화면으로 돌아갈 수 있습니다.</value></data>
+  <data name="RevisitInspection" xml:space="preserve"><value>보던 화면 열기</value></data>
+  <data name="WalletRecordMenu" xml:space="preserve"><value>기록 근거</value></data>
+  <data name="WalletRecordNotice" xml:space="preserve"><value>보고 있는 시점에서 조건에 맞는 지갑 기록만 엽니다. 한 관측이 공백과 미적용 수량에 모두 포함될 수 있습니다.</value></data>
+  <data name="WalletRecordGap" xml:space="preserve"><value>지갑 공백</value></data>
+  <data name="WalletRecordUnapplied" xml:space="preserve"><value>미적용 수량</value></data>
+  <data name="WalletRecordUnknownUnit" xml:space="preserve"><value>단위 미확인</value></data>
+  <data name="WalletRecordBaseline" xml:space="preserve"><value>시작 잔고</value></data>
+  <data name="WalletRecordCompared" xml:space="preserve"><value>증감 근거</value></data>
+  <data name="WalletRecordGapNote" xml:space="preserve"><value>지갑 또는 전체 위치에 생긴 공백입니다. 가방에만 생긴 공백은 제외합니다.</value></data>
+  <data name="WalletRecordUnappliedNote" xml:space="preserve"><value>저장됐지만 잔고에 반영되지 않은 길 수량입니다. 기록을 펼치면 이유를 볼 수 있습니다.</value></data>
+  <data name="WalletRecordUnknownUnitNote" xml:space="preserve"><value>원본에서 재화 단위를 확인할 수 없어 길의 관측 증감에서 제외한 수량입니다.</value></data>
+  <data name="WalletRecordBaselineNote" xml:space="preserve"><value>처음 관측하거나 관측이 재개된 뒤의 시작 잔고입니다. 수입에 더하지 않습니다.</value></data>
+  <data name="WalletRecordComparedNote" xml:space="preserve"><value>지갑에 반영된 전후 수량을 보여 줍니다. 변화가 0인 관측도 포함하며, 원인이 아직 미확인일 수 있습니다.</value></data>
+  <data name="UnresolvedAmount" xml:space="preserve"><value>미확인 길</value></data>
+  <data name="UnresolvedReview" xml:space="preserve"><value>큰 금액 보기</value></data>
+  <data name="UnresolvedReviewClose" xml:space="preserve"><value>시간순 내역으로</value></data>
+  <data name="UnresolvedReviewList" xml:space="preserve"><value>큰 금액 목록으로</value></data>
+  <data name="UnresolvedReviewNotice" xml:space="preserve"><value>현재 조건에 맞는 전체 원본에서 미확인 길만 합산합니다. 한 원본이 증가와 감소 양쪽에 나올 수 있습니다. 함께 관측한 다른 변화는 상세에 유지됩니다.</value></data>
+  <data name="UnresolvedReviewTotal" xml:space="preserve"><value>조건에 맞는 원본 {0:N0}개 · +{1:N0} / -{2:N0}길</value></data>
+  <data name="UnresolvedReviewIn" xml:space="preserve"><value>증가</value></data>
+  <data name="UnresolvedReviewOut" xml:space="preserve"><value>감소</value></data>
+  <data name="UnresolvedReviewShowing" xml:space="preserve"><value>{0} · 원본 {2:N0}개 중 큰 금액순 {1:N0}개</value></data>
+  <data name="UnresolvedReviewOpen" xml:space="preserve"><value>금액을 선택하면 해당 원본을 볼 수 있습니다.</value></data>
+  <data name="UnresolvedReviewRow" xml:space="preserve"><value>원본 #{0} · 미확인 길 +{1:N0} / -{2:N0}</value></data>
+  <data name="PinnedUnresolved" xml:space="preserve"><value>큰 미확인 금액을 보는 동안 #{0} 시점으로 고정합니다. 시간순 내역에서 조회를 이어갈 수 있습니다.</value></data>
+  <data name="MoneyTrendUnresolved" xml:space="preserve"><value>미확인 길만 보기</value></data>
+  <data name="MoneyTrendUnresolvedLegend" xml:space="preserve"><value>원인이 연결되지 않은 길만 표시합니다. 추정 금액은 포함하지 않습니다. 미확인 금액이 없으면 표에 —로 표시합니다. CSV에는 지갑 전체 열이 들어갑니다.</value></data>
+  <data name="MoneyTrendUnresolvedWindow" xml:space="preserve"><value>표시 구간 미확인 길 +{0:N0} / -{1:N0}</value></data>
+  <data name="MoneyTrendUnresolvedNet" xml:space="preserve"><value>미확인 순변화</value></data>
+  <data name="MoneyTrendUnresolvedEmpty" xml:space="preserve"><value>이 구간에 기록된 미확인 금액이 없습니다.</value></data>
+  <data name="MoneyTrendSelectWallet" xml:space="preserve"><value>선택하면 이 구간의 지갑 기록이 열립니다.</value></data>
+  <data name="MoneyTrendSelectSource" xml:space="preserve"><value>선택하면 현재 추정 포함 설정에 맞는 이 구간의 출처 내역이 열립니다.</value></data>
+  <data name="MoneyTrendSelectUnresolved" xml:space="preserve"><value>선택하면 이 구간의 미확인 길 내역이 열립니다.</value></data>
+  <data name="MoneyTrendUnresolvedRow" xml:space="preserve"><value>미확인 길 +{0:N0} / -{1:N0} · 순변화 {2}</value></data>
+  <data name="MoneyLinkedEvidence" xml:space="preserve"><value>연결 근거</value></data>
+  <data name="MoneyLinkedEvidenceNote" xml:space="preserve"><value>별도 분류에 연결된 근거입니다. 아래에 보이는 원본 전체 길 변화는 선택한 출처에 다시 더하지 않습니다.</value></data>
+  <data name="MoneySelectedQuality" xml:space="preserve"><value>분류 상태</value></data>
+  <data name="MoneySelectedBoth" xml:space="preserve"><value>확정 + 추정</value></data>
+  <data name="SourceReview" xml:space="preserve"><value>큰 거래 보기</value></data>
+  <data name="SourceReviewIn" xml:space="preserve"><value>수입</value></data>
+  <data name="SourceReviewOut" xml:space="preserve"><value>지출</value></data>
+  <data name="SourceReviewNotice" xml:space="preserve"><value>선택 출처와 조회 조건에 맞는 분류 원본만 합산합니다. 연결된 수량 근거를 다시 더하지 않습니다. 분류 상태는 보고 있는 수입 또는 지출 기준입니다.</value></data>
+  <data name="SourceReviewTotal" xml:space="preserve"><value>분류 원본 {0:N0}개 · 수입 {1:N0}길 · 지출 {2:N0}길</value></data>
+  <data name="SourceReviewEmpty" xml:space="preserve"><value>현재 조건에서 이 출처의 금액을 직접 기록한 원본이 없습니다. 시간순 내역에는 연결 근거가 있을 수 있습니다.</value></data>
+  <data name="SourceReviewRow" xml:space="preserve"><value>원본 #{0} · {1} · 수입 {2:N0}길 · 지출 {3:N0}길</value></data>
+  <data name="SourceReviewBreakdown" xml:space="preserve"><value>{0} · 수입 {1:N0}길 · 지출 {2:N0}길</value></data>
+  <data name="PinnedSourceReview" xml:space="preserve"><value>출처별 큰 거래를 보는 동안 #{0} 시점으로 고정합니다. 시간순 내역에서 조회를 이어갈 수 있습니다.</value></data>
+  <data name="NewerWindow" xml:space="preserve"><value>더 최근 기간</value></data>
+  <data name="PreviousStatistics" xml:space="preserve"><value>앞 페이지</value></data>
+  <data name="StatisticsPageNumber" xml:space="preserve"><value>{0:N0}페이지</value></data>
+  <data name="TrendSmallBar" xml:space="preserve"><value>작은 값에도 막대가 보이도록 최소 높이를 적용했습니다. 위 숫자는 기록값 그대로입니다.</value></data>
+  <data name="PageHome" xml:space="preserve"><value>홈</value></data>
+  <data name="PageHistory" xml:space="preserve"><value>내역</value></data>
+  <data name="PageAnalysis" xml:space="preserve"><value>분석</value></data>
+  <data name="PageHoldings" xml:space="preserve"><value>보유</value></data>
+  <data name="PageSettings" xml:space="preserve"><value>설정</value></data>
+  <data name="StateWaiting" xml:space="preserve"><value>기록 대기</value></data>
+  <data name="StatePaused" xml:space="preserve"><value>일시 중지</value></data>
+  <data name="StateProblem" xml:space="preserve"><value>문제 있음</value></data>
+  <data name="StateRecordingNotice" xml:space="preserve"><value>길과 아이템 변화를 자동으로 저장하고 있습니다. 창을 닫아도 계속됩니다.</value></data>
+  <data name="StateWaitingNotice" xml:space="preserve"><value>캐릭터 접속이 끝나면 기록을 시작합니다.</value></data>
+  <data name="StatePausedNotice" xml:space="preserve"><value>지금 생기는 변화는 저장되지 않습니다.</value></data>
+  <data name="StateProblemNotice" xml:space="preserve"><value>기록을 이어 가지 못했습니다. 아래 버튼으로 다시 시작해 보세요. 이미 저장된 내역은 그대로 있습니다.</value></data>
+  <data name="StateSourcesMissed" xml:space="preserve"><value>일부 변화의 출처를 확인하지 못했습니다. 금액은 저장됩니다.</value></data>
+  <data name="PauseRecording" xml:space="preserve"><value>일시 중지</value></data>
+  <data name="ResumeRecording" xml:space="preserve"><value>기록 시작</value></data>
+  <data name="OpenMyLedger" xml:space="preserve"><value>이 캐릭터 내역 열기</value></data>
+  <data name="OpenSavedLedgers" xml:space="preserve"><value>접속하지 않고 지난 내역 보기</value></data>
+  <data name="RecordingProblem" xml:space="preserve"><value>기록이 멈췄습니다. 이미 저장된 내역은 그대로 있습니다.</value></data>
+  <data name="OpeningLedger" xml:space="preserve"><value>내역을 여는 중입니다.</value></data>
+  <data name="WelcomeReady" xml:space="preserve"><value>기록 중입니다</value></data>
+  <data name="WelcomeReadyNotice" xml:space="preserve"><value>저장된 내역을 아직 열지 않았습니다.</value></data>
+  <data name="WelcomeWaiting" xml:space="preserve"><value>캐릭터 접속을 기다리고 있습니다</value></data>
+  <data name="WelcomeWaitingNotice" xml:space="preserve"><value>접속하면 자동으로 기록을 시작하고, 길이 어디서 들어오고 나갔는지 이 화면에 보여 줍니다.</value></data>
+  <data name="WelcomePaused" xml:space="preserve"><value>기록이 꺼져 있습니다</value></data>
+  <data name="WelcomePausedNotice" xml:space="preserve"><value>기록을 시작하면 그때부터 생기는 변화를 저장합니다.</value></data>
+  <data name="SettingsRecording" xml:space="preserve"><value>기록</value></data>
+  <data name="AutomaticRecording" xml:space="preserve"><value>접속하면 자동으로 기록</value></data>
+  <data name="AutomaticRecordingNotice" xml:space="preserve"><value>끄면 지금 하던 기록도 멈춥니다. 상단의 기록 상태를 눌러 언제든 다시 시작할 수 있습니다.</value></data>
+  <data name="SettingsScreen" xml:space="preserve"><value>화면</value></data>
+  <data name="ThemeSetting" xml:space="preserve"><value>테마</value></data>
+  <data name="ThemeSmoke" xml:space="preserve"><value>스모크</value></data>
+  <data name="ThemePearl" xml:space="preserve"><value>펄</value></data>
+  <data name="ThemeAdjustments" xml:space="preserve"><value>화면 세부 조정</value></data>
+  <data name="ThemeBrightness" xml:space="preserve"><value>화면 밝기</value></data>
+  <data name="ThemeDepth" xml:space="preserve"><value>입체감</value></data>
+  <data name="ThemeTransparency" xml:space="preserve"><value>배경 투명도</value></data>
+  <data name="ThemeAdjustmentNotice" xml:space="preserve"><value>이 플러그인의 창에만 적용됩니다.</value></data>
+  <data name="ThemeReset" xml:space="preserve"><value>기본값으로 되돌리기</value></data>
+  <data name="SettingsData" xml:space="preserve"><value>백업과 내보내기</value></data>
+  <data name="SettingsDataClosed" xml:space="preserve"><value>내역을 열면 백업하고 내보낼 수 있습니다.</value></data>
+  <data name="SettingsAdvanced" xml:space="preserve"><value>개발자용</value></data>
+  <data name="CauseDutyGil" xml:space="preserve"><value>임무에서 얻은 길</value></data>
+  <data name="ReturnMoney" xml:space="preserve"><value>분석으로 돌아가기</value></data>
+  <data name="AnalysisMoney" xml:space="preserve"><value>길</value></data>
+  <data name="AnalysisItems" xml:space="preserve"><value>아이템·재화</value></data>
+  <data name="DutyIncome" xml:space="preserve"><value>임무 수입</value></data>
+  <data name="OtherPeriod" xml:space="preserve"><value>다른 기간</value></data>
+  <data name="CustomPeriod" xml:space="preserve"><value>직접 지정</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>어제</value></data>
+  <data name="HomeLoading" xml:space="preserve"><value>불러오는 중</value></data>
+  <data name="HomeShowPeriod" xml:space="preserve"><value>보기</value></data>
+  <data name="HomeCancelPeriod" xml:space="preserve"><value>취소</value></data>
+  <data name="HomePeriodInvalid" xml:space="preserve"><value>날짜를 2026-12-30처럼 입력하세요. 끝 날짜는 시작 날짜보다 빠를 수 없습니다.</value></data>
+  <data name="HomeBalance" xml:space="preserve"><value>현재 길</value></data>
+  <data name="HomeBalanceOld" xml:space="preserve"><value>마지막으로 확인한 길</value></data>
+  <data name="HomeBalanceNone" xml:space="preserve"><value>아직 확인 전</value></data>
+  <data name="HomeBalanceAt" xml:space="preserve"><value>{0}에 저장한 금액입니다. 누르면 이 기간의 길 내역을 봅니다.</value></data>
+  <data name="HomeIncome" xml:space="preserve"><value>수입</value></data>
+  <data name="HomeExpense" xml:space="preserve"><value>지출</value></data>
+  <data name="HomeNet" xml:space="preserve"><value>차이</value></data>
+  <data name="HomeTotalsNotice" xml:space="preserve"><value>출처를 찾은 금액의 합입니다. 출처 모름은 빠져 있어서 실제로 늘거나 줄어든 길과 다를 수 있습니다.</value></data>
+  <data name="HomeUnknown" xml:space="preserve"><value>출처 모름</value></data>
+  <data name="HomeUnknownNotice" xml:space="preserve"><value>길이 바뀐 것은 확인했지만 이유를 찾지 못한 금액입니다.</value></data>
+  <data name="HomeGaps" xml:space="preserve"><value>기록이 빠졌을 수 있는 구간 {0:N0}곳</value></data>
+  <data name="HomeOpenHistory" xml:space="preserve"><value>내역 보기</value></data>
+  <data name="HomeTopIncome" xml:space="preserve"><value>많이 번 곳</value></data>
+  <data name="HomeTopExpense" xml:space="preserve"><value>많이 쓴 곳</value></data>
+  <data name="HomeMoreSources" xml:space="preserve"><value>외 {0}곳</value></data>
+  <data name="HomeNoIncome" xml:space="preserve"><value>이 기간에 번 기록이 없습니다.</value></data>
+  <data name="HomeNoExpense" xml:space="preserve"><value>이 기간에 쓴 기록이 없습니다.</value></data>
+  <data name="HomeGroupOpen" xml:space="preserve"><value>나눠 보기</value></data>
+  <data name="HomeGroupClose" xml:space="preserve"><value>합쳐 보기</value></data>
+  <data name="HomeChartDay" xml:space="preserve"><value>날짜별 흐름</value></data>
+  <data name="HomeChartWeek" xml:space="preserve"><value>주별 흐름</value></data>
+  <data name="HomeChartMonth" xml:space="preserve"><value>월별 흐름</value></data>
+  <data name="HomeChartMore" xml:space="preserve"><value>분석에서 자세히</value></data>
+  <data name="HomeNoRecordsDay" xml:space="preserve"><value>기록이 없습니다.</value></data>
+  <data name="HomeRecent" xml:space="preserve"><value>최근 내역</value></data>
+  <data name="HomeAll" xml:space="preserve"><value>모두 보기</value></data>
+  <data name="HomeNoRecent" xml:space="preserve"><value>이 기간에 저장된 변화가 없습니다.</value></data>
+  <data name="HomeUnknownSource" xml:space="preserve"><value>출처 모름</value></data>
+  <data name="HomeMoreItems" xml:space="preserve"><value>외 {0}개</value></data>
+  <data name="HomeNoRecords" xml:space="preserve"><value>아직 저장된 길 기록이 없습니다. 게임을 하면 여기에 쌓입니다.</value></data>
+  <data name="HomeNoFlow" xml:space="preserve"><value>이 기간에는 길이 오간 기록이 없습니다. 길이 들어오거나 나가면 여기에 쌓이고, 지난 기록은 위에서 다른 기간을 고르면 볼 수 있습니다.</value></data>
+  <data name="RecordsAdvanced" xml:space="preserve"><value>원본 기록</value></data>
+  <data name="RecordsAdvancedNotice" xml:space="preserve"><value>원본 기록과 번호, 직업 변경처럼 자리만 옮긴 기록, 위치·분류 상태 조건, CSV 저장을 봅니다.</value></data>
+  <data name="RecordsSimple" xml:space="preserve"><value>간단히 보기</value></data>
+  <data name="RecordsBack" xml:space="preserve"><value>목록으로</value></data>
+  <data name="RecordsNew" xml:space="preserve"><value>새 기록 보기</value></data>
+  <data name="RecordsClear" xml:space="preserve"><value>조건 지우기</value></data>
+  <data name="RecordKindGil" xml:space="preserve"><value>길</value></data>
+  <data name="RecordAnySource" xml:space="preserve"><value>모든 출처</value></data>
+  <data name="RecordSearch" xml:space="preserve"><value>아이템 이름</value></data>
+  <data name="RecordSearchNotice" xml:space="preserve"><value>이름 일부를 적고 Enter를 누르면 그 아이템이 바뀐 내역만 봅니다.</value></data>
+  <data name="RecordSearchClear" xml:space="preserve"><value>이름 지우기</value></data>
+  <data name="RecordPeriodTotal" xml:space="preserve"><value>이 기간 합계</value></data>
+  <data name="RecordNone" xml:space="preserve"><value>조건에 맞는 내역이 없습니다. 다른 기간이나 조건을 골라 보세요.</value></data>
+  <data name="RecordNoName" xml:space="preserve"><value>이름에 "{0}"이(가) 들어간 아이템은 바뀐 기록이 없습니다.</value></data>
+  <data name="RecordsOlder" xml:space="preserve"><value>더 오래된 내역 보기</value></data>
+  <data name="RecordsNewest" xml:space="preserve"><value>최근 내역으로 돌아가기</value></data>
+  <data name="RecordChoose" xml:space="preserve"><value>내역을 누르면 장소, 금액 구성, 바뀐 아이템이 나옵니다.</value></data>
+  <data name="RecordPlace" xml:space="preserve"><value>장소</value></data>
+  <data name="RecordGilAfter" xml:space="preserve"><value>이후 길</value></data>
+  <data name="RecordParts" xml:space="preserve"><value>금액 구성</value></data>
+  <data name="RecordItems" xml:space="preserve"><value>바뀐 아이템</value></data>
+  <data name="RecordItemHistory" xml:space="preserve"><value>이 아이템의 내역을 봅니다.</value></data>
+  <data name="RecordEstimated" xml:space="preserve"><value>게임 알림과 실제로 바뀐 금액이 맞아서 자동으로 붙인 출처입니다.</value></data>
+  <data name="RecordGap" xml:space="preserve"><value>이 무렵의 기록이 일부 빠졌을 수 있습니다.</value></data>
+  <data name="RecordEvidence" xml:space="preserve"><value>원본 기록</value></data>
+  <data name="RecordSourceHistory" xml:space="preserve"><value>이 출처의 내역 모두 보기</value></data>
+  <data name="AnalysisSources" xml:space="preserve"><value>출처</value></data>
+  <data name="AnalysisCompare" xml:space="preserve"><value>기간 비교</value></data>
+  <data name="AnalysisBalance" xml:space="preserve"><value>길 잔고</value></data>
+  <data name="AnalysisShare" xml:space="preserve"><value>비중</value></data>
+  <data name="AnalysisDay" xml:space="preserve"><value>일</value></data>
+  <data name="AnalysisWeek" xml:space="preserve"><value>주</value></data>
+  <data name="AnalysisMonth" xml:space="preserve"><value>월</value></data>
+  <data name="AnalysisPick" xml:space="preserve"><value>누르면 위 그래프가 이 출처만 보여 줍니다.</value></data>
+  <data name="SourcesAdvancedNotice" xml:space="preserve"><value>확정과 추정을 나눈 금액, 기록 근거, 구간별 숫자 표를 봅니다.</value></data>
+  <data name="ItemsAdvancedNotice" xml:space="preserve"><value>날짜별 표와 통계 CSV, 아이템 하나의 과거 보유량을 봅니다.</value></data>
+  <data name="OwnedAdvancedNotice" xml:space="preserve"><value>위치마다 언제 확인했는지, 빠진 곳이 있는지 봅니다.</value></data>
+  <data name="CompareChange" xml:space="preserve"><value>변화</value></data>
+  <data name="CompareMissing" xml:space="preserve"><value>빠진 기록이 있어 변화는 계산하지 않았습니다. 적힌 금액은 저장된 그대로입니다.</value></data>
+  <data name="CompareNothing" xml:space="preserve"><value>한쪽 기간에 저장된 길 기록이 없어 비교할 수 없습니다.</value></data>
+  <data name="BalanceFirst" xml:space="preserve"><value>시작할 때</value></data>
+  <data name="BalanceLast" xml:space="preserve"><value>마지막</value></data>
+  <data name="BalanceNone" xml:space="preserve"><value>이 기간에 확인한 잔고가 없습니다. 다른 기간을 골라 보세요.</value></data>
+  <data name="BalanceUnknown" xml:space="preserve"><value>확인하지 못함</value></data>
+  <data name="ItemsNone" xml:space="preserve"><value>이 기간에 바뀐 아이템이 없습니다. 다른 기간을 골라 보세요.</value></data>
+  <data name="ItemsNoMatch" xml:space="preserve"><value>이름에 맞는 아이템이 없습니다.</value></data>
+  <data name="ItemsGained" xml:space="preserve"><value>늘어남</value></data>
+  <data name="ItemsLost" xml:space="preserve"><value>줄어듦</value></data>
+  <data name="ItemsNotice" xml:space="preserve"><value>확인한 모든 위치를 합친 수량입니다. 아직 확인하지 않는 곳으로 옮긴 아이템은 줄어든 것으로 보입니다.</value></data>
+  <data name="OwnedAnyPlace" xml:space="preserve"><value>모든 위치</value></data>
+  <data name="OwnedOther" xml:space="preserve"><value>기타</value></data>
+  <data name="OwnedUnchecked" xml:space="preserve"><value>확인하지 못한 보관 위치 {0}곳</value></data>
+  <data name="OwnedUncheckedNotice" xml:space="preserve"><value>아직 본 적이 없거나 기록이 끊긴 위치입니다. 누르면 위치별 상태를 봅니다.</value></data>
+  <data name="OwnedNone" xml:space="preserve"><value>아직 저장된 아이템이 없습니다.</value></data>
+  <data name="OwnedNoMatch" xml:space="preserve"><value>조건에 맞는 아이템이 없습니다.</value></data>
+  <data name="OwnedChoose" xml:space="preserve"><value>아이템을 누르면 보관 위치와 수량 변화를 볼 수 있습니다.</value></data>
+  <data name="OwnedTrend" xml:space="preserve"><value>수량 변화</value></data>
+  <data name="OwnedCheck" xml:space="preserve"><value>확인 필요</value></data>
+  <data name="OwnedCheckNotice" xml:space="preserve"><value>마지막으로 본 뒤 기록이 끊겨서 지금 수량을 알 수 없습니다.</value></data>
+  <data name="OwnedSeen" xml:space="preserve"><value>{0} 확인</value></data>
+  <data name="OwnedKinds" xml:space="preserve"><value>{0:N0}가지</value></data>
+  <data name="OwnedPlaces" xml:space="preserve"><value>보관 위치</value></data>
+  <data name="ReturnOwned" xml:space="preserve"><value>보유로 돌아가기</value></data>
+  <data name="RecordsLargest" xml:space="preserve"><value>큰 금액순</value></data>
+  <data name="RecordsLargestNotice" xml:space="preserve"><value>금액이 큰 내역부터 {0}건까지 보입니다. 다시 누르면 날짜순으로 돌아갑니다.</value></data>
+  <data name="RecordConditions" xml:space="preserve"><value>조건</value></data>
+  <data name="BackupNotice" xml:space="preserve"><value>백업은 지금까지의 기록을 모두 복사해 둡니다.</value></data>
+  <data name="RecordCrossing" xml:space="preserve"><value>지역을 옮기는 동안 바뀐 금액입니다. 텔레포 비용일 수 있지만 게임 기록으로 확인되지 않아 출처를 정하지 않았습니다.</value></data>
+  <data name="IncludeRetainers" xml:space="preserve"><value>전체 자산에 집사 보유 포함</value></data>
+  <data name="IncludeRetainersNotice" xml:space="preserve"><value>홈의 길과 보유 화면에 집사가 가진 길, 아이템, 크리스탈, 착용 장비를 더합니다. 소환 종에서 집사마다 소지품을 한 번 열면 저장되고, 그 뒤에는 마지막으로 확인한 값을 보여 줍니다. 장터에 올린 물건은 포함하지 않습니다.</value></data>
+  <data name="RetainerBag" xml:space="preserve"><value>소지품</value></data>
+  <data name="OwnedRetainer" xml:space="preserve"><value>집사</value></data>
+  <data name="OwnedRetainerNoTrend" xml:space="preserve"><value>집사 보유량은 마지막으로 확인한 값만 저장하므로 변화 그래프가 없습니다.</value></data>
+  <data name="HomeWithRetainers" xml:space="preserve"><value>집사 {0:N0} 포함</value></data>
+  <data name="HomeAllGil" xml:space="preserve"><value>현재 길 (집사 포함)</value></data>
+  <data name="HomeOwnGil" xml:space="preserve"><value>내 길 {0:N0}</value></data>
+  <data name="HomeRetainerGil" xml:space="preserve"><value>{0} {1:N0} · {2} 확인</value></data>
+  <data name="HomeBalanceOwnAt" xml:space="preserve"><value>내 길은 {0}에 저장한 금액입니다. 누르면 이 기간의 내 길 내역을 봅니다.</value></data>
+  <data name="CauseRetainerTransfer" xml:space="preserve"><value>집사 입출금</value></data>
+  <data name="RetainerGiven" xml:space="preserve"><value>집사에게 맡김</value></data>
+  <data name="RetainerTaken" xml:space="preserve"><value>집사에서 찾음</value></data>
+  <data name="RetainerGilAfter" xml:space="preserve"><value>집사 길</value></data>
+  <data name="RetainerMoveNote" xml:space="preserve"><value>내 길과 집사 길 사이에서 옮긴 금액입니다. 둘을 더한 금액은 그대로라서 수입과 지출에 넣지 않습니다.</value></data>
+  <data name="CauseMarketPurchase" xml:space="preserve"><value>장터 구매</value></data>
+  <data name="CauseMarketSale" xml:space="preserve"><value>장터 판매</value></data>
+  <data name="CauseMarketSaleAway" xml:space="preserve"><value>장터 판매(추정)</value></data>
+  <data name="MarketPlace" xml:space="preserve"><value>집사 장터 대금</value></data>
+  <data name="MarketListed" xml:space="preserve"><value>올린 가격</value></data>
+  <data name="MarketSold" xml:space="preserve"><value>팔린 물건</value></data>
+  <data name="MarketSince" xml:space="preserve"><value>이전 확인</value></data>
+  <data name="MarketSaleNote" xml:space="preserve"><value>장터에서 팔려 집사가 받은 금액입니다. 수수료는 빠져 있습니다. 나중에 집사에게서 찾으면 이동으로만 표시합니다.</value></data>
+  <data name="MarketAwayNote" xml:space="preserve"><value>이전에 확인한 뒤 집사 길이 늘고 판매 중인 물건이 줄어 장터 판매로 추정한 금액입니다. 어떤 물건이 팔렸는지는 알 수 없습니다.</value></data>
+  <data name="MarketItemNote" xml:space="preserve"><value>장터에서 산 아이템이 들어온 기록입니다. 낸 길은 같은 시각의 장터 구매 기록에 있습니다.</value></data>
+  <data name="CauseTeleport" xml:space="preserve"><value>텔레포</value></data>
+  <data name="CauseRepair" xml:space="preserve"><value>장비 수리</value></data>
+  <data name="CauseMarketListing" xml:space="preserve"><value>장터 출품</value></data>
+  <data name="MarketPut" xml:space="preserve"><value>장터에 올림</value></data>
+  <data name="MarketTaken" xml:space="preserve"><value>장터에서 내림</value></data>
+  <data name="MarketListingNote" xml:space="preserve"><value>내 아이템을 집사의 장터 판매 목록에 올리거나 내린 기록입니다. 올린 것만으로는 수입이 되지 않고, 팔리면 장터 판매로 따로 나옵니다.</value></data>
+  <data name="TeleportNote" xml:space="preserve"><value>도착한 곳의 텔레포 비용과 줄어든 길이 같아 텔레포 비용으로 추정한 금액입니다.</value></data>
+  <data name="RepairNote" xml:space="preserve"><value>수리 창에 나온 비용과 줄어든 길이 같아 수리비로 추정한 금액입니다.</value></data>
+  <data name="DutyRun" xml:space="preserve"><value>임무</value></data>
+  <data name="DutyRunOpen" xml:space="preserve"><value>눌러서 이 임무에서 얻고 쓴 것을 하나씩 봅니다.</value></data>
+  <data name="DutyRunClose" xml:space="preserve"><value>눌러서 한 줄로 접습니다.</value></data>
+  <data name="Desynthesis" xml:space="preserve"><value>분해</value></data>
+  <data name="AetherialReduction" xml:space="preserve"><value>에테르 정제</value></data>
+  <data name="ArmoirePut" xml:space="preserve"><value>보관함에 넣음</value></data>
+  <data name="ArmoireTaken" xml:space="preserve"><value>보관함에서 꺼냄</value></data>
+  <data name="DresserPut" xml:space="preserve"><value>옷장에 넣음</value></data>
+  <data name="DresserTaken" xml:space="preserve"><value>옷장에서 꺼냄</value></data>
+  <data name="StorageNote" xml:space="preserve"><value>내 소지품과 추억의 보관함·환상의 옷장 사이에서 옮긴 기록입니다. 가지고 있는 개수는 그대로입니다.</value></data>
+  <data name="CauseDutyLoot" xml:space="preserve"><value>보물상자</value></data>
+  <data name="DutyItem" xml:space="preserve"><value>임무에서 얻음</value></data>
+  <data name="StepUsed" xml:space="preserve"><value>넣은 아이템</value></data>
+  <data name="StepReceived" xml:space="preserve"><value>나온 아이템</value></data>
+  <data name="DutyLootNote" xml:space="preserve"><value>임무의 보물상자에서 나온 아이템입니다.</value></data>
+  <data name="CauseDutyFinish" xml:space="preserve"><value>임무에서 얻음</value></data>
+  <data name="DutyFinishNote" xml:space="preserve"><value>임무를 마칠 때 받은 아이템입니다.</value></data>
+  <data name="CauseRetainerItem" xml:space="preserve"><value>집사와 아이템 이동</value></data>
+  <data name="CauseSaddlebagItem" xml:space="preserve"><value>초코보 가방 이동</value></data>
+  <data name="SaddlebagPut" xml:space="preserve"><value>초코보 가방에 넣음</value></data>
+  <data name="SaddlebagTaken" xml:space="preserve"><value>초코보 가방에서 꺼냄</value></data>
+  <data name="RetainerItemNote" xml:space="preserve"><value>내 아이템을 집사와 주고받은 기록입니다. 어느 쪽에 있든 내 것이라서 얻거나 쓴 것이 아닙니다.</value></data>
+  <data name="SaddlebagNote" xml:space="preserve"><value>내 아이템을 초코보 가방에 넣거나 꺼낸 기록입니다. 얻거나 쓴 것이 아닙니다.</value></data>
+  <data name="CauseCurrencyObtained" xml:space="preserve"><value>화폐 얻음</value></data>
+  <data name="ExchangedWith" xml:space="preserve"><value>교환한 것</value></data>
+  <data name="CauseQuestGil" xml:space="preserve"><value>퀘스트 보상</value></data>
+  <data name="CauseServerBonus" xml:space="preserve"><value>우대 서버 보너스</value></data>
+  <data name="CauseCompanyChestPut" xml:space="preserve"><value>부대 금고 입금</value></data>
+  <data name="CauseCompanyChestTaken" xml:space="preserve"><value>부대 금고 출금</value></data>
+  <data name="CauseDonation" xml:space="preserve"><value>기부 사례금</value></data>
+  <data name="CauseRepairReward" xml:space="preserve"><value>수리 의뢰 보상</value></data>
+  <data name="CauseReceived" xml:space="preserve"><value>건네받음</value></data>
+  <data name="CauseGilSpent" xml:space="preserve"><value>그 밖의 지출</value></data>
+  <data name="CauseMailSent" xml:space="preserve"><value>우편으로 보냄</value></data>
+  <data name="CauseMannequinPurchase" xml:space="preserve"><value>마네킹 구매</value></data>
+  <data name="TradedBoth" xml:space="preserve"><value>주고받음</value></data>
+  <data name="RecordQuest" xml:space="preserve"><value>퀘스트</value></data>
+  <data name="QuestNote" xml:space="preserve"><value>이 퀘스트를 완료했다는 알림과 같은 때에 보상과 똑같은 금액을 받아 퀘스트 보상으로 추정한 금액입니다.</value></data>
+  <data name="CompanyChestNote" xml:space="preserve"><value>부대 금고는 부대원이 함께 쓰는 곳이라 넣은 길은 지출로, 꺼낸 길은 수입으로 셉니다.</value></data>
+  <data name="TradeNote" xml:space="preserve"><value>낸 것과 받은 것이 게임의 교환 가격과 정확히 같아서 교환으로 구분했습니다.</value></data>
+  <data name="TradeItemNote" xml:space="preserve"><value>교환해서 받은 아이템이 들어온 기록입니다. 낸 것은 같은 시각의 아이템 교환 기록에 있습니다.</value></data>
+  <data name="LearnedNote" xml:space="preserve"><value>이 아이템을 쓴 뒤 새로 배운 것으로 바뀌어서 사용으로 구분했습니다.</value></data>
+  <data name="WelcomePages" xml:space="preserve"><value>화면 안내</value></data>
+  <data name="WelcomeHome" xml:space="preserve"><value>길이 얼마나 있고, 어디서 벌고 어디에 썼는지</value></data>
+  <data name="WelcomeHistory" xml:space="preserve"><value>길과 아이템이 바뀐 기록을 한 줄씩</value></data>
+  <data name="WelcomeAnalysis" xml:space="preserve"><value>출처별 합계와 기간 비교</value></data>
+  <data name="WelcomeHoldings" xml:space="preserve"><value>지금 가진 아이템과 보관한 곳</value></data>
+  <data name="WelcomeRetainers" xml:space="preserve"><value>집사의 소지품을 한 번 열면 집사가 가진 길과 아이템도 함께 보입니다.</value></data>
+  <data name="WelcomeLocal" xml:space="preserve"><value>기록은 이 PC에만 저장되고 어디에도 보내지 않습니다.</value></data>
+  <data name="ExportNotice" xml:space="preserve"><value>CSV에는 내역 화면에서 고른 조건의 기록을 담습니다.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>도움말</value></data>
+  <data name="HelpVersion" xml:space="preserve"><value>버전 {0} 베타</value></data>
+  <data name="HelpUnknown" xml:space="preserve"><value>베타라서 일부 기록은 이유를 찾지 못해 출처 모름이나 수량 변화로 보일 수 있습니다. 길과 아이템의 수는 그대로 저장됩니다.</value></data>
+  <data name="HelpReport" xml:space="preserve"><value>이상한 줄이 있으면 그 화면을 찍고, 상태를 복사해 함께 보내 주세요. 캐릭터와 아이템 이름은 들어가지 않습니다.</value></data>
+  <data name="SupportStatusCopied" xml:space="preserve"><value>복사했습니다. 메신저에 붙여 넣으면 됩니다.</value></data>
+  <data name="OutputBackup" xml:space="preserve"><value>백업</value></data>
+  <data name="OutputCsv" xml:space="preserve"><value>내역 CSV</value></data>
+  <data name="HomeGapNotice" xml:space="preserve"><value>기록이 꺼져 있던 사이에 길이 달라졌습니다. 그때 무엇이 바뀌었는지는 남아 있지 않습니다.</value></data>
+  <data name="StateDelayedNotice" xml:space="preserve"><value>저장이 늦어지고 있습니다. 자동으로 다시 시도하니 그대로 두면 됩니다.</value></data>
+  <data name="RestartRecording" xml:space="preserve"><value>다시 시작</value></data>
+  <data name="ViewFailed" xml:space="preserve"><value>내역을 불러오지 못했습니다.</value></data>
+  <data name="OperationNotDone" xml:space="preserve"><value>방금 한 작업을 마치지 못했습니다.</value></data>
+  <data name="ErrorCopy" xml:space="preserve"><value>오류 내용 복사</value></data>
+  <data name="ViewReload" xml:space="preserve"><value>다시 불러오기</value></data>
+  <data name="GilObtainedNote" xml:space="preserve"><value>길을 얻었다는 게임 알림은 있었지만 무엇으로 얻었는지는 나오지 않았습니다.</value></data>
+  <data name="GilSpentNote" xml:space="preserve"><value>길을 썼다는 게임 알림은 있었지만 어디에 썼는지는 나오지 않았습니다.</value></data>
+  <data name="ShowOriginals" xml:space="preserve"><value>원본 기록 보기</value></data>
+  <data name="ShowOriginalsNotice" xml:space="preserve"><value>내역, 분석, 보유 화면에 저장된 그대로의 기록과 자세한 표를 여는 버튼이 생깁니다. 평소에는 필요 없습니다.</value></data>
+  <data name="HomeNoRetainers" xml:space="preserve"><value>집사 제외</value></data>
+  <data name="WelcomeNoSaved" xml:space="preserve"><value>아직 저장된 내역이 없습니다.</value></data>
+  <data name="WelcomeSavedAt" xml:space="preserve"><value>캐릭터 {0} · 마지막 저장 {1}</value></data>
+  <data name="WelcomeSavedOpen" xml:space="preserve"><value>보기</value></data>
+  <data name="RestoreLoses" xml:space="preserve"><value>되돌리면 {0} 이후의 기록 {1:N0}건이 사라집니다. 지금 기록은 따로 보관합니다.</value></data>
+  <data name="RestoreLosesNone" xml:space="preserve"><value>되돌려도 사라지는 기록이 없습니다. 지금 기록은 따로 보관합니다.</value></data>
+</root>
+
+
+
+
+
+
+
+
+
+
+
+

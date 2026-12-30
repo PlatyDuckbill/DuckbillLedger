@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- A complete matched parser set for standalone file reads. KR host's Lumina=1.0 shim
+         needs its host resolver; never emulate that resolver in this offline executable. -->
+    <GameDataLibPath Condition="'$(GameDataLibPath)' == ''">$(APPDATA)/XIVLauncher/addon/Hooks/dev</GameDataLibPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The same code that the plugin uses, checked against the installed game. -->
+    <Compile Include="../../src/DuckbillLedger.Plugin/Capture/ShopSheets.cs" Link="ShopSheets.cs" />
+    <ProjectReference Include="../../src/DuckbillLedger.Core/DuckbillLedger.Core.csproj" />
+    <Reference Include="Lumina"><HintPath>$(GameDataLibPath)/Lumina.dll</HintPath></Reference>
+    <Reference Include="Lumina.Excel"><HintPath>$(GameDataLibPath)/Lumina.Excel.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DuckbillLedger.Core/DuckbillLedger.Core.csproj" />
+    <Project Path="src/DuckbillLedger.Infrastructure/DuckbillLedger.Infrastructure.csproj" />
+    <Project Path="src/DuckbillLedger.Plugin/DuckbillLedger.Plugin.csproj" />
+  </Folder>
+</Solution>

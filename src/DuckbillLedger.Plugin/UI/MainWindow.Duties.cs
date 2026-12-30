@@ -1,0 +1,119 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using DuckbillLedger.Core;
+using DuckbillLedger.Core.Ledger;
+using DuckbillLedger.Infrastructure.Storage;
+using DuckbillLedger.Plugin.Localization;
+
+namespace DuckbillLedger.Plugin.UI;
+
+// Everything that one stay in a duty changed is one row with the name of the duty. Its records are inside, unchanged.
+internal sealed partial class MainWindow
+{
+    /// <summary>Whole is false while older or newer records of the same stay are not read yet.</summary>
+    private sealed record DutyRun(CapturePlace Place, ImmutableArray<LedgerActivity> Rows, bool Whole);
+    private readonly HashSet<CapturePlace> openRuns = [];
+    private CapturePlace? findRun;
+
+    // The same duty can use several areas. The duty and the time of entering name one stay.
+    private static CapturePlace? RunOf(LedgerActivity row) => row.Place is { Entered: > 0 } place ? place with { Territory = 1 } : null;
+
+    // Gil itself is the item of the income, expense and source conditions.
+    private static bool OneItem(HistoryFilter filter) => filter.Named is not null || filter.ItemId is not (null or 1) || filter.ExactAsset is { } asset && asset != new AssetKey(AssetNamespace.Item, 1);
+
+    /// <summary>Someone who looks for one item, the largest amounts or every stored record reads single records.</summary>
+    private static bool FoldsRuns(HistoryFilter filter) => !filter.Largest && !OneItem(filter) && !ShowsEverything(filter);
+
+    // The other half of a purchase or an exchange, or of an item put away, is not a change of its own. Someone who looks for the item still finds it.
+    private static bool Listable(LedgerActivity row, HistoryFilter filter) => Changed(row) &&
+        (!row.BoughtArrival && !row.TradedElsewhere && row.Storage is not { StoreSide: true } || OneItem(filter));
+
+    /// <summary>The rows in their order. A stay with two or more of them is one entry, where its newest row is.</summary>
+    private static List<(LedgerActivity Row, DutyRun? Run)> Folded(LedgerBrowserState s, IReadOnlyList<LedgerActivity> rows)
+    {
+        var result = new List<(LedgerActivity, DutyRun?)>(rows.Count);
+        var runs = FoldsRuns(s.Filter) ? rows.Where(row => RunOf(row) is not null).GroupBy(row => RunOf(row)!.Value).Where(run => run.Count() > 1).ToDictionary(run => run.Key, run => run.ToImmutableArray()) : [];
+        var oldest = s.ActivitiesPage?.Next is not null && s.Activities.Length > 0 ? s.Activities[^1].ObservedAt.ToUnixTimeSeconds() : long.MinValue;
+        var newest = s.ActivityHistoryOffset > 0 && s.Activities.Length > 0 ? RunOf(s.Activities[0]) : null;
+        foreach (var row in rows)
+        {
+            if (RunOf(row) is not { } key || !runs.TryGetValue(key, out var members)) { result.Add((row, null)); continue; }
+            if (members[0].RootCommit == row.RootCommit) result.Add((row, new(row.Place!.Value, members, key.Entered > oldest && key != newest)));
+        }
+        return result;
+    }
+
+    private static CapturePlace KeyOf(DutyRun run) => RunOf(run.Rows[0])!.Value;
+
+    private string RunName(DutyRun run) => places.Display(run.Place) is { Length: > 0 } name ? name : T(TextKey.DutyRun);
+
+    /// <summary>One stay in one line: its name, what it left in the bags, and its gil.</summary>
+    private void DrawRun(LedgerBrowserState s, DutyRun run, bool open, Vector2 at, float width, string time, float timeWidth)
+    {
+        var f = ImGui.GetFontSize(); var right = at.X + width; var gil = run.Rows.Select(row => ShownGil(row) ?? 0).Sum(); var more = run.Whole ? "" : " …";
+        if (gil != 0)
+        {
+            var known = run.Rows.Any(row => ShownGil(row) is not (null or 0) && !UnknownGil(row)); var amount = Signed(gil) + more; right -= Wide(amount);
+            Word(new(right, at.Y), amount, !known ? LedgerColors.Muted : gil > 0 ? LedgerColors.Income : LedgerColors.Expense); right -= f * .8f;
+        }
+        var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += timeWidth;
+        var r = f * .3f; var middle = new Vector2(x + r, at.Y + f * .55f); var draw = ImGui.GetWindowDrawList();
+        if (open) draw.AddTriangleFilled(middle + new Vector2(-r, -r * .6f), middle + new Vector2(r, -r * .6f), middle + new Vector2(0, r * .8f), Paint(LedgerColors.Muted));
+        else draw.AddTriangleFilled(middle + new Vector2(-r * .6f, -r), middle + new Vector2(r * .8f, 0), middle + new Vector2(-r * .6f, r), Paint(LedgerColors.Muted));
+        x += f * .9f; var name = Fit(RunName(run), right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += Wide(name) + f * .8f;
+        var items = RunItems(s, run); if (items.Length > 0 && right - x > f * 3) Word(new(x, at.Y), FitItems(items, right - x - (gil == 0 ? Wide(more) : 0)) + (gil == 0 ? more : ""), LedgerColors.Muted);
+    }
+
+    // What came first, then what was used. Points of the duty come after its items.
+    private string[] RunItems(LedgerBrowserState s, DutyRun run)
+    {
+        var gil = new AssetKey(AssetNamespace.Item, 1); var net = new Dictionary<AssetKey, (long Change, string Name, bool Currency)>();
+        foreach (var amount in run.Rows.SelectMany(Items))
+            if (amount.Asset != gil && amount.Change is { } change and not 0)
+                net[amount.Asset] = net.TryGetValue(amount.Asset, out var had) ? had with { Change = had.Change + change } : (change, amount.Name, amount.IsCurrency == true);
+        return [.. net.Where(pair => pair.Value.Change != 0).OrderByDescending(pair => pair.Value.Change > 0).ThenBy(pair => pair.Value.Currency)
+            .Select(pair => $"{AssetCaption(pair.Key, pair.Value.Name, s)} {Signed(pair.Value.Change)}")];
+    }
+
+    /// <summary>As many items as there is room for, and the number of the others.</summary>
+    private string FitItems(string[] items, float width, string first = ", ")
+    {
+        if (items.Length == 0) return "";
+        for (var count = items.Length; count > 0; count--)
+        {
+            var text = items[0] + (count > 1 ? first + string.Join(", ", items.Skip(1).Take(count - 1)) : "") + (count < items.Length ? " " + string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreItems), items.Length - count) : "");
+            if (count == 1 || Wide(text) <= width) return Fit(text, width);
+        }
+        return "";
+    }
+
+    private static readonly AssetKey GilItem = new(AssetNamespace.Item, 1);
+    private static ActivityAmount[] ItemChanges(LedgerActivity row) => [.. Items(row).Where(amount => amount.Asset != GilItem && amount.Change is not (null or 0))];
+
+    /// <summary>Items that were gained together are a line each. A trade, a craft or a conversion is one thing and stays one line.</summary>
+    private static ActivityAmount[] SeparateItems(LedgerActivity row, HistoryFilter filter) =>
+        !filter.Largest && !OneItem(filter) && ShownGil(row) is null or 0 && OneStep(row) is null && row.Cause is not (FlowCause.RetainerItem or FlowCause.SaddlebagItem) && row.Bought is null && ItemChanges(row) is { Length: > 1 } items && items.All(item => item.Change > 0) ? items : [];
+
+    /// <summary>Gained in a duty. Where it happened is known, and nothing is said about the reason.</summary>
+    private static bool FromDuty(LedgerActivity row) => row.Place is { Duty: > 0 } && row.Storage is null && ShownGil(row) is null or 0 && row.Cause is FlowCause.Unspecified or FlowCause.ItemObtained or FlowCause.CurrencyObtained &&
+        (row.Causes.IsDefaultOrEmpty || row.Causes.All(cause => cause is FlowCause.ItemObtained or FlowCause.CurrencyObtained)) && row.ObservationKind is not QuantityObservationKind.Baseline && ItemChanges(row) is { Length: > 0 } items && items.All(item => item.Change > 0);
+
+    /// <summary>The name of one of several items that were gained together.</summary>
+    private string ItemName(LedgerActivity row, ActivityAmount item) => !row.ItemCauses.TryGetValue(item.Asset, out var cause) ? row.Place is { Duty: > 0 } ? T(TextKey.DutyItem) : T(TextKey.QuantityChange) :
+        cause == FlowCause.ItemObtained && row.Place is { Duty: > 0 } ? T(TextKey.DutyItem) : Cause(cause);
+
+    /// <summary>One thing that the game does in one step. The two halves have their own names in the advanced view.</summary>
+    private static TextKey? OneStep(LedgerActivity row) => row.Causes.IsDefaultOrEmpty ? null :
+        row.Causes.All(cause => cause is FlowCause.DesynthesisInput or FlowCause.DesynthesisResult) ? TextKey.Desynthesis :
+        row.Causes.All(cause => cause is FlowCause.ReductionInput or FlowCause.ReductionResult) ? TextKey.AetherialReduction : null;
+
+    /// <summary>Items that went to the retainer or the saddlebag, or came back. Null: another record, or both directions in one.</summary>
+    private static TextKey? StoreMove(LedgerActivity row) => row.Cause is not (FlowCause.RetainerItem or FlowCause.SaddlebagItem) || ItemChanges(row) is not { Length: > 0 } items ? null :
+        items.All(item => item.Change < 0) ? row.Cause == FlowCause.RetainerItem ? TextKey.RetainerGiven : TextKey.SaddlebagPut :
+        items.All(item => item.Change > 0) ? row.Cause == FlowCause.RetainerItem ? TextKey.RetainerTaken : TextKey.SaddlebagTaken : null;
+
+    private static TextKey? StorageName(LedgerActivity row) => row.Storage is not { } move ? null :
+        move.Dresser ? move.Put ? TextKey.DresserPut : TextKey.DresserTaken : move.Put ? TextKey.ArmoirePut : TextKey.ArmoireTaken;
+}

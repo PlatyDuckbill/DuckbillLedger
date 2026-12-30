@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1254" height="1254" viewBox="0 0 1254 1254">
+<defs>
+<linearGradient id="belly" x1="0" x2="1"><stop offset="0" stop-color="#E8D6C8" stop-opacity="0"/><stop offset=".35" stop-color="#E8D6C8"/><stop offset="1" stop-color="#E8D6C8"/></linearGradient>
+<linearGradient id="fold"><stop offset="0" stop-color="#D8BFA8" stop-opacity="0"/><stop offset=".5" stop-color="#D8BFA8" stop-opacity=".95"/><stop offset="1" stop-color="#D8BFA8" stop-opacity="0"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="peek"><image xlink:href="mascot-peeking.png" width="1254" height="1254"/><path fill="#C4A892" filter="url(#soft)" d="M905 474 L960 470 Q1030 490 1038 540 L1040 580 L915 580 L915 540 Z"/><path fill="url(#belly)" d="M835 485 L896 485 Q922 525 926 580 L835 580 Z"/></g>
+<g id="paws"><image xlink:href="mascot-peeking-paw.png" width="1254" height="1254"/><image xlink:href="mascot-peeking-paw.png" width="1254" height="1254" transform="translate(1660 0) scale(-1 1)"/></g>
+<g id="disc" stroke="#4B3727" stroke-width="10.5" stroke-linejoin="round" stroke-linecap="round"><path fill="#D99A2B" d="M-88 0 V38 A88 25 0 0 0 88 38 V0 Z"/><path fill="none" stroke="#A8701C" stroke-width="8" d="M-52 32 V44 M-18 38 V50 M18 38 V50 M52 32 V44"/><ellipse rx="88" ry="25" fill="#F5C853"/><path fill="none" stroke="#FFE9AE" stroke-width="8" d="M-58 -4 Q-30 -13 4 -13"/></g>
+<g id="coin"><g stroke="#4B3727" stroke-width="16" stroke-linejoin="round"><ellipse cx="17" cy="5" rx="80" ry="90" fill="#D99A2B"/><ellipse cx="-6" cy="0" rx="80" ry="90" fill="#F5C853"/></g><ellipse cx="-6" cy="0" rx="54" ry="63" fill="#EDB53E"/><path fill="none" stroke="#FFEDB9" stroke-width="13" stroke-linecap="round" d="M-60 -22 Q-52 -56 -26 -70"/></g>
+<clipPath id="bill"><path d="M598 440 L606 420 L625 405 L650 391 L680 360 L725 336 L765 350 L800 395 L862 402 L862 425 L800 462 L745 480 L700 479 L670 473 L655 467 L630 464 L612 458 Z"/></clipPath>
+<clipPath id="fbody"><path d="M618 520 L660 495 L690 440 L720 340 L1254 340 L1254 992 L1000 992 L872 992 L876 1045 L700 1045 L700 1003 L566 1000 L560 1008 L405 1008 L405 960 L440 930 L430 840 L520 700 L560 690 L540 650 L545 612 L590 596 L626 600 L632 590 L650 580 L618 556 Z"/></clipPath>
+<clipPath id="hands"><path d="M530 640 L545 610 L590 596 L628 610 L644 640 L636 662 L604 676 L590 700 L545 688 Z M606 706 L640 680 L676 676 L720 690 L700 760 L640 768 L606 735 Z"/></clipPath>
+<clipPath id="noarm"><path clip-rule="evenodd" d="M0 0 H1254 V1254 H0 Z M400 656 H689 V814 H400 Z"/></clipPath>
+<clipPath id="sbill"><path d="M612 620 L622 600 L645 590 L690 580 L712 566 L740 540 L780 528 L820 550 L850 590 L900 612 L896 634 L850 645 L800 668 L750 662 L700 653 L650 652 L625 642 Z"/></clipPath>
+<g id="stand"><g clip-path="url(#noarm)"><image xlink:href="mascot-standing.png" width="1254" height="1254"/></g></g>
+<g id="lp" transform="translate(-694 -553)"><image xlink:href="mascot-peeking-paw.png" width="1254" height="1254"/></g>
+<g id="book"><g stroke="#4B3727" stroke-width="16" stroke-linejoin="round"><path fill="#68806C" d="M-250 -118 H250 V152 H22 Q0 172 -22 152 H-250 Z"/><path fill="#FBEEE1" d="M0 -100 C-50 -138 -140 -146 -226 -132 V118 C-140 104 -50 108 0 142 C50 108 140 104 226 118 V-132 C140 -146 50 -138 0 -100 Z"/></g><path fill="url(#fold)" d="M-54 -124 Q-20 -114 0 -92 Q20 -114 54 -124 V114 Q20 122 0 136 Q-20 122 -54 114 Z"/><path stroke="#4B3727" stroke-width="12" stroke-linecap="round" d="M0 -96 V138"/><g fill="none" stroke-width="30" stroke-linecap="round"><path stroke="#4F7A5E" d="M-172 -76 Q-110 -84 -64 -68 M-172 -10 Q-110 -18 -64 -2 M-150 56 Q-110 50 -84 56"/><path stroke="#C7694D" d="M172 -76 Q110 -84 64 -68 M130 -12 Q96 -12 64 -2"/></g></g>
+<clipPath id="near"><path d="M764 806 L766 795 L775 783 L790 776 L815 768 L852 747 L916 795 L882 825 L857 844 L838 853 L810 859 L795 855 L785 845 L774 840 L767 830 L768 820 Z"/></clipPath><clipPath id="far"><path d="M518 692 L522 679 L538 666 L550 662 L572 667 L600 690 L600 708 Q594 732 568 747 L557 748 L540 739 L529 727 L523 712 Z"/></clipPath><g id="big"><g stroke="#4B3727" stroke-width="17" stroke-linejoin="round"><circle cx="16" cy="6" r="98" fill="#D99A2B"/><circle r="98" fill="#F5C853"/></g><circle r="72" fill="#EFB840"/><g fill="#CF922B"><ellipse cy="20" rx="27" ry="22"/><ellipse cx="-31" cy="-9" rx="11" ry="15" transform="rotate(-24 -31 -9)"/><ellipse cy="-24" rx="11.5" ry="16"/><ellipse cx="31" cy="-9" rx="11" ry="15" transform="rotate(24 31 -9)"/></g><path fill="none" stroke="#FFEDB9" stroke-width="13" stroke-linecap="round" d="M-80 -20 Q-70 -58 -36 -74"/></g>
+<g id="duck" transform="translate(324 352) scale(.72)"><image xlink:href="mascot-standing.png" width="1254" height="1254"/></g><filter id="line" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2"/><feGaussianBlur stdDeviation=".7"/><feComponentTransfer result="s"><feFuncA type="linear" slope="1.8" intercept="-.25"/></feComponentTransfer><feFlood flood-color="#4B3727"/><feComposite in2="s" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<clipPath id="pgs"><path d="M530 262 C450 214 290 204 112 234 V900 C290 874 450 884 530 938 C610 884 770 874 948 900 V234 C770 204 610 214 530 262 Z"/></clipPath>
+<ellipse cx="632" cy="1098" rx="580" ry="32" fill="#B3B9A5"/>
+<g stroke="#4B3727" stroke-width="18" stroke-linejoin="round">
+<path fill="#68806C" d="M82 262 H978 Q1008 262 1008 292 V982 Q1008 1012 978 1012 H566 Q530 1040 494 1012 H82 Q52 1012 52 982 V292 Q52 262 82 262 Z"/>
+<path fill="#E6D0BA" d="M112 300 V958 C290 932 450 940 530 990 C610 940 770 932 948 958 V300 Z"/>
+<path fill="#FBEEE1" d="M530 262 C450 214 290 204 112 234 V900 C290 874 450 884 530 938 C610 884 770 874 948 900 V234 C770 204 610 214 530 262 Z"/></g>
+<g clip-path="url(#pgs)"><rect x="420" y="190" width="220" height="780" fill="url(#fold)"/></g>
+<path fill="none" stroke="#4B3727" stroke-width="18" stroke-linejoin="round" d="M530 262 C450 214 290 204 112 234 V900 C290 874 450 884 530 938 C610 884 770 874 948 900 V234 C770 204 610 214 530 262 Z"/><path stroke="#4B3727" stroke-width="13" stroke-linecap="round" d="M530 268 V932"/>
+<g fill="none" stroke-width="56" stroke-linecap="round"><path stroke="#4F7A5E" d="M196 366 Q320 348 432 376 M196 492 Q320 474 432 502 M196 618 Q284 604 356 612"/><path stroke="#C7694D" d="M628 376 Q740 348 864 366 M628 502 Q700 482 772 484"/></g>
+<use xlink:href="#disc" transform="translate(172 1044)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(177 990)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(168 936)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(175 882)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(167 828)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(174 774)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(176 720)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(392 1050)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(398 996)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(602 1050)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(607 996)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(598 942)  scale(1.2)"/>
+<use xlink:href="#disc" transform="translate(605 888)  scale(1.2)"/>
+<ellipse cx="945" cy="1096" rx="215" ry="17" fill="#8E957F"/>
+<use xlink:href="#disc" transform="translate(612 826) rotate(-10) scale(1.2)"/>
+<g transform="rotate(-3 940 1090) translate(268 284) scale(.77)"><g filter="url(#line)"><image xlink:href="mascot-standing.png" width="1254" height="1254"/></g><use xlink:href="#coin" transform="translate(752 836) rotate(-12) scale(.86)"/><g clip-path="url(#near)"><image xlink:href="mascot-standing.png" width="1254" height="1254"/></g></g></svg>

@@ -1,0 +1,32 @@
+using System.Collections.Immutable;
+using Dalamud.Plugin.Services;
+using DuckbillLedger.Core;
+using DuckbillLedger.Core.Capture;
+using Lumina.Excel.Sheets;
+
+namespace DuckbillLedger.Plugin.Capture;
+
+/// <summary>What the shops of the game data take and give, and the items that can teach something. Read once, away from game callbacks. Without it nothing is explained by it.</summary>
+internal sealed class GameShopOffers(IDataManager data, IPluginLog log)
+{
+    private Task<ImmutableDictionary<AssetKey, ImmutableArray<ShopOffer>>>? offers;
+    private Task<ImmutableHashSet<uint>>? usable;
+
+    public void Start()
+    {
+        offers ??= Task.Run(() =>
+        {
+            try { return ShopSheets.Read(data.GetExcelSheet<TomestonesItem>(), data.GetExcelSheet<SpecialShop>(), data.GetExcelSheet<GCScripShopCategory>(), data.GetSubrowExcelSheet<GCScripShopItem>()); }
+            catch (Exception exception) { log.Warning(exception, "DuckbillLedger: shop prices unavailable; exchanges at shops stay changes of quantity"); return ImmutableDictionary<AssetKey, ImmutableArray<ShopOffer>>.Empty; }
+        });
+        usable ??= Task.Run(() =>
+        {
+            try { return data.GetExcelSheet<Item>().Where(row => row.RowId > 19 && row.ItemAction.RowId != 0).Select(row => row.RowId).ToImmutableHashSet(); }
+            catch (Exception exception) { log.Warning(exception, "DuckbillLedger: usable items unavailable; items that teach something stay changes of quantity"); return []; }
+        });
+    }
+
+    public ImmutableDictionary<AssetKey, ImmutableArray<ShopOffer>> Offers => offers is { IsCompletedSuccessfully: true } loaded ? loaded.Result : ImmutableDictionary<AssetKey, ImmutableArray<ShopOffer>>.Empty;
+    public bool Usable(uint item) => usable is { IsCompletedSuccessfully: true } loaded && loaded.Result.Contains(item);
+    public Item? Row(uint item) => data.GetExcelSheet<Item>().TryGetRow(item, out var row) ? row : null;
+}

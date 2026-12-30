@@ -1,0 +1,17 @@
+<Project>
+  <!-- Keep the native Windows library separate from other plugins' SQLite names. -->
+  <!-- Copy before the SDK's after-Build packager, including the first build in a new output directory. -->
+  <Target Name="CopyLedgerSqlite" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="Exists('$(NuGetPackageRoot)sqlite/3.53.4/runtimes/win-x64/native/e_sqlite3.dll')">
+    <Copy SourceFiles="$(NuGetPackageRoot)sqlite/3.53.4/runtimes/win-x64/native/e_sqlite3.dll"
+          DestinationFiles="$(TargetDir)DuckbillLedger.sqlite3.dll" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- SqliteRuntime loads only the file copied above. Leave out the package's own copies for every platform,
+       here rather than after the build, so that deps.json does not name files that are not there. -->
+  <Target Name="OmitSqliteRuntimes" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'SQLite'" />
+    </ItemGroup>
+  </Target>
+</Project>

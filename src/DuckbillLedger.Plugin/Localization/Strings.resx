@@ -1,0 +1,954 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CommandHelp" xml:space="preserve"><value>Open your gil history. /dbld config opens the settings.</value></data>
+  <data name="MainTitle" xml:space="preserve"><value>DuckbillLedger Beta</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>DuckbillLedger · Settings</value></data>
+  <data name="ScaffoldNotice" xml:space="preserve"><value>Development build: navigation, preferences and optional read-only M0 diagnostics. Durable ledger collection and transaction classification are not connected.</value></data>
+  <data name="CollectionNotConnected" xml:space="preserve"><value>Durable ledger collection not connected</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Timeline" xml:space="preserve"><value>History</value></data>
+  <data name="Assets" xml:space="preserve"><value>Items &amp; currencies</value></data>
+  <data name="Locations" xml:space="preserve"><value>Storage locations</value></data>
+  <data name="Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="DashboardPending" xml:space="preserve"><value>The dashboard will show observed holdings, period flows and collection coverage after the collection contracts are verified.</value></data>
+  <data name="TimelinePending" xml:space="preserve"><value>Individual events and expandable groups will appear here once history is available.</value></data>
+  <data name="AssetsPending" xml:space="preserve"><value>Item and currency quantities, storage distribution and related history will appear here.</value></data>
+  <data name="LocationsPending" xml:space="preserve"><value>Each personal storage location will show its own last verified observation and availability.</value></data>
+  <data name="StatisticsPending" xml:space="preserve"><value>Statistics will be calculated on demand from recorded events. No totals are available yet.</value></data>
+  <data name="OpenSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="DefaultHistoryMonths" xml:space="preserve"><value>Months in the ‘Recent months’ choice</value></data>
+  <data name="MonthsBounds" xml:space="preserve"><value>Enter 1 to 120 months.</value></data>
+  <data name="LongRangeNotice" xml:space="preserve"><value>A longer period can take more time to open.</value></data>
+  <data name="RetentionNotice" xml:space="preserve"><value>History is planned to be retained indefinitely. The default range never deletes older records.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Saved" xml:space="preserve"><value>Preferences saved.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>The setting could not be saved. The previous setting is kept.</value></data>
+  <data name="UnsupportedConfiguration" xml:space="preserve"><value>These settings were made by a newer version and cannot be changed. The file is left as it is.</value></data>
+  <data name="RecoveredPreferences" xml:space="preserve"><value>Some settings were invalid, so their defaults are shown.</value></data>
+  <data name="OpenDiagnostics" xml:space="preserve"><value>Observation diagnostics (M0)</value></data>
+  <data name="ProbeTitle" xml:space="preserve"><value>DuckbillLedger · M0 diagnostics</value></data>
+  <data name="ProbeIntro" xml:space="preserve"><value>Read-only samples stay in bounded memory. The retainer switch guard stages unverified changes by candidate; without receipt evidence it cannot confirm transactions. No ledger is saved. Closing this screen does not stop an active measurement.</value></data>
+  <data name="ProbeSteps" xml:space="preserve"><value>After reload: measure baseline for about 20 seconds, then start observation. Try a bag move, split/merge, small purchase and retainer switch. Stop and copy the report.</value></data>
+  <data name="ProbeBaseline" xml:space="preserve"><value>1. Measure baseline</value></data>
+  <data name="ProbeObserve" xml:space="preserve"><value>2. Start observation</value></data>
+  <data name="ProbeStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="ProbeModeStopped" xml:space="preserve"><value>Measurement stopped.</value></data>
+  <data name="ProbeModeBaseline" xml:space="preserve"><value>Measuring framework intervals without resolving inventory services.</value></data>
+  <data name="ProbeModeObserve" xml:space="preserve"><value>Observing selected inventory changes, retainer candidates and KR log candidates.</value></data>
+  <data name="ProbeResidentNotice" xml:space="preserve"><value>Diagnostics or body recording activate the inventory service until unload. Stopping removes our handlers only. Reload and measure a clean baseline before body recording. Other plugins may also keep the service active.</value></data>
+  <data name="ProbeMetricsNotice" xml:space="preserve"><value>Frame is the whole framework interval. Own values cover our measured regions only. Rolling windows may differ; RunMax and Peak preserve whole-run outliers. Loaded/Added do not prove fresh ownership or acquisition.</value></data>
+  <data name="ProbeRefresh" xml:space="preserve"><value>Refresh sample</value></data>
+  <data name="ProbeCopy" xml:space="preserve"><value>Copy report</value></data>
+  <data name="ProbeCopied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="DataSource" xml:space="preserve"><value>Data source</value></data>
+  <data name="OfflineNotice" xml:space="preserve"><value>Synthetic samples use separate offline databases. Use Start body recording and Open current character ledger above for real records.</value></data>
+  <data name="CreateOffline" xml:space="preserve"><value>Create and open offline sample</value></data>
+  <data name="DatabasePath" xml:space="preserve"><value>Absolute DB path</value></data>
+  <data name="CharacterId" xml:space="preserve"><value>Character ContentId (16-digit hex)</value></data>
+  <data name="OfflineDatabase" xml:space="preserve"><value>Offline test database</value></data>
+  <data name="OpenDatabase" xml:space="preserve"><value>Open saved DB</value></data>
+  <data name="InvalidFilter" xml:space="preserve"><value>Check the path, identity, date range and filters.</value></data>
+  <data name="Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="CancelOperation" xml:space="preserve"><value>Cancel</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>Operation failed:</value></data>
+  <data name="Backup" xml:space="preserve"><value>Make a backup</value></data>
+  <data name="OfflineActive" xml:space="preserve"><value>OFFLINE SYNTHETIC DATA ·</value></data>
+  <data name="SavedDatabase" xml:space="preserve"><value>Saved character data ·</value></data>
+  <data name="DataManagement" xml:space="preserve"><value>Data management</value></data>
+  <data name="Filters" xml:space="preserve"><value>Period and filters</value></data>
+  <data name="RecordTimeBasis" xml:space="preserve"><value>Period totals use recorded time. Unknown occurrence times remain unknown.</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="DefaultPeriod" xml:space="preserve"><value>Default period</value></data>
+  <data name="AllTime" xml:space="preserve"><value>All time</value></data>
+  <data name="FromLocal" xml:space="preserve"><value>From (local, inclusive)</value></data>
+  <data name="ToLocal" xml:space="preserve"><value>To (local, exclusive)</value></data>
+  <data name="ItemFilter" xml:space="preserve"><value>Item ID (blank = all)</value></data>
+  <data name="DomainFilter" xml:space="preserve"><value>Location key (blank = all)</value></data>
+  <data name="CauseConfidence" xml:space="preserve"><value>Cause confidence</value></data>
+  <data name="Any" xml:space="preserve"><value>All</value></data>
+  <data name="Unclassified" xml:space="preserve"><value>Unclassified</value></data>
+  <data name="Estimated" xml:space="preserve"><value>Estimated</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="GapsOnly" xml:space="preserve"><value>Only gaps / rejected quantities</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="ReadOnlyStorage" xml:space="preserve"><value>Storage: saved DB viewer; no game writer</value></data>
+  <data name="LastSaved" xml:space="preserve"><value>Last saved at:</value></data>
+  <data name="Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>Latest session end:</value></data>
+  <data name="Clean" xml:space="preserve"><value>Clean</value></data>
+  <data name="Unclean" xml:space="preserve"><value>Not marked clean / unknown</value></data>
+  <data name="ConfirmedOnly" xml:space="preserve"><value>Totals include confirmed, quantity-verified flows. Baselines, transfers and unresolved evidence are excluded.</value></data>
+  <data name="UnconfirmedCount" xml:space="preserve"><value>Unconfirmed flow legs</value></data>
+  <data name="UnverifiedCount" xml:space="preserve"><value>Unapplied quantity entries</value></data>
+  <data name="RecentRecords" xml:space="preserve"><value>Recent records</value></data>
+  <data name="NoConfirmedFlows" xml:space="preserve"><value>No confirmed flows in this period.</value></data>
+  <data name="Acquired" xml:space="preserve"><value>Acquired / income</value></data>
+  <data name="Expended" xml:space="preserve"><value>Used / spent</value></data>
+  <data name="Conversion" xml:space="preserve"><value>Conversion</value></data>
+  <data name="RelatedHistory" xml:space="preserve"><value>Related history</value></data>
+  <data name="NarrowFilter" xml:space="preserve"><value>Narrow the item, location or period filter to view more results.</value></data>
+  <data name="HoldingsNotice" xml:space="preserve"><value>Last verified quantities are independent of the period filter. Coverage is limited to observed locations; a gap or unknown location is not zero.</value></data>
+  <data name="NoObservedHoldings" xml:space="preserve"><value>No verified holdings observed.</value></data>
+  <data name="NoRecords" xml:space="preserve"><value>No records match these filters.</value></data>
+  <data name="MoreRecords" xml:space="preserve"><value>Load next 200</value></data>
+  <data name="OccurredAt" xml:space="preserve"><value>Occurred at</value></data>
+  <data name="Contract" xml:space="preserve"><value>Observation contract</value></data>
+  <data name="VerifiedAssertion" xml:space="preserve"><value>Verified assertion; see admission decision above</value></data>
+  <data name="Unverified" xml:space="preserve"><value>Unverified</value></data>
+  <data name="LastKnown" xml:space="preserve"><value>Last verified observation</value></data>
+  <data name="CoverageGap" xml:space="preserve"><value>Gap / reconciliation required</value></data>
+  <data name="DataNotice" xml:space="preserve"><value>CSV exports filtered original records; its row count may differ from grouped history. It is for analysis, not restore. Backups contain the saved DB state and a list of file hashes. Preferences are included as reference and are not automatically applied on restore.</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Save history as CSV</value></data>
+  <data name="BackupDirectory" xml:space="preserve"><value>Backup folder to restore</value></data>
+  <data name="PreviewRestore" xml:space="preserve"><value>Check backup</value></data>
+  <data name="RestoreNotice" xml:space="preserve"><value>Replace the saved DB with this backup; preserve the original:</value></data>
+  <data name="RemovedRecords" xml:space="preserve"><value>Records removed by restore</value></data>
+  <data name="ApplyRestore" xml:space="preserve"><value>Restore this backup</value></data>
+  <data name="ConfirmedEmpty" xml:space="preserve"><value>The verified locations are empty for this item filter.</value></data>
+  <data name="AppliedPeriod" xml:space="preserve"><value>Applied period (recorded time, local)</value></data>
+  <data name="CaptureNotice" xml:space="preserve"><value>Records body bags, gil, crystals, equipped items, the armoury chest, ten registered currencies and key items. Armoire and glamour dresser ownership are observed after the game loads them through normal use; before loading they stay unknown. Only unlocked pieces of outfit sets count. Equipment attributes include bags and armoury. New areas and causes await game validation. Starting holdings are not income; unclassified changes are excluded from confirmed totals. Recording continues with the window closed. Retainers and other storage are not captured.</value></data>
+  <data name="StartRecording" xml:space="preserve"><value>Start body recording</value></data>
+  <data name="StopRecording" xml:space="preserve"><value>Stop and drain</value></data>
+  <data name="OpenCurrentLedger" xml:space="preserve"><value>Open current character ledger</value></data>
+  <data name="RecordingOpening" xml:space="preserve"><value>Opening character database — awaiting starting holdings</value></data>
+  <data name="RecordingClosing" xml:space="preserve"><value>Draining recording worker</value></data>
+  <data name="RecordingActive" xml:space="preserve"><value>Recording</value></data>
+  <data name="RecordingWaiting" xml:space="preserve"><value>Awaiting login and character readiness</value></data>
+  <data name="RecordingStopped" xml:space="preserve"><value>Recording stopped — start manually after reload</value></data>
+  <data name="CaptureCoverage" xml:space="preserve"><value>Bags / gil / crystals / equipped coverage</value></data>
+  <data name="CaptureReads" xml:space="preserve"><value>Reads</value></data>
+  <data name="CaptureSaved" xml:space="preserve"><value>Saved</value></data>
+  <data name="CapturePending" xml:space="preserve"><value>Pending</value></data>
+  <data name="CaptureRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="CaptureGaps" xml:space="preserve"><value>Gaps</value></data>
+  <data name="UnsavedRecording" xml:space="preserve"><value>The last part of the previous recording may not have been saved.</value></data>
+  <data name="CauseMailReceived" xml:space="preserve"><value>Mail received</value></data>
+  <data name="CauseItemExchange" xml:space="preserve"><value>Item exchange</value></data>
+  <data name="CauseItemDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="CauseCraftResult" xml:space="preserve"><value>Crafted result</value></data>
+  <data name="CauseCrafting" xml:space="preserve"><value>Crafting (materials and result)</value></data>
+  <data name="CauseMateriaMeld" xml:space="preserve"><value>Materia meld consumption (including losses)</value></data>
+  <data name="CauseMateriaLoss" xml:space="preserve"><value>Materia lost in failed melding</value></data>
+  <data name="CauseDyeUse" xml:space="preserve"><value>Dye reagent used</value></data>
+  <data name="CauseItemHandedOver" xml:space="preserve"><value>Handed over</value></data>
+  <data name="CauseDesynthesisInput" xml:space="preserve"><value>Desynthesis input</value></data>
+  <data name="CauseDesynthesisResult" xml:space="preserve"><value>Desynthesis result notification</value></data>
+  <data name="CauseReductionResult" xml:space="preserve"><value>Reduction result notification</value></data>
+  <data name="CauseReductionInput" xml:space="preserve"><value>Aetherial reduction input</value></data>
+  <data name="CauseMateriaExtraction" xml:space="preserve"><value>Extracted materia</value></data>
+  <data name="CauseItemUse" xml:space="preserve"><value>Use</value></data>
+  <data name="CauseItemObtained" xml:space="preserve"><value>Obtained</value></data>
+  <data name="CauseNpcSale" xml:space="preserve"><value>NPC sale</value></data>
+  <data name="CauseNpcPurchase" xml:space="preserve"><value>NPC purchase</value></data>
+  <data name="CauseMatching" xml:space="preserve"><value>Cause matching</value></data>
+  <data name="CauseContracts" xml:space="preserve"><value>Log contracts</value></data>
+  <data name="CauseMatched" xml:space="preserve"><value>Matched</value></data>
+  <data name="CausePending" xml:space="preserve"><value>Pending quantity/log</value></data>
+  <data name="CauseAmbiguous" xml:space="preserve"><value>Ambiguous</value></data>
+  <data name="CauseUnmatched" xml:space="preserve"><value>Unmatched</value></data>
+  <data name="CauseDropped" xml:space="preserve"><value>Discarded matching inputs/skipped callbacks</value></data>
+  <data name="CauseLogEvidence" xml:space="preserve"><value>Cause log evidence</value></data>
+  <data name="CauseQuantityLink" xml:space="preserve"><value>Quantity/log originals</value></data>
+  <data name="RawHistory" xml:space="preserve"><value>Show raw records</value></data>
+  <data name="GroupedHistoryNotice" xml:space="preserve"><value>Quantity, log and classification records are grouped by explicit original IDs. A matching group shows its full changes and evidence; one observation may combine several actions.</value></data>
+  <data name="StartingHoldings" xml:space="preserve"><value>Starting holdings</value></data>
+  <data name="QuantityChange" xml:space="preserve"><value>Quantity change</value></data>
+  <data name="AdditionalChanges" xml:space="preserve"><value>Includes additional or unclassified changes</value></data>
+  <data name="UnappliedChanges" xml:space="preserve"><value>Includes gaps or unapplied evidence</value></data>
+  <data name="AssetTotalsNotice" xml:space="preserve"><value>Totals are last-known holdings independent of the period. Only verified observed locations are added; expand to see last values at gapped or unverified locations. Unobserved storage is outside this total.</value></data>
+  <data name="KnownLocationTotal" xml:space="preserve"><value>Known-location total</value></data>
+  <data name="IncompleteCoverage" xml:space="preserve"><value>Incomplete coverage</value></data>
+  <data name="LocationBreakdown" xml:space="preserve"><value>Last values by location</value></data>
+  <data name="Collectability" xml:space="preserve"><value>Collectability</value></data>
+  <data name="CabinetLocation" xml:space="preserve"><value>Armoire</value></data>
+  <data name="DresserLocation" xml:space="preserve"><value>Glamour dresser (owned pieces)</value></data>
+  <data name="BagLocation" xml:space="preserve"><value>Bag</value></data>
+  <data name="WalletLocation" xml:space="preserve"><value>My character</value></data>
+  <data name="ActivityEvidence" xml:space="preserve"><value>Original records:</value></data>
+  <data name="FlowTransfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="ShowAllRecords" xml:space="preserve"><value>Show all</value></data>
+  <data name="ResetFiltersHint" xml:space="preserve"><value>Clear item, location, confidence and gap filters. Keep the applied period.</value></data>
+  <data name="ActiveFilters" xml:space="preserve"><value>Active filters</value></data>
+  <data name="LiveHoldingsNotice" xml:space="preserve"><value>This tab updates from saved records while open, usually every 2 seconds. If a large ledger takes long to read, the interval grows to at most 15 seconds. Gaps remain incomplete until a new verified baseline is saved.</value></data>
+  <data name="RetainerEvidenceTitle" xml:space="preserve"><value>Retainer connection evidence</value></data>
+  <data name="RetainerEvidenceNotice" xml:space="preserve"><value>While body recording is active, compares the selected retainer's owner-keyed item-search cache with physical inventory. ValuesMatch and CurrentSessionCache do not prove a complete current receipt. Diagnostic only; no retainer balances or income are saved. The report contains at most 16 transitions and uses aliases instead of IDs.</value></data>
+  <data name="RetainerEvidenceWaiting" xml:space="preserve"><value>Awaiting an observation while body recording is active.</value></data>
+  <data name="RetainerEvidenceCopy" xml:space="preserve"><value>Copy retainer evidence</value></data>
+  <data name="RetainerReceiveNotice" xml:space="preserve"><value>Optional receive diagnostic (off by default): observes four existing inventory handlers. Start before opening a retainer. Candidate/menu context and observed slots do not prove packet ownership or full receipt. Closing this window keeps it running; stopping body recording or leaving its context stops it. No balances are recorded.</value></data>
+  <data name="RetainerReceiveStart" xml:space="preserve"><value>Start retainer receive diagnostic</value></data>
+  <data name="RetainerReceiveStop" xml:space="preserve"><value>Stop retainer receive diagnostic</value></data>
+  <data name="RetainerReceiveCopy" xml:space="preserve"><value>Copy the whole diagnostic</value></data>
+  <data name="CrystalLocation" xml:space="preserve"><value>Crystals</value></data>
+  <data name="EquippedLocation" xml:space="preserve"><value>Equipped items</value></data>
+  <data name="ArmouryLocation" xml:space="preserve"><value>Armoury chest</value></data>
+  <data name="GearMainHand" xml:space="preserve"><value>Main hand</value></data>
+  <data name="GearOffHand" xml:space="preserve"><value>Off hand</value></data>
+  <data name="GearHead" xml:space="preserve"><value>Head</value></data>
+  <data name="GearBody" xml:space="preserve"><value>Body</value></data>
+  <data name="GearHands" xml:space="preserve"><value>Hands</value></data>
+  <data name="GearLegs" xml:space="preserve"><value>Legs</value></data>
+  <data name="GearFeet" xml:space="preserve"><value>Feet</value></data>
+  <data name="GearEars" xml:space="preserve"><value>Earrings</value></data>
+  <data name="GearNeck" xml:space="preserve"><value>Necklace</value></data>
+  <data name="GearWrists" xml:space="preserve"><value>Bracelets</value></data>
+  <data name="GearRings" xml:space="preserve"><value>Rings</value></data>
+  <data name="GearSoulCrystal" xml:space="preserve"><value>Soul crystals</value></data>
+  <data name="CurrencyWallet" xml:space="preserve"><value>Currency</value></data>
+  <data name="CurrencyContracts" xml:space="preserve"><value>Currency contracts</value></data>
+  <data name="CurrencyHoldings" xml:space="preserve"><value>Last observed currency holdings</value></data>
+  <data name="PeriodConfirmedFlows" xml:space="preserve"><value>Confirmed acquisition and use in the selected period</value></data>
+  <data name="CurrencySupportNotice" xml:space="preserve"><value>Registers the three company seals, Wolf Marks, Allied Seals, MGP and four known tomestones. A tomestone needs a unique sheet slot; a loaded physical row must agree with its named quantity getter. Missing or mismatched values are unknown, not zero. Additional capture awaits game validation.</value></data>
+  <data name="KeyItemsLocation" xml:space="preserve"><value>Key items</value></data>
+  <data name="ScopeTitle" xml:space="preserve"><value>Capture scope and saved quantity status</value></data>
+  <data name="ScopeNotice" xml:space="preserve"><value>Saved quantity-observation status for body domains supported by this version, independent of period and item filters. Unsupported storage such as retainers is excluded from the supported count. Last known does not prove a complete server receipt or a current live value.</value></data>
+  <data name="ScopeSupported" xml:space="preserve"><value>Currently supported domains</value></data>
+  <data name="ScopeFiltered" xml:space="preserve"><value>Saved quantity-observation status for the selected location, independent of period and item filters. Other locations are not reclassified as unobserved.</value></data>
+  <data name="NeverObserved" xml:space="preserve"><value>No quantity observation</value></data>
+  <data name="NeverObservedNotice" xml:space="preserve"><value>No saved quantity observation establishes this balance. This does not mean empty or zero. Related history can still contain separate flow evidence.</value></data>
+  <data name="ScopeOutsideRegistry" xml:space="preserve"><value>Outside current support registry</value></data>
+  <data name="ScopeAdditional" xml:space="preserve"><value>Additional recorded domains</value></data>
+  <data name="RecordingRetry" xml:space="preserve"><value>Saving is delayed. It retries by itself.</value></data>
+  <data name="LastDataOutput" xml:space="preserve"><value>Saved</value></data>
+  <data name="CopyOutputPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="UseBackup" xml:space="preserve"><value>Select backup</value></data>
+  <data name="BackupListNotice" xml:space="preserve"><value>Lists backups of this character only. Before a restore the backup is checked, and the number of records that would be lost is shown.</value></data>
+  <data name="RefreshBackups" xml:space="preserve"><value>Show backups</value></data>
+  <data name="BackupScanCount" xml:space="preserve"><value>Scanned folders</value></data>
+  <data name="BackupExcluded" xml:space="preserve"><value>Other character/purpose excluded</value></data>
+  <data name="BackupSkipped" xml:space="preserve"><value>Temporary/link folders skipped</value></data>
+  <data name="BackupListTruncated" xml:space="preserve"><value>This is a partial list at the scan/display limit and may not contain the newest backup overall. You can enter the required backup folder below.</value></data>
+  <data name="NoBackupCandidates" xml:space="preserve"><value>There are no backups yet.</value></data>
+  <data name="BackupCandidate" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="BackupDifferentDataset" xml:space="preserve"><value>Backup of other records</value></data>
+  <data name="BackupUnsupported" xml:space="preserve"><value>Unsupported format</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>Backup is incomplete</value></data>
+  <data name="ValidatedRestoreSource" xml:space="preserve"><value>Checked backup:</value></data>
+  <data name="StopBeforeRestore" xml:space="preserve"><value>Pause recording before you restore.</value></data>
+  <data name="PreservedOriginalPath" xml:space="preserve"><value>Preserved original before replacement</value></data>
+  <data name="NextHistoryWindow" xml:space="preserve"><value>Continue in next window</value></data>
+  <data name="FirstHistoryPage" xml:space="preserve"><value>First 200 in this snapshot</value></data>
+  <data name="HistoryVisibleRange" xml:space="preserve"><value>Visible records</value></data>
+  <data name="HistoryWindowNotice" xml:space="preserve"><value>At most 2,000 rows are retained. Continuing replaces these rows with the next 200 in the same saved snapshot. First 200 returns to its beginning; Refresh reads newer records.</value></data>
+  <data name="AssetSearch" xml:space="preserve"><value>Holding name or item ID</value></data>
+  <data name="AssetSearchClear" xml:space="preserve"><value>Clear search</value></data>
+  <data name="AssetPagePrevious" xml:space="preserve"><value>Previous holdings</value></data>
+  <data name="AssetPageNext" xml:space="preserve"><value>Next holdings</value></data>
+  <data name="AssetMatches" xml:space="preserve"><value>Matches / saved assets</value></data>
+  <data name="AssetNamesLoading" xml:space="preserve"><value>Preparing saved holdings and display names…</value></data>
+  <data name="AssetSearchNotice" xml:space="preserve"><value>Searches the last observed holdings in this view. Digits match an exact item ID; names match part of the display or saved name. This does not change ledger filters or period totals.</value></data>
+  <data name="OfflineViewBadge" xml:space="preserve"><value>OFFLINE SYNTHETIC DATA — these are not your character's holdings.</value></data>
+  <data name="CharacterViewBadge" xml:space="preserve"><value>Saved character ledger — this tab reads saved observations.</value></data>
+  <data name="NoNarrowingConditions" xml:space="preserve"><value>Ledger filters: no item, location, confidence or gap restriction. The selected period still applies to history and flows.</value></data>
+  <data name="CopySupportStatus" xml:space="preserve"><value>Copy status</value></data>
+  <data name="SupportStatusNotice" xml:space="preserve"><value>Copies current managed recording/query status. Includes queue, scope and filter flags; excludes database paths, character IDs, search text and item contents. Does not read the game or database.</value></data>
+  <data name="ListStoredLedgers" xml:space="preserve"><value>List saved character ledgers</value></data>
+  <data name="StoredLedgerListNotice" xml:space="preserve"><value>Read-only metadata candidates from the character ledger folder. Synthetic databases are excluded. Opening still validates the normal reader; this is not a full integrity check.</value></data>
+  <data name="StoredLedgerScan" xml:space="preserve"><value>Character folders checked</value></data>
+  <data name="StoredLedgerListTruncated" xml:space="preserve"><value>Partial list: checks at most 256 folders and shows at most 100 candidates. The list may omit newer files outside these limits; manual paths remain available.</value></data>
+  <data name="NoStoredLedgers" xml:space="preserve"><value>No saved character ledger candidates.</value></data>
+  <data name="ScopeAttentionOnly" xml:space="preserve"><value>Only locations needing review</value></data>
+  <data name="ScopeAttentionNotice" xml:space="preserve"><value>Show only unobserved, gap or unverified locations. Saved quantities and ledger filters are unchanged.</value></data>
+  <data name="NoScopeAttention" xml:space="preserve"><value>No locations need review in this view. This does not establish coverage of unsupported storage.</value></data>
+  <data name="UserAnnotation" xml:space="preserve"><value>User classification and note</value></data>
+  <data name="UserAnnotationNotice" xml:space="preserve"><value>This is your interpretation. Original quantities, automatic evidence and confirmed totals are unchanged. Each save preserves earlier revisions. Save no classification and an empty note to record a clear.</value></data>
+  <data name="UserClassification" xml:space="preserve"><value>User classification</value></data>
+  <data name="UserNote" xml:space="preserve"><value>Note (up to 512 characters)</value></data>
+  <data name="EditUserAnnotation" xml:space="preserve"><value>Edit classification and note</value></data>
+  <data name="SaveUserAnnotation" xml:space="preserve"><value>Save classification and note</value></data>
+  <data name="CancelUserAnnotation" xml:space="preserve"><value>Cancel edit</value></data>
+  <data name="AnnotationHistory" xml:space="preserve"><value>User revision history</value></data>
+  <data name="AnnotationHistoryLimited" xml:space="preserve"><value>Showing the latest 20 revisions. Full revision records remain in the database, backups and all-time raw CSV.</value></data>
+  <data name="AnnotationCleared" xml:space="preserve"><value>Classification and note cleared</value></data>
+  <data name="UserNone" xml:space="preserve"><value>No classification</value></data>
+  <data name="UserOther" xml:space="preserve"><value>Other</value></data>
+  <data name="StatisticsNotice" xml:space="preserve"><value>Query saved flows by local calendar day, Monday-based week or month. Assets and automatic causes keep confirmed and estimated amounts separate. Transfers and baselines are excluded from income and expenditure. User classifications do not alter automatic totals. Each window covers up to 128 periods with 200 rows per page; continue through pages and older windows. These are not current holdings or balances for unobserved days.</value></data>
+  <data name="StatisticsDay" xml:space="preserve"><value>Daily</value></data>
+  <data name="StatisticsWeek" xml:space="preserve"><value>Weekly (Monday start)</value></data>
+  <data name="StatisticsMonth" xml:space="preserve"><value>Monthly</value></data>
+  <data name="StatisticsPeriod" xml:space="preserve"><value>Statistics period</value></data>
+  <data name="FirstStatistics" xml:space="preserve"><value>First statistics page</value></data>
+  <data name="NextStatistics" xml:space="preserve"><value>Next statistics page</value></data>
+  <data name="OlderStatistics" xml:space="preserve"><value>Older statistics window</value></data>
+  <data name="NoStatistics" xml:space="preserve"><value>No saved flows in this window. This alone does not distinguish no change from missing observations.</value></data>
+  <data name="StatisticsUnresolved" xml:space="preserve"><value>Unresolved flow legs</value></data>
+  <data name="StatisticsTransfers" xml:space="preserve"><value>Transfer flow legs</value></data>
+  <data name="StatisticsHistory" xml:space="preserve"><value>History for this period and item</value></data>
+  <data name="ReadbackTitle" xml:space="preserve"><value>Character readback validation</value></data>
+  <data name="ReadbackNotice" xml:space="preserve"><value>Latest local validation in the current character context. Reasons describe missing observations, not zero balances or complete server receipts. Support copy includes reason counts without names, IDs or quantities.</value></data>
+  <data name="ReadbackContract" xml:space="preserve"><value>Static contract pending or mismatched</value></data>
+  <data name="ReadbackAddress" xml:space="preserve"><value>Named read function unavailable</value></data>
+  <data name="ReadbackContainer" xml:space="preserve"><value>Container unavailable</value></data>
+  <data name="ReadbackUnloaded" xml:space="preserve"><value>Container not loaded</value></data>
+  <data name="ReadbackLayout" xml:space="preserve"><value>Container, slot or size validation failed</value></data>
+  <data name="ReadbackMissing" xml:space="preserve"><value>Physical quantity row not observed</value></data>
+  <data name="ReadbackDuplicate" xml:space="preserve"><value>Duplicate physical rows</value></data>
+  <data name="ReadbackSymbolic" xml:space="preserve"><value>Symbolic reference only</value></data>
+  <data name="ReadbackFlags" xml:space="preserve"><value>Unsupported flags</value></data>
+  <data name="ReadbackQuantity" xml:space="preserve"><value>Invalid quantity shape</value></data>
+  <data name="ReadbackGetter" xml:space="preserve"><value>Named quantity getter unavailable</value></data>
+  <data name="ReadbackMismatch" xml:space="preserve"><value>Physical and named quantities disagree</value></data>
+  <data name="ReadbackSheetSlot" xml:space="preserve"><value>Static sheet slot mismatch</value></data>
+  <data name="ReadbackNamespace" xml:space="preserve"><value>EventItem identity validation failed</value></data>
+  <data name="UserAnnotationList" xml:space="preserve"><value>Classifications and notes</value></data>
+  <data name="UserAnnotationListNotice" xml:space="preserve"><value>Query the latest user interpretation of each original record. Ledger period, item, location and automatic confidence filters apply to the original record. Note search is a literal, case-sensitive substring; apply it with Query. Pages contain up to 200 records at a fixed saved boundary. CSV exports the full applied result with spreadsheet formula protection.</value></data>
+  <data name="AnnotationSearch" xml:space="preserve"><value>Note substring (up to 256 characters)</value></data>
+  <data name="IncludeClearedAnnotations" xml:space="preserve"><value>Include records with cleared interpretation</value></data>
+  <data name="LoadAnnotations" xml:space="preserve"><value>Query classifications and notes</value></data>
+  <data name="ClearAnnotationSearch" xml:space="preserve"><value>Clear annotation search</value></data>
+  <data name="AppliedAnnotationQuery" xml:space="preserve"><value>Applied annotation query</value></data>
+  <data name="FirstAnnotations" xml:space="preserve"><value>First annotation page</value></data>
+  <data name="NextAnnotations" xml:space="preserve"><value>Next annotation page</value></data>
+  <data name="ExportAnnotations" xml:space="preserve"><value>Export classifications and notes CSV</value></data>
+  <data name="NoAnnotations" xml:space="preserve"><value>No latest user annotations match these conditions.</value></data>
+  <data name="AnnotationEditedAt" xml:space="preserve"><value>Edited</value></data>
+  <data name="ViewNotLoaded" xml:space="preserve"><value>Not loaded yet.</value></data>
+  <data name="ExportStatistics" xml:space="preserve"><value>Export full filtered statistics CSV</value></data>
+  <data name="StatisticsCsvProgress" xml:space="preserve"><value>Writing statistics CSV (rows / pages)</value></data>
+  <data name="StatisticsData" xml:space="preserve"><value>Statistics data</value></data>
+  <data name="FlowStatistics" xml:space="preserve"><value>Flows (cause and confidence)</value></data>
+  <data name="QuantityStatistics" xml:space="preserve"><value>Observed quantity comparisons</value></data>
+  <data name="QuantityStatisticsNotice" xml:space="preserve"><value>Compare stored quantities independently of cause classification. Only applied before/after pairs enter the observed net subtotal; baselines and unapplied values do not. No comparison is unknown; offsetting real comparisons can be zero. This is not income/expenditure, complete ownership change, every transaction or a historical balance. Gap counts conservatively describe the period/location and must not be summed across assets.</value></data>
+  <data name="ExportQuantityStatistics" xml:space="preserve"><value>Export full quantity comparison CSV</value></data>
+  <data name="NoQuantityStatistics" xml:space="preserve"><value>No saved comparisons or baselines in this window. This does not mean zero quantity.</value></data>
+  <data name="ObservedNet" xml:space="preserve"><value>Observed net comparison subtotal</value></data>
+  <data name="ComparedValues" xml:space="preserve"><value>Compared values</value></data>
+  <data name="BaselineValues" xml:space="preserve"><value>Baseline values</value></data>
+  <data name="UnappliedValues" xml:space="preserve"><value>Unapplied values</value></data>
+  <data name="ObservedDomains" xml:space="preserve"><value>Observed locations</value></data>
+  <data name="PeriodGapRecords" xml:space="preserve"><value>Period gap records</value></data>
+  <data name="MissingQuantityLabels" xml:space="preserve"><value>Missing original labels</value></data>
+  <data name="QuantityUnitUnknown" xml:space="preserve"><value>Original currency labels are missing or disagree.</value></data>
+  <data name="QuantityPartial" xml:space="preserve"><value>Observed subtotal only. Review baselines, gaps, unapplied values and missing labels together.</value></data>
+  <data name="AllUserLinks" xml:space="preserve"><value>Show links for all records</value></data>
+  <data name="CancelUserLink" xml:space="preserve"><value>Clear link selection</value></data>
+  <data name="EditUserLink" xml:space="preserve"><value>Edit link / history</value></data>
+  <data name="ExportUserLinks" xml:space="preserve"><value>Export all matching links</value></data>
+  <data name="IncludeUnlinked" xml:space="preserve"><value>Include unlinked pairs</value></data>
+  <data name="LoadUserLinks" xml:space="preserve"><value>Apply link conditions / refresh</value></data>
+  <data name="NoUserLinks" xml:space="preserve"><value>No saved user links match these conditions.</value></data>
+  <data name="PrepareUserLink" xml:space="preserve"><value>Link to selected record</value></data>
+  <data name="RecordUserLinks" xml:space="preserve"><value>Links for this record</value></data>
+  <data name="SaveUserLink" xml:space="preserve"><value>Save link state</value></data>
+  <data name="SelectedLinkRecord" xml:space="preserve"><value>Selected first record</value></data>
+  <data name="SelectLinkRecord" xml:space="preserve"><value>Select first record</value></data>
+  <data name="UserLinkActive" xml:space="preserve"><value>Linked</value></data>
+  <data name="UserLinkHistory" xml:space="preserve"><value>Link edit history</value></data>
+  <data name="UserLinkHistoryLimited" xml:space="preserve"><value>Showing the latest 20 edits. All revisions remain in raw history, raw CSV and database backups.</value></data>
+  <data name="UserLinkInactive" xml:space="preserve"><value>Unlinked</value></data>
+  <data name="UserLinkKind" xml:space="preserve"><value>Relationship</value></data>
+  <data name="UserLinkNotice" xml:space="preserve"><value>User interpretation links two records. Automatic cause proof, quantities and confirmed income/expenses stay unchanged. Unlinking preserves audit history. List conditions match either original record, using its time, asset and location.</value></data>
+  <data name="UserLinks" xml:space="preserve"><value>Record links</value></data>
+  <data name="UserRelated" xml:space="preserve"><value>Related</value></data>
+  <data name="UserTrade" xml:space="preserve"><value>Trade</value></data>
+  <data name="AnnotationComparison" xml:space="preserve"><value>User classification comparison</value></data>
+  <data name="AnnotationComparisonNotice" xml:space="preserve"><value>Counts use the latest user annotations across all matching records in this saved query, not just the displayed page. User categories do not promote automatic confidence or financial totals. Quality counts describe entire original records and can overlap. Baseline counts require an applied quantity value; empty baselines are excluded.</value></data>
+  <data name="ComparisonApplied" xml:space="preserve"><value>With applied comparisons</value></data>
+  <data name="ComparisonBaselines" xml:space="preserve"><value>With applied baseline values</value></data>
+  <data name="ComparisonGaps" xml:space="preserve"><value>With gap</value></data>
+  <data name="ComparisonNotes" xml:space="preserve"><value>With note</value></data>
+  <data name="ComparisonRecordCount" xml:space="preserve"><value>Records</value></data>
+  <data name="ComparisonUnapplied" xml:space="preserve"><value>With unapplied quantities</value></data>
+  <data name="ExportAnnotationComparison" xml:space="preserve"><value>Export classification comparison</value></data>
+  <data name="LoadAnnotationComparison" xml:space="preserve"><value>Load classification comparison</value></data>
+  <data name="OriginalAutomaticConfidence" xml:space="preserve"><value>Original automatic confidence</value></data>
+  <data name="ActivityLabelsIncomplete" xml:space="preserve"><value>Original name/unit incomplete</value></data>
+  <data name="ExportGroupedHistory" xml:space="preserve"><value>Export grouped CSV</value></data>
+  <data name="ActivityFlowAmount" xml:space="preserve"><value>Flow evidence amount</value></data>
+  <data name="HistoricalBalances" xml:space="preserve"><value>Historical quantities</value></data>
+  <data name="HistoricalBalanceNotice" xml:space="preserve"><value>Last-observed quantities for one exact asset and location, sampled strictly before each displayed boundary. Uses the applied date range; confidence, gap-only, item and location filters do not remove balance evidence. Baselines are not income. Missing observations and gaps are unknown, not zero.</value></data>
+  <data name="BalanceSelection" xml:space="preserve"><value>Applied balance selection</value></data>
+  <data name="BalanceSelectLocation" xml:space="preserve"><value>Choose a saved asset and location</value></data>
+  <data name="BalanceAssetKey" xml:space="preserve"><value>Exact asset key (namespace:ID:HQ:collectable:value:scope)</value></data>
+  <data name="LoadHistoricalBalances" xml:space="preserve"><value>Load historical quantities</value></data>
+  <data name="ExportHistoricalBalances" xml:space="preserve"><value>Export all historical samples CSV</value></data>
+  <data name="BalancePoints" xml:space="preserve"><value>Sample details (exclusive boundary)</value></data>
+  <data name="BalancePlotNotice" xml:space="preserve"><value>Each dot shows the last observation before that time. Crosses mark unknown values. Hover for details or select a point or gap with a record number to see its original.</value></data>
+  <data name="BalanceInspect" xml:space="preserve"><value>View original</value></data>
+  <data name="CloseBalanceEvidence" xml:space="preserve"><value>Close original</value></data>
+  <data name="BalanceSeparateUnits" xml:space="preserve"><value>Different units have separate charts and scales.</value></data>
+  <data name="BalanceNoKnownValues" xml:space="preserve"><value>No known balances in this window.</value></data>
+  <data name="OriginalPayloadUnavailable" xml:space="preserve"><value>Part of the original could not be read. Only record information and saved decisions are shown.</value></data>
+  <data name="BalanceClockConflict" xml:space="preserve"><value>Observation clock conflict</value></data>
+  <data name="BalanceMissingOriginal" xml:space="preserve"><value>Missing original baseline evidence</value></data>
+  <data name="BalanceObservedAt" xml:space="preserve"><value>Quantity observed at</value></data>
+  <data name="ShowFlowTrend" xml:space="preserve"><value>Period trend</value></data>
+  <data name="FlowTrendNotice" xml:space="preserve"><value>One exact asset, unit and automatic cause across this calendar window. Confirmed and estimated acquisition, expenditure and conversion stay separate. Zero means no counted financial amount under these conditions; it does not prove zero holdings or complete observation. Full statistics CSV includes all pages and older periods.</value></data>
+  <data name="TrendMetric" xml:space="preserve"><value>Amount to plot</value></data>
+  <data name="TrendConversionIn" xml:space="preserve"><value>Conversion received</value></data>
+  <data name="TrendConversionOut" xml:space="preserve"><value>Conversion spent</value></data>
+  <data name="TrendCurrency" xml:space="preserve"><value>Currency units</value></data>
+  <data name="TrendItems" xml:space="preserve"><value>Item quantities</value></data>
+  <data name="NoTrendRecords" xml:space="preserve"><value>No matching financial records in this interval. Recorded total is zero; the actual balance and coverage are separate.</value></data>
+  <data name="TrendClickHistory" xml:space="preserve"><value>Click to open this interval and numeric item ID in related history; other asset variants and causes can appear.</value></data>
+  <data name="EquipmentAttributes" xml:space="preserve"><value>Equipment attributes</value></data>
+  <data name="EquipmentNotice" xml:space="preserve"><value>Raw materia, dye and glamour snapshots for physical body bags, equipped slots and the armoury chest. Select a location below. Latest saved state is independent of the date range; history and CSV use the applied dates, while item/location/confidence/gap-only financial filters are separate. Empty slots, missing attributes and observation gaps stay distinct. A changed slot does not prove the same item, a specific action or an acquisition. Materia on gear without a positive static materia slot count stays unknown; dye/glamour are separate. Non-equipment occupancy is kept separate from empty slots; quantities and financial flows remain independent.</value></data>
+  <data name="EquipmentCurrent" xml:space="preserve"><value>Latest saved equipment snapshot</value></data>
+  <data name="EquipmentHistory" xml:space="preserve"><value>Equipment observations in applied dates</value></data>
+  <data name="ExportEquipment" xml:space="preserve"><value>Export selected-location equipment observations CSV</value></data>
+  <data name="EquipmentRawNotice" xml:space="preserve"><value>Original raw slot values. Admission and availability are shown separately. IDs and grades are not translated into an inferred action, item continuity or financial flow.</value></data>
+  <data name="EquipmentSlotComparison" xml:space="preserve"><value>Slot snapshot comparison</value></data>
+  <data name="EquipmentSlot" xml:space="preserve"><value>Physical slot</value></data>
+  <data name="EquipmentMateria" xml:space="preserve"><value>Materia type IDs (raw)</value></data>
+  <data name="EquipmentGrades" xml:space="preserve"><value>Materia grades (raw)</value></data>
+  <data name="EquipmentStains" xml:space="preserve"><value>Dye IDs</value></data>
+  <data name="EquipmentGlamour" xml:space="preserve"><value>Glamour item ID</value></data>
+  <data name="EquipmentCurrentNamesNotice" xml:space="preserve"><value>Names below use the current game sheets. Historical raw IDs, unknown fields, admission and CSV remain unchanged. Names become available after the equipment sheet catalog is prepared by an explicit recording start.</value></data>
+  <data name="EquipmentMateriaNames" xml:space="preserve"><value>Materia names (current sheets)</value></data>
+  <data name="EquipmentStainNames" xml:space="preserve"><value>Dye names (current sheets)</value></data>
+  <data name="EquipmentGlamourName" xml:space="preserve"><value>Glamour name (current sheets)</value></data>
+  <data name="EquipmentNonGear" xml:space="preserve"><value>Occupied by a non-equipment item; no equipment attributes</value></data>
+  <data name="CauseRouletteBonus" xml:space="preserve"><value>Duty roulette bonus</value></data>
+  <data name="CauseAdventurerBonus" xml:space="preserve"><value>Adventurer in need bonus</value></data>
+  <data name="CauseFirstTimeBonus" xml:space="preserve"><value>First-time party bonus</value></data>
+  <data name="CauseGilObtained" xml:space="preserve"><value>Other income</value></data>
+  <data name="MoneyTitle" xml:space="preserve"><value>My money flow</value></data>
+  <data name="MoneyNotice" xml:space="preserve"><value>Money flow for this character’s body wallet, over the selected period. Other history filters do not narrow this summary. No manual classification or notes are required.</value></data>
+  <data name="MoneyIncludeEstimates" xml:space="preserve"><value>Include estimates</value></data>
+  <data name="MoneySource" xml:space="preserve"><value>Automatic source</value></data>
+  <data name="MoneySavedBalance" xml:space="preserve"><value>Last saved gil</value></data>
+  <data name="MoneyPeriodIncome" xml:space="preserve"><value>Period income · gil</value></data>
+  <data name="MoneyPeriodExpense" xml:space="preserve"><value>Period outgo · gil</value></data>
+  <data name="MoneyClassifiedNet" xml:space="preserve"><value>Classified net · gil</value></data>
+  <data name="MoneyPreviousBalance" xml:space="preserve"><value>Previous gil · reference only</value></data>
+  <data name="MoneyDifference" xml:space="preserve"><value>Difference from classified net</value></data>
+  <data name="MoneyDifferenceNotice" xml:space="preserve"><value>Observed net sums applied quantity changes. The difference can include unknown sources, hidden estimates and transfers/conversions. Starting balances and recovery baselines are not income; this is not an end-of-period balance.</value></data>
+  <data name="MoneyUnresolved" xml:space="preserve"><value>Unresolved flows · gil</value></data>
+  <data name="MoneySources" xml:space="preserve"><value>Automatic income and expense sources</value></data>
+  <data name="MoneyIncomeShare" xml:space="preserve"><value>Income share</value></data>
+  <data name="MoneyShareNotice" xml:space="preserve"><value>Income and expense shares each use their displayed classified total, including estimates only when enabled. Sorting changes row order, not records or totals. Unknown flows are excluded; generic gil notifications do not identify a dungeon.</value></data>
+  <data name="MoneyNoSources" xml:space="preserve"><value>No classified gil flows in this period. View all gil history for unknown changes.</value></data>
+  <data name="MoneyAllHistory" xml:space="preserve"><value>View all gil history</value></data>
+  <data name="MoneyTechnicalDetails" xml:space="preserve"><value>Storage and capture details</value></data>
+  <data name="MoneyTrendTitle" xml:space="preserve"><value>Gil flow over time</value></data>
+  <data name="MoneyTrendNotice" xml:space="preserve"><value>Income/outgo sum classified records using the estimate toggle. A zero in an empty interval does not mean a zero balance or observed zero. The chart shows up to 128 intervals per window; the summary above covers the full applied range. Click a bar for that interval’s gil history.</value></data>
+  <data name="MoneyTrendLatest" xml:space="preserve"><value>Latest window</value></data>
+  <data name="MoneyTrendValues" xml:space="preserve"><value>Show interval values</value></data>
+  <data name="MoneyUnresolvedOnly" xml:space="preserve"><value>Unresolved gil changes only</value></data>
+  <data name="MoneyUnresolvedHistory" xml:space="preserve"><value>View unresolved gil history</value></data>
+  <data name="MoneyUnresolvedHistoryNotice" xml:space="preserve"><value>These gil changes have verified quantities but no accepted automatic interpretation at this snapshot. They may be awaiting matching or lack sufficient evidence; no exact reason is guessed. Once an interpretation is accepted, they leave the refreshed list. Other changes in the same original are kept in detail. No manual classification is required.</value></data>
+  <data name="MoneyLiveToggle" xml:space="preserve"><value>Update automatically</value></data>
+  <data name="MoneyLiveNotice" xml:space="preserve"><value>While this dashboard is visible, follow only new saved data for the matching character ledger. Historical/filtered views and open details stay fixed. Disabling stops new automatic reads; an in-progress read may finish. This does not start or stop recording.</value></data>
+  <data name="MoneyLivePending" xml:space="preserve"><value>New saved data is waiting</value></data>
+  <data name="MoneyLiveFollowing" xml:space="preserve"><value>Current flow · following saved data</value></data>
+  <data name="MoneyLivePaused" xml:space="preserve"><value>Dashboard updates paused</value></data>
+  <data name="MoneyLiveSnapshot" xml:space="preserve"><value>Viewing a fixed period or selection.</value></data>
+  <data name="MoneyLiveInspecting" xml:space="preserve"><value>Inspecting a view or input · updates held</value></data>
+  <data name="MoneyLiveStopped" xml:space="preserve"><value>Recording stopped · final saved data loaded</value></data>
+  <data name="MoneyLiveError" xml:space="preserve"><value>Automatic updates stopped after a read error. Refresh to retry.</value></data>
+  <data name="MoneyLiveUnavailable" xml:space="preserve"><value>Automatic following is unavailable for this ledger; showing a manual view.</value></data>
+  <data name="MoneyLiveCurrent" xml:space="preserve"><value>View current flow</value></data>
+  <data name="MoneyLiveCurrentNotice" xml:space="preserve"><value>Clear the selected period/conditions and open details, then load latest saved data for the default recent range.</value></data>
+  <data name="MoneyPeriodTitle" xml:space="preserve"><value>Money flow period</value></data>
+  <data name="MoneyPeriodNotice" xml:space="preserve"><value>Choosing a period clears source and item filters. Current periods follow saved changes and local date boundaries. Previous month stays fixed until selected again. Use advanced filters for custom dates.</value></data>
+  <data name="MoneyPeriodThisWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="MoneyPeriodThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="MoneyPeriodPreviousMonth" xml:space="preserve"><value>Previous month</value></data>
+  <data name="MoneyPeriodLast30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="MoneyPeriodRecentMonths" xml:space="preserve"><value>Last {0} months</value></data>
+  <data name="MoneyLivePeriodChanged" xml:space="preserve"><value>Waiting to update the selected period</value></data>
+  <data name="MoneyUnprovenQuantityValues" xml:space="preserve"><value>{0:N0} quantity records have unproven currency units and are excluded from observed change, baseline and unapplied counts.</value></data>
+  <data name="WorkspaceTools" xml:space="preserve"><value>Tools · recording status</value></data>
+  <data name="WorkspaceCaptureDetails" xml:space="preserve"><value>Recording and capture details</value></data>
+  <data name="WorkspaceSavedCounts" xml:space="preserve"><value>Saved {0:N0}/{1:N0} · pending {2:N0}</value></data>
+  <data name="WorkspaceIntro" xml:space="preserve"><value>Start recording to save your character, then open the current ledger. Offline samples and saved files are available in Tools.</value></data>
+  <data name="ViewCharacterShort" xml:space="preserve"><value>Saved character ledger</value></data>
+  <data name="ViewOfflineShort" xml:space="preserve"><value>Offline sample</value></data>
+  <data name="MoneyReadingGuide" xml:space="preserve"><value>How totals work</value></data>
+  <data name="MoneyEvidenceDetails" xml:space="preserve"><value>Observed changes · evidence</value></data>
+  <data name="MoneyMetricBreakdown" xml:space="preserve"><value>Confirmed {0:N0} · estimated {1:N0}</value></data>
+  <data name="MoneyMetricConfirmedOnly" xml:space="preserve"><value>Confirmed {0:N0} · estimates excluded</value></data>
+  <data name="MoneyMetricUnknown" xml:space="preserve"><value>Unobserved values and gaps remain unknown.</value></data>
+  <data name="MoneyMetricNet" xml:space="preserve"><value>Classified income minus expense</value></data>
+  <data name="ViewHelp" xml:space="preserve"><value>Guide</value></data>
+  <data name="ViewTime" xml:space="preserve"><value>Recorded time</value></data>
+  <data name="ViewSource" xml:space="preserve"><value>Automatic source</value></data>
+  <data name="ViewChange" xml:space="preserve"><value>Observed change</value></data>
+  <data name="ViewState" xml:space="preserve"><value>Observation / confidence</value></data>
+  <data name="ViewChecks" xml:space="preserve"><value>Evidence / quality</value></data>
+  <data name="ViewCommit" xml:space="preserve"><value>Save number</value></data>
+  <data name="ViewPartial" xml:space="preserve"><value>Partial observation</value></data>
+  <data name="ViewRecordDetails" xml:space="preserve"><value>Record and original evidence</value></data>
+  <data name="ViewSelectRecord" xml:space="preserve"><value>Select a row to inspect its saved evidence.</value></data>
+  <data name="ViewSelectAsset" xml:space="preserve"><value>Select an asset to see its saved locations and historical quantities.</value></data>
+  <data name="ViewDataExport" xml:space="preserve"><value>Make a backup or a CSV file</value></data>
+  <data name="ViewDataBackups" xml:space="preserve"><value>Saved backups</value></data>
+  <data name="ViewDataRestore" xml:space="preserve"><value>Restore a backup</value></data>
+  <data name="ViewExplicitKeys" xml:space="preserve"><value>Advanced asset and location keys</value></data>
+  <data name="ViewQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="CauseWindowTitle" xml:space="preserve"><value>Separate saved logs</value></data>
+  <data name="CauseWindowNotice" xml:space="preserve"><value>Independent originals recorded within three seconds in the same session and saved snapshot. Time proximity does not link them to this quantity or prove a complete reward. Numeric log fields are shown without changing classifications.</value></data>
+  <data name="CauseWindowCopy" xml:space="preserve"><value>Copy log inspection</value></data>
+  <data name="CauseWindowTruncated" xml:space="preserve"><value>Only the first 64 originals are shown. More exist in this interval; the list is incomplete.</value></data>
+  <data name="CauseWindowEmpty" xml:space="preserve"><value>No saved cause-log originals were found in this session, time interval and snapshot. This does not prove that no reward occurred.</value></data>
+  <data name="CauseWindowInvalid" xml:space="preserve"><value>Original fields could not be validated against saved metadata. Do not use this row as classification proof.</value></data>
+  <data name="OriginalNumber" xml:space="preserve"><value>Original number</value></data>
+  <data name="OpenOriginalNumber" xml:space="preserve"><value>Open original</value></data>
+  <data name="CloseOriginalNumber" xml:space="preserve"><value>Return to list</value></data>
+  <data name="OriginalNumberInvalid" xml:space="preserve"><value>Enter a positive original number within this saved snapshot. Refresh first to inspect newer records.</value></data>
+  <data name="OriginalNumberNotice" xml:space="preserve"><value>Opened by original number in this ledger and saved snapshot, independently of list filters and pagination. The list and its conditions are preserved.</value></data>
+  <data name="OriginalNumberMissing" xml:space="preserve"><value>This original number was not found in the selected ledger. Numbers belong to each ledger.</value></data>
+  <data name="BaselineObservation" xml:space="preserve"><value>Baseline holdings</value></data>
+  <data name="MixedBaselineObservation" xml:space="preserve"><value>Baseline and changes</value></data>
+  <data name="ObservationRecord" xml:space="preserve"><value>Observation</value></data>
+  <data name="ObservationTypeUnknown" xml:space="preserve"><value>Observation type unknown</value></data>
+  <data name="EmptyBaselineObservation" xml:space="preserve"><value>No entries in baseline</value></data>
+  <data name="BaselineQuantity" xml:space="preserve"><value>baseline</value></data>
+  <data name="BaselineObservationNotice" xml:space="preserve"><value>Baseline quantities recorded at start or recheck are not income or expense. This is not necessarily the start of the selected period. Gaps or unapplied originals do not prove current holdings.</value></data>
+  <data name="MixedBaselineNotice" xml:space="preserve"><value>This original contains both baseline quantities and incremental observations. Baselines are excluded from money flow. A baseline and a change of the same asset do not form a known aggregate change.</value></data>
+  <data name="MultipleAutomaticSources" xml:space="preserve"><value>Multiple sources</value></data>
+  <data name="MoneyExpenseShare" xml:space="preserve"><value>Expense share</value></data>
+  <data name="MoneySourceOrder" xml:space="preserve"><value>Compare sources by</value></data>
+  <data name="MoneySourceIncomeOrder" xml:space="preserve"><value>Largest income first</value></data>
+  <data name="MoneySourceExpenseOrder" xml:space="preserve"><value>Largest expense first</value></data>
+  <data name="MoneyOnlyEstimatedSources" xml:space="preserve"><value>Only estimated sources are saved for this period. Turn on estimated flows to view them. Unknown changes remain in all gil history.</value></data>
+  <data name="MoneyTrendEvidenceLegend" xml:space="preserve"><value>Zero amounts are classified totals. Bright dots have saved evidence; dim dots have no records. See the numeric table for record status.</value></data>
+  <data name="MoneyTrendNoEvidence" xml:space="preserve"><value>No records</value></data>
+  <data name="MoneyTrendRecordedEvidence" xml:space="preserve"><value>Records present</value></data>
+  <data name="MoneyTrendIncompleteEvidence" xml:space="preserve"><value>Gaps / unverified values</value></data>
+  <data name="ExactAssetFilter" xml:space="preserve"><value>Selected asset</value></data>
+  <data name="ExactAssetFilterNotice" xml:space="preserve"><value>Related history keeps this asset's namespace, quality, collectability and resource scope. Edit the numeric ID or remove this restriction to include all assets with that number.</value></data>
+  <data name="ClearExactAssetFilter" xml:space="preserve"><value>Include all variants of this number</value></data>
+  <data name="MoneyWalletEvidence" xml:space="preserve"><value>All gil records including wallet gaps</value></data>
+  <data name="MoneyConfirmedSource" xml:space="preserve"><value>Gil income and expenses · confirmed only</value></data>
+  <data name="MoneySourceWithEstimates" xml:space="preserve"><value>Gil income and expenses · estimates included</value></data>
+  <data name="ClearMoneyScope" xml:space="preserve"><value>Remove gil-specific filter</value></data>
+  <data name="ClearMoneyScopeNotice" xml:space="preserve"><value>Apply to keep the selected asset, location and source in general history. Wallet gaps without item records will be excluded.</value></data>
+  <data name="MoneySourceEvidenceNotice" xml:space="preserve"><value>Amounts and confidence refer to the selected source. Linked evidence is shown without a second amount. Details retain all simultaneous changes.</value></data>
+  <data name="MoneySelectedAmount" xml:space="preserve"><value>Selected source (gil)</value></data>
+  <data name="MoneyOriginalAmounts" xml:space="preserve"><value>Original amounts</value></data>
+  <data name="RawExportSnapshot" xml:space="preserve"><value>The CSV file holds every record of the chosen conditions up to #{0}.</value></data>
+  <data name="ReturnDashboard" xml:space="preserve"><value>Back to home</value></data>
+  <data name="ReturnAssets" xml:space="preserve"><value>Back to assets</value></data>
+  <data name="ReturnLocations" xml:space="preserve"><value>Back to locations</value></data>
+  <data name="ReturnFinancialStatistics" xml:space="preserve"><value>Back to flow statistics</value></data>
+  <data name="ReturnQuantityStatistics" xml:space="preserve"><value>Back to quantity statistics</value></data>
+  <data name="HistoryFrozenNotice" xml:space="preserve"><value>Showing records through #{0}. Refreshing or applying filters loads the latest records and clears the return link.</value></data>
+  <data name="StatisticsRecordedSource" xml:space="preserve"><value>Source recorded in statistics</value></data>
+  <data name="QuantityRecordsOnly" xml:space="preserve"><value>Original records with quantities only</value></data>
+  <data name="ClearStatisticsScope" xml:space="preserve"><value>Clear statistics row filters</value></data>
+  <data name="StatisticsEvidenceNotice" xml:space="preserve"><value>Evidence for the selected row includes unverified records. Only verified amounts count toward confirmed or estimated totals. Originals may include changes from other sources.</value></data>
+  <data name="AssetUnit" xml:space="preserve"><value>Asset unit</value></data>
+  <data name="AssetUnitNotice" xml:space="preserve"><value>Choose a unit to show only records with that label. Choose Any to include records without a unit. Other changes in the same record remain visible.</value></data>
+  <data name="UnitCurrency" xml:space="preserve"><value>Currency</value></data>
+  <data name="UnitItem" xml:space="preserve"><value>Items</value></data>
+  <data name="UnitUnspecified" xml:space="preserve"><value>Unit unclear</value></data>
+  <data name="SeparateQuantityNotice" xml:space="preserve"><value>Changes in different units are shown separately. The CSV leaves their combined net blank. To export one unit, open related history and choose the unit in Filters.</value></data>
+  <data name="WalletBalanceHistory" xml:space="preserve"><value>Gil balance history</value></data>
+  <data name="WalletBalanceNotice" xml:space="preserve"><value>Each balance is the last verified gil observation before the time shown. The dashboard's last saved balance may be more recent. Starting balances and rechecks do not count as income.</value></data>
+  <data name="WalletWindowStart" xml:space="preserve"><value>Before window start</value></data>
+  <data name="WalletWindowEnd" xml:space="preserve"><value>Before window end</value></data>
+  <data name="WalletEndEvidence" xml:space="preserve"><value>Inspect end record</value></data>
+  <data name="WalletDifferentUnit" xml:space="preserve"><value>Recorded as an item</value></data>
+  <data name="WalletUnprovenUnit" xml:space="preserve"><value>Gil unit unconfirmed</value></data>
+  <data name="GilUnit" xml:space="preserve"><value>gil</value></data>
+  <data name="OriginalClaimed" xml:space="preserve"><value>Verified at capture</value></data>
+  <data name="OriginalUnverified" xml:space="preserve"><value>Unverified at capture</value></data>
+  <data name="OriginalAssertionUnknown" xml:space="preserve"><value>Capture verification unknown</value></data>
+  <data name="OriginalApplied" xml:space="preserve"><value>Applied to holdings</value></data>
+  <data name="OriginalNotApplied" xml:space="preserve"><value>Not applied to holdings</value></data>
+  <data name="OriginalDecisionUnknown" xml:space="preserve"><value>Saved decision unknown</value></data>
+  <data name="OriginalFlowPassed" xml:space="preserve"><value>Quantity check passed on save</value></data>
+  <data name="OriginalFlowFailed" xml:space="preserve"><value>Quantity check failed · excluded from totals</value></data>
+  <data name="OriginalNoValues" xml:space="preserve"><value>No quantity entries</value></data>
+  <data name="OriginalDirectionUnknown" xml:space="preserve"><value>Direction unknown</value></data>
+  <data name="OriginalCaptureDetails" xml:space="preserve"><value>Capture details and saved decisions</value></data>
+  <data name="OriginalFlowNotice" xml:space="preserve"><value>Each line shows the original cause and confidence. A verified quantity alone does not establish income or spending.</value></data>
+  <data name="MoneyTrendSource" xml:space="preserve"><value>Chart source</value></data>
+  <data name="MoneyTrendAllSources" xml:space="preserve"><value>All sources · wallet activity</value></data>
+  <data name="MoneyTrendSourceLegend" xml:space="preserve"><value>Shows the selected source only. A blank interval means no matching classified flow. Wallet-wide changes and gaps appear under All sources.</value></data>
+  <data name="MoneyTrendNoSource" xml:space="preserve"><value>No matching flow</value></data>
+  <data name="MoneyTrendSourceRecords" xml:space="preserve"><value>Matching flows</value></data>
+  <data name="MoneyTrendHiddenEstimates" xml:space="preserve"><value>Only estimated flows match this source in the displayed interval. Enable estimates to see them.</value></data>
+  <data name="MoneyTrendWindow" xml:space="preserve"><value>Chart interval</value></data>
+  <data name="MoneyTrendSourceLegs" xml:space="preserve"><value>Matching entries</value></data>
+  <data name="CompareGil" xml:space="preserve"><value>Compare periods</value></data>
+  <data name="CompareGilNotice" xml:space="preserve"><value>Compare classified gil by source at the same saved record. The end time of each interval is excluded.</value></data>
+  <data name="CompareAllTime" xml:space="preserve"><value>Choose a shorter range to compare periods.</value></data>
+  <data name="CompareEarlier" xml:space="preserve"><value>Prior period</value></data>
+  <data name="CompareSelected" xml:space="preserve"><value>Selected period</value></data>
+  <data name="CompareDifference" xml:space="preserve"><value>Change</value></data>
+  <data name="CompareChangeRule" xml:space="preserve"><value>Change is the selected amount minus the prior amount. A positive expense change means more gil was spent.</value></data>
+  <data name="ComparePartial" xml:space="preserve"><value>Change is unavailable because a period has a gap, an unverified value, an unknown unit or no comparable activity. Recorded amounts remain visible.</value></data>
+  <data name="CompareDuration" xml:space="preserve"><value>Immediately preceding interval of equal duration</value></data>
+  <data name="CompareDay" xml:space="preserve"><value>Yesterday up to the same local time</value></data>
+  <data name="CompareWeek" xml:space="preserve"><value>Last week up to the same weekday and time</value></data>
+  <data name="CompareMonth" xml:space="preserve"><value>Last month up to the same date and time</value></data>
+  <data name="CompareShortMonth" xml:space="preserve"><value>The previous month was shorter. All of it is shown.</value></data>
+  <data name="CompareWholeMonth" xml:space="preserve"><value>Two consecutive full months</value></data>
+  <data name="CompareMetric" xml:space="preserve"><value>Compare by source</value></data>
+  <data name="CompareSourceNotice" xml:space="preserve"><value>Source history includes both income and spending from that source. Zero means no classified amount for the selected measure.</value></data>
+  <data name="CompareNoAmount" xml:space="preserve"><value>No classified amount for this measure in either period.</value></data>
+  <data name="CompareNoActivity" xml:space="preserve"><value>No comparable wallet activity</value></data>
+  <data name="CompareNoPrior" xml:space="preserve"><value>No preceding interval is available for this range.</value></data>
+  <data name="ComparePreviousHistory" xml:space="preserve"><value>Prior history</value></data>
+  <data name="CompareSelectedHistory" xml:space="preserve"><value>Selected history</value></data>
+  <data name="ReturnComparison" xml:space="preserve"><value>Return to comparison</value></data>
+  <data name="CompareRecorded" xml:space="preserve"><value>Recorded changes</value></data>
+  <data name="CompareHidden" xml:space="preserve"><value>Only estimated flows match this measure. Enable estimates to compare them.</value></data>
+  <data name="SavedEvidence" xml:space="preserve"><value>Saved classification evidence</value></data>
+  <data name="SavedEvidenceNotice" xml:space="preserve"><value>These originals belong to the saved classification. An estimate remains an estimate. Independent logs from nearby times are shown separately.</value></data>
+  <data name="SavedQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="SavedClassification" xml:space="preserve"><value>Classification</value></data>
+  <data name="SavedLog" xml:space="preserve"><value>Log</value></data>
+  <data name="SavedEvidenceClose" xml:space="preserve"><value>Close preview</value></data>
+  <data name="SavedEvidenceOpen" xml:space="preserve"><value>Original preview</value></data>
+  <data name="SavedEvidenceLimited" xml:space="preserve"><value>Only the first 128 records were checked. Some connections may be missing.</value></data>
+  <data name="SavedEvidenceUnproven" xml:space="preserve"><value>The saved references could not be verified together. The original IDs remain in the capture details.</value></data>
+  <data name="SavedLogActor" xml:space="preserve"><value>Actor</value></data>
+  <data name="SavedLogLocal" xml:space="preserve"><value>This character</value></data>
+  <data name="SavedLogUnit" xml:space="preserve"><value>Quantity</value></data>
+  <data name="SavedLogGil" xml:space="preserve"><value>Gil</value></data>
+  <data name="SavedLogCounter" xml:space="preserve"><value>Counterpart</value></data>
+  <data name="SavedLogUnlinked" xml:space="preserve"><value>This is a saved notification. It has no verified classification link in this view.</value></data>
+  <data name="MoneyCsvSources" xml:space="preserve"><value>Sources CSV</value></data>
+  <data name="MoneyCsvSourcesHint" xml:space="preserve"><value>Save the selected period’s wallet totals, source amounts and shares. Uses the current estimate setting. The latest saved balance is separate from period activity.</value></data>
+  <data name="MoneyCsvTrend" xml:space="preserve"><value>Full trend CSV</value></data>
+  <data name="MoneyCsvTrendHint" xml:space="preserve"><value>Save all intervals in this date range, including earlier pages. A selected source exports only its own classified amounts and leg counts. Uses the current estimate setting.</value></data>
+  <data name="MoneyCsvComparison" xml:space="preserve"><value>Comparison CSV</value></data>
+  <data name="MoneyCsvComparisonHint" xml:space="preserve"><value>Save both periods and the changes in income, expense and net for every included source. Unavailable changes stay blank. Uses the current estimate setting.</value></data>
+  <data name="RecordingSaveState" xml:space="preserve"><value>Save status</value></data>
+  <data name="RecordingGapWaiting" xml:space="preserve"><value>Coverage signals awaiting save {0:N0}</value></data>
+  <data name="RecordingRejected" xml:space="preserve"><value>{0:N0} changes could not be saved.</value></data>
+  <data name="RecordingSignalNote" xml:space="preserve"><value>Totals cover all locations in the recording shown here. Coverage signals are counted separately from observations. Several signals can be saved as one gap.</value></data>
+  <data name="RecordingSignalTotals" xml:space="preserve"><value>Coverage signals {0:N0} · saved {1:N0} · pending {2:N0}</value></data>
+  <data name="RecordingQueueBytes" xml:space="preserve"><value>Observations waiting {0:N0} · estimated queue size {1:N0} bytes</value></data>
+  <data name="RecordingFinalPending" xml:space="preserve"><value>Previous recording ended with {0:N0} observations and {1:N0} coverage signals awaiting save.</value></data>
+  <data name="RecordingLatestSave" xml:space="preserve"><value>Latest ledger save</value></data>
+  <data name="RecordingPreviousState" xml:space="preserve"><value>Previous recording</value></data>
+  <data name="RecordingViewFence" xml:space="preserve"><value>Displayed snapshot</value></data>
+  <data name="MoneyLiveInterrupted" xml:space="preserve"><value>Recording stopped · some data may not have been saved. The dashboard shows saved records only.</value></data>
+  <data name="PinnedMoneyChart" xml:space="preserve"><value>Showing snapshot #{0} while you review earlier chart intervals. Return to the latest intervals to resume live updates.</value></data>
+  <data name="PinnedMoneyComparison" xml:space="preserve"><value>Showing snapshot #{0} while you compare periods. Close the comparison to resume live updates.</value></data>
+  <data name="PinnedWallet" xml:space="preserve"><value>Showing snapshot #{0} while you inspect gil balances. Close the balance view to resume live updates.</value></data>
+  <data name="PinnedRelated" xml:space="preserve"><value>Showing snapshot #{0} for the related history you opened. Return from history to release this selection.</value></data>
+  <data name="RevisitInspection" xml:space="preserve"><value>View selection</value></data>
+  <data name="WalletRecordMenu" xml:space="preserve"><value>Wallet records</value></data>
+  <data name="WalletRecordNotice" xml:space="preserve"><value>Show only matching wallet records at the displayed time. A single observation can account for both a gap and an unapplied quantity.</value></data>
+  <data name="WalletRecordGap" xml:space="preserve"><value>Coverage gaps</value></data>
+  <data name="WalletRecordUnapplied" xml:space="preserve"><value>Unapplied quantities</value></data>
+  <data name="WalletRecordUnknownUnit" xml:space="preserve"><value>Unknown units</value></data>
+  <data name="WalletRecordBaseline" xml:space="preserve"><value>Starting balances</value></data>
+  <data name="WalletRecordCompared" xml:space="preserve"><value>Balance changes</value></data>
+  <data name="WalletRecordGapNote" xml:space="preserve"><value>Shows gaps affecting the wallet or all locations. Bag-only gaps are excluded.</value></data>
+  <data name="WalletRecordUnappliedNote" xml:space="preserve"><value>These wallet quantities were saved but did not update the balance. Open a record to see why.</value></data>
+  <data name="WalletRecordUnknownUnitNote" xml:space="preserve"><value>The original cannot prove the currency unit. These quantities do not contribute to the observed gil change.</value></data>
+  <data name="WalletRecordBaselineNote" xml:space="preserve"><value>The first balance after observation starts or resumes does not count as income.</value></data>
+  <data name="WalletRecordComparedNote" xml:space="preserve"><value>Shows applied before-and-after wallet values, including unchanged amounts. The cause of a change may still be unknown.</value></data>
+  <data name="UnresolvedAmount" xml:space="preserve"><value>Unresolved gil</value></data>
+  <data name="UnresolvedReview" xml:space="preserve"><value>Largest changes</value></data>
+  <data name="UnresolvedReviewClose" xml:space="preserve"><value>Back to timeline</value></data>
+  <data name="UnresolvedReviewList" xml:space="preserve"><value>Back to largest changes</value></data>
+  <data name="UnresolvedReviewNotice" xml:space="preserve"><value>Ranked by the unresolved gil in each original within the full filter. An original can appear in both directions. Other simultaneous changes remain in the details.</value></data>
+  <data name="UnresolvedReviewTotal" xml:space="preserve"><value>{0:N0} matching originals · +{1:N0} / -{2:N0} gil</value></data>
+  <data name="UnresolvedReviewIn" xml:space="preserve"><value>Increases</value></data>
+  <data name="UnresolvedReviewOut" xml:space="preserve"><value>Decreases</value></data>
+  <data name="UnresolvedReviewShowing" xml:space="preserve"><value>{0} · {1:N0} of {2:N0} originals, largest first</value></data>
+  <data name="UnresolvedReviewOpen" xml:space="preserve"><value>Select an amount to see its original record.</value></data>
+  <data name="UnresolvedReviewRow" xml:space="preserve"><value>Original #{0} · +{1:N0} / -{2:N0} unresolved gil</value></data>
+  <data name="PinnedUnresolved" xml:space="preserve"><value>Largest unresolved changes are fixed at #{0}. Return to the timeline to resume live updates.</value></data>
+  <data name="MoneyTrendUnresolved" xml:space="preserve"><value>Unresolved gil only</value></data>
+  <data name="MoneyTrendUnresolvedLegend" xml:space="preserve"><value>Only gil changes with no linked cause are shown. Estimates stay separate. A dash means no unresolved amount was recorded. The CSV still includes every wallet column.</value></data>
+  <data name="MoneyTrendUnresolvedWindow" xml:space="preserve"><value>Visible intervals · unresolved gil +{0:N0} / -{1:N0}</value></data>
+  <data name="MoneyTrendUnresolvedNet" xml:space="preserve"><value>Unresolved net</value></data>
+  <data name="MoneyTrendUnresolvedEmpty" xml:space="preserve"><value>No unresolved amount recorded for this interval.</value></data>
+  <data name="MoneyTrendSelectWallet" xml:space="preserve"><value>Select to see this interval’s wallet records.</value></data>
+  <data name="MoneyTrendSelectSource" xml:space="preserve"><value>Select to see this source for the interval with the current estimate setting.</value></data>
+  <data name="MoneyTrendSelectUnresolved" xml:space="preserve"><value>Select to see the unresolved gil changes in this interval.</value></data>
+  <data name="MoneyTrendUnresolvedRow" xml:space="preserve"><value>Unresolved gil · +{0:N0} / -{1:N0} · net {2}</value></data>
+  <data name="MoneyLinkedEvidence" xml:space="preserve"><value>Linked evidence</value></data>
+  <data name="MoneyLinkedEvidenceNote" xml:space="preserve"><value>This original supports a separate classification. Its full gil change is shown below and is not counted again for the selected source.</value></data>
+  <data name="MoneySelectedQuality" xml:space="preserve"><value>Amount confidence</value></data>
+  <data name="MoneySelectedBoth" xml:space="preserve"><value>Confirmed + estimated</value></data>
+  <data name="SourceReview" xml:space="preserve"><value>Largest transactions</value></data>
+  <data name="SourceReviewIn" xml:space="preserve"><value>Income</value></data>
+  <data name="SourceReviewOut" xml:space="preserve"><value>Expenses</value></data>
+  <data name="SourceReviewNotice" xml:space="preserve"><value>Ranks only classified originals for the selected source and filter. Linked quantity records do not count twice. The status belongs to the displayed direction.</value></data>
+  <data name="SourceReviewTotal" xml:space="preserve"><value>{0:N0} classified originals · income {1:N0} · expenses {2:N0} gil</value></data>
+  <data name="SourceReviewEmpty" xml:space="preserve"><value>No original records a direct amount for this source and filter. The timeline may still show linked evidence.</value></data>
+  <data name="SourceReviewRow" xml:space="preserve"><value>Original #{0} · {1} · income {2:N0} · expenses {3:N0} gil</value></data>
+  <data name="SourceReviewBreakdown" xml:space="preserve"><value>{0} · income {1:N0} · expenses {2:N0} gil</value></data>
+  <data name="PinnedSourceReview" xml:space="preserve"><value>Source transactions are fixed at #{0}. Return to the timeline to resume live updates.</value></data>
+  <data name="NewerWindow" xml:space="preserve"><value>Newer window</value></data>
+  <data name="PreviousStatistics" xml:space="preserve"><value>Previous page</value></data>
+  <data name="StatisticsPageNumber" xml:space="preserve"><value>Page {0:N0}</value></data>
+  <data name="TrendSmallBar" xml:space="preserve"><value>Small values use a minimum bar height. The numbers above are exact.</value></data>
+  <data name="PageHome" xml:space="preserve"><value>Home</value></data>
+  <data name="PageHistory" xml:space="preserve"><value>History</value></data>
+  <data name="PageAnalysis" xml:space="preserve"><value>Analysis</value></data>
+  <data name="PageHoldings" xml:space="preserve"><value>Holdings</value></data>
+  <data name="PageSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="StateWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="StatePaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="StateProblem" xml:space="preserve"><value>Problem</value></data>
+  <data name="StateRecordingNotice" xml:space="preserve"><value>Changes to your gil and items are being saved. Closing this window does not stop it.</value></data>
+  <data name="StateWaitingNotice" xml:space="preserve"><value>Recording starts when your character has loaded.</value></data>
+  <data name="StatePausedNotice" xml:space="preserve"><value>Changes that happen now are not saved.</value></data>
+  <data name="StateProblemNotice" xml:space="preserve"><value>Recording could not continue. Try to start it again below. Saved history is unchanged.</value></data>
+  <data name="StateSourcesMissed" xml:space="preserve"><value>The source of some changes could not be identified. Their amounts are saved.</value></data>
+  <data name="PauseRecording" xml:space="preserve"><value>Pause</value></data>
+  <data name="ResumeRecording" xml:space="preserve"><value>Start recording</value></data>
+  <data name="OpenMyLedger" xml:space="preserve"><value>Open this character</value></data>
+  <data name="OpenSavedLedgers" xml:space="preserve"><value>View saved history without logging in</value></data>
+  <data name="RecordingProblem" xml:space="preserve"><value>Recording stopped. Everything saved so far is still there.</value></data>
+  <data name="OpeningLedger" xml:space="preserve"><value>Opening your history.</value></data>
+  <data name="WelcomeReady" xml:space="preserve"><value>Recording</value></data>
+  <data name="WelcomeReadyNotice" xml:space="preserve"><value>Your saved history is not open yet.</value></data>
+  <data name="WelcomeWaiting" xml:space="preserve"><value>Waiting for your character</value></data>
+  <data name="WelcomeWaitingNotice" xml:space="preserve"><value>After you log in, recording starts and this page shows where your gil comes from and goes.</value></data>
+  <data name="WelcomePaused" xml:space="preserve"><value>Recording is off</value></data>
+  <data name="WelcomePausedNotice" xml:space="preserve"><value>Changes are saved from the moment you start recording.</value></data>
+  <data name="SettingsRecording" xml:space="preserve"><value>Recording</value></data>
+  <data name="AutomaticRecording" xml:space="preserve"><value>Record automatically after login</value></data>
+  <data name="AutomaticRecordingNotice" xml:space="preserve"><value>Turning this off also stops the current recording. You can start it again from the status at the top.</value></data>
+  <data name="SettingsScreen" xml:space="preserve"><value>Display</value></data>
+  <data name="ThemeSetting" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeSmoke" xml:space="preserve"><value>Smoke</value></data>
+  <data name="ThemePearl" xml:space="preserve"><value>Pearl</value></data>
+  <data name="ThemeAdjustments" xml:space="preserve"><value>Display details</value></data>
+  <data name="ThemeBrightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="ThemeDepth" xml:space="preserve"><value>Depth</value></data>
+  <data name="ThemeTransparency" xml:space="preserve"><value>Background transparency</value></data>
+  <data name="ThemeAdjustmentNotice" xml:space="preserve"><value>Applies only to the windows of this plugin.</value></data>
+  <data name="ThemeReset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="SettingsData" xml:space="preserve"><value>Backup and export</value></data>
+  <data name="SettingsDataClosed" xml:space="preserve"><value>Open your history to back it up or export it.</value></data>
+  <data name="SettingsAdvanced" xml:space="preserve"><value>For developers</value></data>
+  <data name="CauseDutyGil" xml:space="preserve"><value>Gil from duties</value></data>
+  <data name="ReturnMoney" xml:space="preserve"><value>Back to analysis</value></data>
+  <data name="AnalysisMoney" xml:space="preserve"><value>Gil</value></data>
+  <data name="AnalysisItems" xml:space="preserve"><value>Items</value></data>
+  <data name="DutyIncome" xml:space="preserve"><value>Duty income</value></data>
+  <data name="OtherPeriod" xml:space="preserve"><value>Other period</value></data>
+  <data name="CustomPeriod" xml:space="preserve"><value>Choose dates</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="HomeLoading" xml:space="preserve"><value>Loading</value></data>
+  <data name="HomeShowPeriod" xml:space="preserve"><value>Show</value></data>
+  <data name="HomeCancelPeriod" xml:space="preserve"><value>Cancel</value></data>
+  <data name="HomePeriodInvalid" xml:space="preserve"><value>Enter dates like 2026-12-30. The last day cannot be before the first.</value></data>
+  <data name="HomeBalance" xml:space="preserve"><value>Gil now</value></data>
+  <data name="HomeBalanceOld" xml:space="preserve"><value>Last known gil</value></data>
+  <data name="HomeBalanceNone" xml:space="preserve"><value>Not seen yet</value></data>
+  <data name="HomeBalanceAt" xml:space="preserve"><value>Saved {0}. Press to see the gil history of this period.</value></data>
+  <data name="HomeIncome" xml:space="preserve"><value>Income</value></data>
+  <data name="HomeExpense" xml:space="preserve"><value>Expenses</value></data>
+  <data name="HomeNet" xml:space="preserve"><value>Difference</value></data>
+  <data name="HomeTotalsNotice" xml:space="preserve"><value>The sum of amounts with a known source. Unknown amounts are left out, so your gil may have changed by a different amount.</value></data>
+  <data name="HomeUnknown" xml:space="preserve"><value>Unknown source</value></data>
+  <data name="HomeUnknownNotice" xml:space="preserve"><value>Gil changed, but no reason was found.</value></data>
+  <data name="HomeGaps" xml:space="preserve"><value>Possible gaps: {0:N0}</value></data>
+  <data name="HomeOpenHistory" xml:space="preserve"><value>See history</value></data>
+  <data name="HomeTopIncome" xml:space="preserve"><value>Top income</value></data>
+  <data name="HomeTopExpense" xml:space="preserve"><value>Top expenses</value></data>
+  <data name="HomeMoreSources" xml:space="preserve"><value>{0} more</value></data>
+  <data name="HomeNoIncome" xml:space="preserve"><value>No income in this period.</value></data>
+  <data name="HomeNoExpense" xml:space="preserve"><value>No expenses in this period.</value></data>
+  <data name="HomeGroupOpen" xml:space="preserve"><value>Show each source</value></data>
+  <data name="HomeGroupClose" xml:space="preserve"><value>Show as one</value></data>
+  <data name="HomeChartDay" xml:space="preserve"><value>Day by day</value></data>
+  <data name="HomeChartWeek" xml:space="preserve"><value>Week by week</value></data>
+  <data name="HomeChartMonth" xml:space="preserve"><value>Month by month</value></data>
+  <data name="HomeChartMore" xml:space="preserve"><value>More in Analysis</value></data>
+  <data name="HomeNoRecordsDay" xml:space="preserve"><value>No records.</value></data>
+  <data name="HomeRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="HomeAll" xml:space="preserve"><value>See all</value></data>
+  <data name="HomeNoRecent" xml:space="preserve"><value>No saved changes in this period.</value></data>
+  <data name="HomeUnknownSource" xml:space="preserve"><value>Unknown source</value></data>
+  <data name="HomeMoreItems" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="HomeNoRecords" xml:space="preserve"><value>No gil records yet. They appear here as you play.</value></data>
+  <data name="HomeNoFlow" xml:space="preserve"><value>No gil moved in this period. New income and expenses appear here. Choose another period above to see older records.</value></data>
+  <data name="RecordsAdvanced" xml:space="preserve"><value>Raw records</value></data>
+  <data name="RecordsAdvancedNotice" xml:space="preserve"><value>Original records and numbers, moves such as job changes, conditions on location and classification, and CSV export.</value></data>
+  <data name="RecordsSimple" xml:space="preserve"><value>Simple view</value></data>
+  <data name="RecordsBack" xml:space="preserve"><value>Back to list</value></data>
+  <data name="RecordsNew" xml:space="preserve"><value>Show new records</value></data>
+  <data name="RecordsClear" xml:space="preserve"><value>Clear conditions</value></data>
+  <data name="RecordKindGil" xml:space="preserve"><value>Gil</value></data>
+  <data name="RecordAnySource" xml:space="preserve"><value>Every source</value></data>
+  <data name="RecordSearch" xml:space="preserve"><value>Item name</value></data>
+  <data name="RecordSearchNotice" xml:space="preserve"><value>Type part of a name and press Enter to see only changes of that item.</value></data>
+  <data name="RecordSearchClear" xml:space="preserve"><value>Clear name</value></data>
+  <data name="RecordPeriodTotal" xml:space="preserve"><value>Total of this period</value></data>
+  <data name="RecordNone" xml:space="preserve"><value>Nothing matches. Choose another period or condition.</value></data>
+  <data name="RecordNoName" xml:space="preserve"><value>No item with "{0}" in its name has changed.</value></data>
+  <data name="RecordsOlder" xml:space="preserve"><value>Show older records</value></data>
+  <data name="RecordsNewest" xml:space="preserve"><value>Back to the newest records</value></data>
+  <data name="RecordChoose" xml:space="preserve"><value>Press a record to see its place, amounts and items.</value></data>
+  <data name="RecordPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="RecordGilAfter" xml:space="preserve"><value>Gil after</value></data>
+  <data name="RecordParts" xml:space="preserve"><value>Amounts</value></data>
+  <data name="RecordItems" xml:space="preserve"><value>Changed items</value></data>
+  <data name="RecordItemHistory" xml:space="preserve"><value>Shows the history of this item.</value></data>
+  <data name="RecordEstimated" xml:space="preserve"><value>The source was assigned automatically, because a game message matches the changed amount.</value></data>
+  <data name="RecordGap" xml:space="preserve"><value>Some records around this time may be missing.</value></data>
+  <data name="RecordEvidence" xml:space="preserve"><value>Raw records</value></data>
+  <data name="RecordSourceHistory" xml:space="preserve"><value>All records of this source</value></data>
+  <data name="AnalysisSources" xml:space="preserve"><value>Sources</value></data>
+  <data name="AnalysisCompare" xml:space="preserve"><value>Compare</value></data>
+  <data name="AnalysisBalance" xml:space="preserve"><value>Balance</value></data>
+  <data name="AnalysisShare" xml:space="preserve"><value>Share</value></data>
+  <data name="AnalysisDay" xml:space="preserve"><value>Day</value></data>
+  <data name="AnalysisWeek" xml:space="preserve"><value>Week</value></data>
+  <data name="AnalysisMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="AnalysisPick" xml:space="preserve"><value>Press to show only this source in the chart above.</value></data>
+  <data name="SourcesAdvancedNotice" xml:space="preserve"><value>Shows confirmed and estimated amounts, record evidence and a table of every interval.</value></data>
+  <data name="ItemsAdvancedNotice" xml:space="preserve"><value>Shows tables by date, statistics CSV files and the past quantity of one item.</value></data>
+  <data name="OwnedAdvancedNotice" xml:space="preserve"><value>Shows when each place was checked and which ones are missing.</value></data>
+  <data name="CompareChange" xml:space="preserve"><value>Change</value></data>
+  <data name="CompareMissing" xml:space="preserve"><value>Some records are missing, so the change is not calculated. The amounts are the saved ones.</value></data>
+  <data name="CompareNothing" xml:space="preserve"><value>One of the periods has no saved gil records, so there is nothing to compare.</value></data>
+  <data name="BalanceFirst" xml:space="preserve"><value>At the start</value></data>
+  <data name="BalanceLast" xml:space="preserve"><value>At the end</value></data>
+  <data name="BalanceNone" xml:space="preserve"><value>No balance was saved in this period. Try another one.</value></data>
+  <data name="BalanceUnknown" xml:space="preserve"><value>Not known</value></data>
+  <data name="ItemsNone" xml:space="preserve"><value>No items changed in this period. Try another one.</value></data>
+  <data name="ItemsNoMatch" xml:space="preserve"><value>No item has this name.</value></data>
+  <data name="ItemsGained" xml:space="preserve"><value>Gained</value></data>
+  <data name="ItemsLost" xml:space="preserve"><value>Lost</value></data>
+  <data name="ItemsNotice" xml:space="preserve"><value>All checked places together. An item moved to a place that is not checked looks like a loss.</value></data>
+  <data name="OwnedAnyPlace" xml:space="preserve"><value>All places</value></data>
+  <data name="OwnedOther" xml:space="preserve"><value>Other</value></data>
+  <data name="OwnedUnchecked" xml:space="preserve"><value>{0} places not checked</value></data>
+  <data name="OwnedUncheckedNotice" xml:space="preserve"><value>These places were never seen or their records stopped. Press to see each place.</value></data>
+  <data name="OwnedNone" xml:space="preserve"><value>No items are saved yet.</value></data>
+  <data name="OwnedNoMatch" xml:space="preserve"><value>No item matches.</value></data>
+  <data name="OwnedChoose" xml:space="preserve"><value>Press an item to see where it is and how its quantity changed.</value></data>
+  <data name="OwnedTrend" xml:space="preserve"><value>Quantity over time</value></data>
+  <data name="OwnedCheck" xml:space="preserve"><value>Check needed</value></data>
+  <data name="OwnedCheckNotice" xml:space="preserve"><value>Records stopped after this was last seen, so the current quantity is not known.</value></data>
+  <data name="OwnedSeen" xml:space="preserve"><value>Seen {0}</value></data>
+  <data name="OwnedKinds" xml:space="preserve"><value>{0:N0} kinds</value></data>
+  <data name="OwnedPlaces" xml:space="preserve"><value>Places</value></data>
+  <data name="ReturnOwned" xml:space="preserve"><value>Back to holdings</value></data>
+  <data name="RecordsLargest" xml:space="preserve"><value>Largest first</value></data>
+  <data name="RecordsLargestNotice" xml:space="preserve"><value>Shows up to {0} records, the largest amounts first. Press again to sort by date.</value></data>
+  <data name="RecordConditions" xml:space="preserve"><value>Conditions</value></data>
+  <data name="BackupNotice" xml:space="preserve"><value>A backup copies every record saved so far.</value></data>
+  <data name="RecordCrossing" xml:space="preserve"><value>This amount changed while you moved to another area. It may be a teleport fee, but no game record confirms it, so no source was chosen.</value></data>
+  <data name="IncludeRetainers" xml:space="preserve"><value>Include retainers in total holdings</value></data>
+  <data name="IncludeRetainersNotice" xml:space="preserve"><value>Adds the gil, items, crystals and equipped gear of retainers to the gil on the home page and to the holdings. Open the inventory of each retainer once at a summoning bell to save it; after that the last seen values are shown. Items listed on the market are not included.</value></data>
+  <data name="RetainerBag" xml:space="preserve"><value>Inventory</value></data>
+  <data name="OwnedRetainer" xml:space="preserve"><value>Retainers</value></data>
+  <data name="OwnedRetainerNoTrend" xml:space="preserve"><value>Only the last seen quantity of a retainer is saved, so there is no chart.</value></data>
+  <data name="HomeWithRetainers" xml:space="preserve"><value>with retainers {0:N0}</value></data>
+  <data name="HomeAllGil" xml:space="preserve"><value>Gil with retainers</value></data>
+  <data name="HomeOwnGil" xml:space="preserve"><value>My gil {0:N0}</value></data>
+  <data name="HomeRetainerGil" xml:space="preserve"><value>{0} {1:N0} · seen {2}</value></data>
+  <data name="HomeBalanceOwnAt" xml:space="preserve"><value>My gil was saved {0}. Press to see its history in this period.</value></data>
+  <data name="CauseRetainerTransfer" xml:space="preserve"><value>Retainer gil</value></data>
+  <data name="RetainerGiven" xml:space="preserve"><value>To retainer</value></data>
+  <data name="RetainerTaken" xml:space="preserve"><value>From retainer</value></data>
+  <data name="RetainerGilAfter" xml:space="preserve"><value>Retainer gil after</value></data>
+  <data name="RetainerMoveNote" xml:space="preserve"><value>This gil moved between you and your retainer. The two together did not change, so it is not income or expense.</value></data>
+  <data name="CauseMarketPurchase" xml:space="preserve"><value>Market buy</value></data>
+  <data name="CauseMarketSale" xml:space="preserve"><value>Market sale</value></data>
+  <data name="CauseMarketSaleAway" xml:space="preserve"><value>Market sale (est.)</value></data>
+  <data name="MarketPlace" xml:space="preserve"><value>Retainer market income</value></data>
+  <data name="MarketListed" xml:space="preserve"><value>Listed price</value></data>
+  <data name="MarketSold" xml:space="preserve"><value>Listings sold</value></data>
+  <data name="MarketSince" xml:space="preserve"><value>Seen before</value></data>
+  <data name="MarketSaleNote" xml:space="preserve"><value>Your retainer received this for a sale, after the fee. Taking it from the retainer later is shown as a move.</value></data>
+  <data name="MarketAwayNote" xml:space="preserve"><value>Your retainers had more gil and fewer listings than before, so this is probably from sales. Which items were sold is not known.</value></data>
+  <data name="MarketItemNote" xml:space="preserve"><value>The item of a market purchase arrived here. The gil is in the purchase record of the same time.</value></data>
+  <data name="CauseTeleport" xml:space="preserve"><value>Teleport</value></data>
+  <data name="CauseRepair" xml:space="preserve"><value>Repairs</value></data>
+  <data name="CauseMarketListing" xml:space="preserve"><value>Listing</value></data>
+  <data name="MarketPut" xml:space="preserve"><value>Put up for sale</value></data>
+  <data name="MarketTaken" xml:space="preserve"><value>Taken off sale</value></data>
+  <data name="MarketListingNote" xml:space="preserve"><value>Your item moved to or from the market list of your retainer. Putting it up is not income. A sale is its own record.</value></data>
+  <data name="TeleportNote" xml:space="preserve"><value>The gil spent equals the teleport price of the place you arrived at, so this is probably that teleport.</value></data>
+  <data name="RepairNote" xml:space="preserve"><value>The gil spent equals the price shown in the repair window, so this is probably that repair.</value></data>
+  <data name="DutyRun" xml:space="preserve"><value>Duty</value></data>
+  <data name="DutyRunOpen" xml:space="preserve"><value>Press to see each change of this duty.</value></data>
+  <data name="DutyRunClose" xml:space="preserve"><value>Press to show one row again.</value></data>
+  <data name="Desynthesis" xml:space="preserve"><value>Desynthesis</value></data>
+  <data name="AetherialReduction" xml:space="preserve"><value>Aetherial reduction</value></data>
+  <data name="ArmoirePut" xml:space="preserve"><value>Put in armoire</value></data>
+  <data name="ArmoireTaken" xml:space="preserve"><value>Taken from armoire</value></data>
+  <data name="DresserPut" xml:space="preserve"><value>Put in dresser</value></data>
+  <data name="DresserTaken" xml:space="preserve"><value>Taken from dresser</value></data>
+  <data name="StorageNote" xml:space="preserve"><value>Moved between your own bags and the armoire or glamour dresser. You still own the same number.</value></data>
+  <data name="CauseDutyLoot" xml:space="preserve"><value>Treasure coffer</value></data>
+  <data name="DutyItem" xml:space="preserve"><value>Gained in duty</value></data>
+  <data name="StepUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="StepReceived" xml:space="preserve"><value>Received</value></data>
+  <data name="DutyLootNote" xml:space="preserve"><value>This came out of a treasure coffer in the duty.</value></data>
+  <data name="CauseDutyFinish" xml:space="preserve"><value>From a duty</value></data>
+  <data name="DutyFinishNote" xml:space="preserve"><value>Received when the duty ended.</value></data>
+  <data name="CauseRetainerItem" xml:space="preserve"><value>Items with retainer</value></data>
+  <data name="CauseSaddlebagItem" xml:space="preserve"><value>Saddlebag items</value></data>
+  <data name="SaddlebagPut" xml:space="preserve"><value>Put in saddlebag</value></data>
+  <data name="SaddlebagTaken" xml:space="preserve"><value>From saddlebag</value></data>
+  <data name="RetainerItemNote" xml:space="preserve"><value>Your item moved between you and your retainer. It is yours in both places, so nothing was gained or used.</value></data>
+  <data name="SaddlebagNote" xml:space="preserve"><value>Your item moved to or from your chocobo saddlebag. Nothing was gained or used.</value></data>
+  <data name="CauseCurrencyObtained" xml:space="preserve"><value>Currency gained</value></data>
+  <data name="ExchangedWith" xml:space="preserve"><value>Exchanged with</value></data>
+  <data name="CauseQuestGil" xml:space="preserve"><value>Quest reward</value></data>
+  <data name="CauseServerBonus" xml:space="preserve"><value>Preferred world bonus</value></data>
+  <data name="CauseCompanyChestPut" xml:space="preserve"><value>To FC chest</value></data>
+  <data name="CauseCompanyChestTaken" xml:space="preserve"><value>From FC chest</value></data>
+  <data name="CauseDonation" xml:space="preserve"><value>Donation</value></data>
+  <data name="CauseRepairReward" xml:space="preserve"><value>Repair request</value></data>
+  <data name="CauseReceived" xml:space="preserve"><value>Received</value></data>
+  <data name="CauseGilSpent" xml:space="preserve"><value>Other expenses</value></data>
+  <data name="CauseMailSent" xml:space="preserve"><value>Sent by mail</value></data>
+  <data name="CauseMannequinPurchase" xml:space="preserve"><value>Mannequin purchase</value></data>
+  <data name="TradedBoth" xml:space="preserve"><value>Traded</value></data>
+  <data name="RecordQuest" xml:space="preserve"><value>Quest</value></data>
+  <data name="QuestNote" xml:space="preserve"><value>You received exactly the reward of this quest at the moment the game said it was completed, so this is probably that reward.</value></data>
+  <data name="CompanyChestNote" xml:space="preserve"><value>The company chest is shared by its members, so gil put in counts as an expense and gil taken out as income.</value></data>
+  <data name="TradeNote" xml:space="preserve"><value>What you gave and received is exactly a price of a shop in the game, so this is an exchange.</value></data>
+  <data name="TradeItemNote" xml:space="preserve"><value>The item of an exchange arrived here. What you gave is in the exchange record of the same time.</value></data>
+  <data name="LearnedNote" xml:space="preserve"><value>What this item teaches became known right after it left, so it was used.</value></data>
+  <data name="WelcomePages" xml:space="preserve"><value>What each page shows</value></data>
+  <data name="WelcomeHome" xml:space="preserve"><value>How much gil you have, where it came from and where it went</value></data>
+  <data name="WelcomeHistory" xml:space="preserve"><value>Every change of gil and items, line by line</value></data>
+  <data name="WelcomeAnalysis" xml:space="preserve"><value>Totals by source and comparison of periods</value></data>
+  <data name="WelcomeHoldings" xml:space="preserve"><value>What you have now and where it is kept</value></data>
+  <data name="WelcomeRetainers" xml:space="preserve"><value>Open each retainer's inventory once to include its gil and items.</value></data>
+  <data name="WelcomeLocal" xml:space="preserve"><value>Records stay on this PC and are never sent anywhere.</value></data>
+  <data name="ExportNotice" xml:space="preserve"><value>The CSV holds the records that match the conditions chosen in the history.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="HelpVersion" xml:space="preserve"><value>Version {0} beta</value></data>
+  <data name="HelpUnknown" xml:space="preserve"><value>This is a beta. Some records may show an unknown source or only a change of quantity. The amounts themselves are still saved.</value></data>
+  <data name="HelpReport" xml:space="preserve"><value>If a line looks wrong, take a screenshot and send it with the copied status. It holds no character or item names.</value></data>
+  <data name="SupportStatusCopied" xml:space="preserve"><value>Copied. Paste it into a message.</value></data>
+  <data name="OutputBackup" xml:space="preserve"><value>Backup</value></data>
+  <data name="OutputCsv" xml:space="preserve"><value>History CSV</value></data>
+  <data name="HomeGapNotice" xml:space="preserve"><value>Your gil changed while recording was off. What changed then was not recorded.</value></data>
+  <data name="StateDelayedNotice" xml:space="preserve"><value>Saving is delayed. It retries by itself, so you can leave it.</value></data>
+  <data name="RestartRecording" xml:space="preserve"><value>Restart recording</value></data>
+  <data name="ViewFailed" xml:space="preserve"><value>The history could not be loaded.</value></data>
+  <data name="OperationNotDone" xml:space="preserve"><value>The last action could not be completed.</value></data>
+  <data name="ErrorCopy" xml:space="preserve"><value>Copy error</value></data>
+  <data name="ViewReload" xml:space="preserve"><value>Reload</value></data>
+  <data name="GilObtainedNote" xml:space="preserve"><value>The game reported this gil without saying what it was for.</value></data>
+  <data name="GilSpentNote" xml:space="preserve"><value>The game reported that this gil was spent without saying what for.</value></data>
+  <data name="ShowOriginals" xml:space="preserve"><value>Show raw records</value></data>
+  <data name="ShowOriginalsNotice" xml:space="preserve"><value>Adds buttons to the history, analysis and holdings pages that open the stored records and detailed tables. Not needed for normal use.</value></data>
+  <data name="HomeNoRetainers" xml:space="preserve"><value>without retainers</value></data>
+  <data name="WelcomeNoSaved" xml:space="preserve"><value>Nothing has been saved yet.</value></data>
+  <data name="WelcomeSavedAt" xml:space="preserve"><value>Character {0} · last saved {1}</value></data>
+  <data name="WelcomeSavedOpen" xml:space="preserve"><value>View</value></data>
+  <data name="RestoreLoses" xml:space="preserve"><value>Restoring removes {1:N0} records since {0}. Your current records are kept in a separate file.</value></data>
+  <data name="RestoreLosesNone" xml:space="preserve"><value>Restoring removes no records. Your current records are kept in a separate file.</value></data>
+</root>
+
+
+
+
+
+
+
+
+
+
+
+
+
