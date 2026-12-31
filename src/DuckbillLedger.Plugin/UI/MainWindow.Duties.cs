@@ -50,31 +50,36 @@ internal sealed partial class MainWindow
     private string RunName(DutyRun run) => places.Display(run.Place) is { Length: > 0 } name ? name : T(TextKey.DutyRun);
 
     /// <summary>One stay in one line: its name, what it left in the bags, and its gil.</summary>
-    private void DrawRun(LedgerBrowserState s, DutyRun run, bool open, Vector2 at, float width, string time, float timeWidth)
+    private void DrawRun(LedgerBrowserState s, DutyRun run, bool? open, Vector2 at, float width, string time, LineColumns columns)
     {
-        var f = ImGui.GetFontSize(); var right = at.X + width; var gil = run.Rows.Select(row => ShownGil(row) ?? 0).Sum(); var more = run.Whole ? "" : " …";
+        var f = ImGui.GetFontSize(); var right = at.X + width; var (gil, amount) = RunGil(run); var more = run.Whole ? "" : " …"; var column = columns.Source;
         if (gil != 0)
         {
-            var known = run.Rows.Any(row => ShownGil(row) is not (null or 0) && !UnknownGil(row)); var amount = Signed(gil) + more; right -= Wide(amount);
+            var known = run.Rows.Any(row => ShownGil(row) is not (null or 0) && !UnknownGil(row)); right -= Wide(amount);
             Word(new(right, at.Y), amount, !known ? LedgerColors.Muted : gil > 0 ? LedgerColors.Income : LedgerColors.Expense); right -= f * .8f;
         }
-        var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += timeWidth;
-        var r = f * .3f; var middle = new Vector2(x + r, at.Y + f * .55f); var draw = ImGui.GetWindowDrawList();
-        if (open) draw.AddTriangleFilled(middle + new Vector2(-r, -r * .6f), middle + new Vector2(r, -r * .6f), middle + new Vector2(0, r * .8f), Paint(LedgerColors.Muted));
-        else draw.AddTriangleFilled(middle + new Vector2(-r * .6f, -r), middle + new Vector2(r * .8f, 0), middle + new Vector2(-r * .6f, r), Paint(LedgerColors.Muted));
-        x += f * .9f; var name = Fit(RunName(run), right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += Wide(name) + f * .8f;
-        var items = RunItems(s, run); if (items.Length > 0 && right - x > f * 3) Word(new(x, at.Y), FitItems(items, right - x - (gil == 0 ? Wide(more) : 0)) + (gil == 0 ? more : ""), LedgerColors.Muted);
+        var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += columns.Time;
+        // The sign that opens a row stands before the columns. Where a row cannot be opened there is none.
+        var r = f * .3f; var middle = new Vector2(column > 0 ? at.X - f * .85f : x + r, at.Y + f * .55f); var draw = ImGui.GetWindowDrawList();
+        if (open == true) draw.AddTriangleFilled(middle + new Vector2(-r, -r * .6f), middle + new Vector2(r, -r * .6f), middle + new Vector2(0, r * .8f), Paint(LedgerColors.Muted));
+        else if (open == false) draw.AddTriangleFilled(middle + new Vector2(-r * .6f, -r), middle + new Vector2(r * .8f, 0), middle + new Vector2(-r * .6f, r), Paint(LedgerColors.Muted));
+        if (open is not null && column == 0) x += f * .9f; var icon = IconWidth(width); if (icon > 0) { Mark(new(x, at.Y), LedgerSymbols.Duty); x += icon; }
+        var items = RunItems(s, run); var held = column > 0 && items.Length > 0;
+        var name = Fit(RunName(run), held ? Math.Min(column, right - x) : right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += (held ? column : Wide(name)) + f * .8f;
+        if (items.Length > 0 && right - x > f * 3) DrawItems(new(x, at.Y), items, right - x, LedgerColors.Muted, icon > 0, gil == 0 ? more : "");
     }
 
+    private static (long Gil, string Text) RunGil(DutyRun run) { var gil = run.Rows.Select(row => ShownGil(row) ?? 0).Sum(); return (gil, gil == 0 ? "" : Signed(gil) + (run.Whole ? "" : " …")); }
+
     // What came first, then what was used. Points of the duty come after its items.
-    private string[] RunItems(LedgerBrowserState s, DutyRun run)
+    private ItemText[] RunItems(LedgerBrowserState s, DutyRun run)
     {
         var gil = new AssetKey(AssetNamespace.Item, 1); var net = new Dictionary<AssetKey, (long Change, string Name, bool Currency)>();
         foreach (var amount in run.Rows.SelectMany(Items))
             if (amount.Asset != gil && amount.Change is { } change and not 0)
                 net[amount.Asset] = net.TryGetValue(amount.Asset, out var had) ? had with { Change = had.Change + change } : (change, amount.Name, amount.IsCurrency == true);
         return [.. net.Where(pair => pair.Value.Change != 0).OrderByDescending(pair => pair.Value.Change > 0).ThenBy(pair => pair.Value.Currency)
-            .Select(pair => $"{AssetCaption(pair.Key, pair.Value.Name, s)} {Signed(pair.Value.Change)}")];
+            .Select(pair => new ItemText($"{AssetCaption(pair.Key, pair.Value.Name, s)} {Signed(pair.Value.Change)}", pair.Key))];
     }
 
     /// <summary>As many items as there is room for, and the number of the others.</summary>
@@ -107,7 +112,12 @@ internal sealed partial class MainWindow
     /// <summary>One thing that the game does in one step. The two halves have their own names in the advanced view.</summary>
     private static TextKey? OneStep(LedgerActivity row) => row.Causes.IsDefaultOrEmpty ? null :
         row.Causes.All(cause => cause is FlowCause.DesynthesisInput or FlowCause.DesynthesisResult) ? TextKey.Desynthesis :
-        row.Causes.All(cause => cause is FlowCause.ReductionInput or FlowCause.ReductionResult) ? TextKey.AetherialReduction : null;
+        row.Causes.All(cause => cause is FlowCause.ReductionInput or FlowCause.ReductionResult) ? TextKey.AetherialReduction : Opened(row) switch
+        { FlowCause.ItemOpened => TextKey.CauseItemOpened, FlowCause.ItemAppraised => TextKey.CauseItemAppraised, FlowCause.MapDeciphered => TextKey.CauseMapDeciphered, _ => null };
+
+    /// <summary>One opened item and what came out of it. The messages about received items say nothing else about them.</summary>
+    private static FlowCause? Opened(LedgerActivity row) => row.Causes.IsDefaultOrEmpty ? null : row.Causes.Where(cause => cause is not (FlowCause.ItemObtained or FlowCause.CurrencyObtained)).ToArray() is
+        [FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.MapDeciphered] and var only ? only[0] : null;
 
     /// <summary>Items that went to the retainer or the saddlebag, or came back. Null: another record, or both directions in one.</summary>
     private static TextKey? StoreMove(LedgerActivity row) => row.Cause is not (FlowCause.RetainerItem or FlowCause.SaddlebagItem) || ItemChanges(row) is not { Length: > 0 } items ? null :

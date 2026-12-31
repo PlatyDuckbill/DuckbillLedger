@@ -234,7 +234,7 @@ public sealed partial class LedgerReader
         var arrivals = BoughtArrivals(db, roots.Where(root => members[root.Commit].Count == 1 && !root.HasGap)
             .Select(root => (root.Commit, Changes: amounts[root.Commit].Values.SelectMany(units => units).Where(unit => unit.Change != 0).ToArray()))
             .Where(root => root.Changes is [{ Applied: true, Change: > 0, Asset: { Id: > 1, Namespace: AssetNamespace.Item } }]).ToDictionary(root => root.Commit, root => root.Changes[0]), fence);
-        var trades = ShopTrades(db, roots.Where(root => !root.HasGap).Select(root => root.Commit), fence);
+        var trades = SidedEvents(db, roots.Where(root => !root.HasGap).Select(root => root.Commit), fence);
         var stored = StorageMoves(db, roots, roots.Where(root => members[root.Commit].Count == 1 && !root.HasGap)
             .Select(root => (root.Commit, Changes: amounts[root.Commit].Values.SelectMany(units => units).Where(unit => unit.Change != 0).ToArray()))
             .Where(root => root.Changes.Length > 0 && root.Changes.All(unit => unit is { Applied: true, Change: 1 or -1, Asset: { Namespace: AssetNamespace.Item, Id: > 19 } }) && root.Changes.DistinctBy(unit => unit.Asset.Id).Count() == root.Changes.Length)
@@ -285,7 +285,7 @@ public sealed partial class LedgerReader
                 { ObservationKind = observations[root.Commit], Causes = causeSet.Where(cause => cause != FlowCause.Unspecified && Enum.IsDefined(cause)).Order().ToImmutableArray(),
                     ItemCauses = causeSet.Length > 0 ? allDerived.Where(f => f.Asset.Id > 1 && f.Cause != FlowCause.Unspecified && Enum.IsDefined(f.Cause)).GroupBy(f => f.Asset).Where(g => g.Select(f => f.Cause).Distinct().Count() == 1).ToImmutableDictionary(g => g.Key, g => g.First().Cause) : ImmutableDictionary<AssetKey, FlowCause>.Empty,
                     MovedOnly = related.Count == 1 && moved.Contains(root.Commit), BoughtArrival = arrivals.Contains(root.Commit),
-                    Traded = trades.TryGetValue(root.Commit, out var trade) ? trade.Others : [], TradedElsewhere = trades.TryGetValue(root.Commit, out trade) && trade.Elsewhere,
+                    Traded = trades.TryGetValue(root.Commit, out var trade) ? trade.Others : [], TradedElsewhere = trades.TryGetValue(root.Commit, out trade) && trade.Elsewhere, TradedAs = trades.TryGetValue(root.Commit, out trade) ? trade.Cause : FlowCause.Unspecified,
                     Storage = stored.TryGetValue(root.Commit, out var storage) ? storage : null, Place = places.TryGetValue(root.Commit, out var place) ? place : null,
                     Bought = causeSet is [FlowCause.MarketPurchase] && allDerived is [{ Asset.Id: 1 }] ? BoughtItem(db, related) : null, SelectedMoney = source, UnresolvedAmount = unresolved is not null && unresolved.TryGetValue(root.Commit, out var value) ? value : null };
         }).ToImmutableArray();

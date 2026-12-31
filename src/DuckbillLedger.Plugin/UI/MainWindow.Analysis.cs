@@ -152,9 +152,10 @@ internal sealed partial class MainWindow
         var row = pick.Group is { } group ? money.Group(group) : pick.Cause is { } cause ? money.Sources.FirstOrDefault(item => item.Cause == cause) : null;
         var name = pick.Unknown ? T(TextKey.HomeUnknownSource) : row is null ? T(TextKey.RecordAnySource) : Source(row.Cause, row.Group);
         var (gained, spent) = pick.Unknown ? (money.UnresolvedIn, money.UnresolvedOut) : row is null ? (money.Income(true), money.Expense(true)) : (row.Income(true), row.Expense(true));
-        if (HomeTitle(at, size.X, name, T(TextKey.HomeOpenHistory), "SourceHistory")) HomeOpen(m => PickedHistory(m, pick));
+        var mark = pick.Unknown ? LedgerSymbols.Unknown : row is null ? (Symbol.Coins, LedgerColors.Muted) : LedgerSymbols.Of(row.Cause, row.Group);
+        if (HomeTitle(at, size.X, name, T(TextKey.HomeOpenHistory), "SourceHistory", mark)) HomeOpen(m => PickedHistory(m, pick));
         // The totals stand next to the name when they fit, and below it in a narrow window.
-        var x = at.X + f * .8f + Wide(name) + f * 1.4f; var y = at.Y + f * .55f; var room = at.X + size.X - Wide(T(TextKey.HomeOpenHistory) + " >") - f * 2.4f; var top = f * 1.9f;
+        var x = at.X + f * .8f + IconWidth(size.X) + Wide(name) + f * 1.4f; var y = at.Y + f * .55f; var room = at.X + size.X - Wide(T(TextKey.HomeOpenHistory) + " >") - f * 2.4f; var top = f * 1.9f;
         var totals = new List<(string Text, Vector4 Color)>();
         if (gained != 0) totals.Add((pick.Unknown ? Signed(gained) : $"{T(TextKey.HomeIncome)} {Num(gained)}", pick.Unknown ? LedgerColors.Muted : LedgerColors.Income));
         if (spent != 0) totals.Add((pick.Unknown ? Signed(-spent) : $"{T(TextKey.HomeExpense)} {Num(spent)}", pick.Unknown ? LedgerColors.Muted : LedgerColors.Expense));
@@ -185,7 +186,7 @@ internal sealed partial class MainWindow
         var income = Math.Max(Wide(T(TextKey.HomeIncome)) + f, Wide(Num(Math.Max(money.Income(true), money.UnresolvedIn))));
         var expense = Math.Max(Wide(T(TextKey.HomeExpense)) + f, Wide(Num(Math.Max(money.Expense(true), money.UnresolvedOut))));
         var share = Math.Max(Wide("100%"), Wide(T(TextKey.AnalysisShare)));
-        var names = full - pad * 2 - income - expense - gap * 2; var shares = names - share * 2 - gap * 2 >= f * 9; if (shares) names -= share * 2 + gap * 2;
+        var icon = IconWidth(full); var names = full - pad * 2 - icon - income - expense - gap * 2; var shares = names - share * 2 - gap * 2 >= f * 9; if (shares) names -= share * 2 + gap * 2;
         // Two long amounts leave no room for a name in a small window. They go below it.
         var stacked = names < rows.Select(row => Wide(Source(row.Cause, row.Group))).Append(f * 5).Max(); var step = MathF.Round(f * (stacked ? 3.1f : 1.8f));
         var total = 1 + rows.Length + (unknown ? 1 : 0); var size = new Vector2(full, f * .8f + f * 1.9f + (total - 1) * step); var at = HomePanel(size); var draw = ImGui.GetWindowDrawList();
@@ -213,7 +214,8 @@ internal sealed partial class MainWindow
             if (HomeArea("Source" + (pick.Unknown ? "Unknown" : pick.Group?.ToString() ?? pick.Cause.ToString()), from, area)) flowPick = flowPick == pick ? default : pick;
             if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(pick.Unknown ? TextKey.HomeUnknownNotice : TextKey.AnalysisPick));
             var line = y + (stacked ? f * .3f : (step - f) / 2); var numbers = stacked ? line + f * 1.3f : line;
-            Word(new(at.X + pad, line), Fit(name, stacked ? full - pad * 2 : names), known ? LedgerColors.Text : LedgerColors.Muted);
+            if (icon > 0) Mark(new(at.X + pad, line), LedgerSymbols.Of(pick.Cause, pick.Group));
+            Word(new(at.X + pad + icon, line), Fit(name, stacked ? full - pad * 2 - icon : names), known ? LedgerColors.Text : LedgerColors.Muted);
             void Amount(float end, long value, long all, Vector4 color)
             {
                 if (value == 0) return;
@@ -229,7 +231,7 @@ internal sealed partial class MainWindow
 
     // Two periods ----------------------------------------------------------------------------------------
 
-    private readonly record struct ComparedRow(string Id, string Name, MoneyComparisonAmounts Amounts, HistoryFilter? Before, HistoryFilter? Now, Vector4 Color, bool Signed = false);
+    private readonly record struct ComparedRow(string Id, string Name, MoneyComparisonAmounts Amounts, HistoryFilter? Before, HistoryFilter? Now, Vector4 Color, bool Signed = false, (Symbol Symbol, Vector4 Color) Mark = default);
 
     private void DrawComparedPeriods(LedgerBrowserState s)
     {
@@ -257,20 +259,20 @@ internal sealed partial class MainWindow
 
         HistoryFilter? Offer(HistoryFilter filter) => pair.OffersHistory(filter) ? filter : null;
         ComparedRow Total(MoneyComparisonMetric metric, TextKey name, Vector4 color) => metric == MoneyComparisonMetric.Net
-            ? new("Net", T(name), pair.Total(metric, true), null, null, color, true)
-            : new(metric.ToString(), T(name), pair.Total(metric, true), Offer(pair.Previous.History(metric == MoneyComparisonMetric.Income)), Offer(pair.Current.History(metric == MoneyComparisonMetric.Income)), color);
+            ? new("Net", T(name), pair.Total(metric, true), null, null, color, true, (Symbol.Balance, color))
+            : new(metric.ToString(), T(name), pair.Total(metric, true), Offer(pair.Previous.History(metric == MoneyComparisonMetric.Income)), Offer(pair.Current.History(metric == MoneyComparisonMetric.Income)), color, Mark: (metric == MoneyComparisonMetric.Income ? Symbol.Plus : Symbol.Minus, color));
         DrawComparedTable("Totals", "", [Total(MoneyComparisonMetric.Income, TextKey.HomeIncome, LedgerColors.Income), Total(MoneyComparisonMetric.Expense, TextKey.HomeExpense, LedgerColors.Expense),
             Total(MoneyComparisonMetric.Net, TextKey.HomeNet, LedgerColors.Text)], bars: false);
         var shown = compareExpense ? MoneyComparisonMetric.Expense : MoneyComparisonMetric.Income; var side = compareExpense ? LedgerColors.Expense : LedgerColors.Income;
         var lines = pair.Lines(shown, true, preferences.CombineSources).Select(line =>
         {
             HistoryFilter History(MoneyFlowSnapshot period) => line.Group is { } group ? period.History(group) : period.History(line.Cause);
-            return new ComparedRow(line.Group?.ToString() ?? line.Cause.ToString(), Source(line.Cause, line.Group), line.Amounts, line.HasPrevious ? Offer(History(pair.Previous)) : null, line.HasCurrent ? Offer(History(pair.Current)) : null, side);
+            return new ComparedRow(line.Group?.ToString() ?? line.Cause.ToString(), Source(line.Cause, line.Group), line.Amounts, line.HasPrevious ? Offer(History(pair.Previous)) : null, line.HasCurrent ? Offer(History(pair.Current)) : null, side, Mark: LedgerSymbols.Of(line.Cause, line.Group));
         }).ToList();
         long Unknown(MoneyFlowSnapshot period) => compareExpense ? period.UnresolvedOut : period.UnresolvedIn;
         if (Unknown(pair.Previous) != 0 || Unknown(pair.Current) != 0)
             lines.Add(new("Unknown", T(TextKey.HomeUnknownSource), new(Unknown(pair.Previous), Unknown(pair.Current), pair.CanCalculateChange ? (decimal)Unknown(pair.Current) - Unknown(pair.Previous) : null),
-                Unknown(pair.Previous) != 0 ? Offer(pair.Previous.UnresolvedHistory()) : null, Unknown(pair.Current) != 0 ? Offer(pair.Current.UnresolvedHistory()) : null, LedgerColors.Muted));
+                Unknown(pair.Previous) != 0 ? Offer(pair.Previous.UnresolvedHistory()) : null, Unknown(pair.Current) != 0 ? Offer(pair.Current.UnresolvedHistory()) : null, LedgerColors.Muted, Mark: LedgerSymbols.Unknown));
         if (lines.Count == 0) HomeEmptyPanel(T(compareExpense ? TextKey.HomeNoExpense : TextKey.HomeNoIncome));
         else DrawComparedTable("Sources", T(compareExpense ? TextKey.HomeTopExpense : TextKey.HomeTopIncome), lines, bars: true);
     }
@@ -282,10 +284,14 @@ internal sealed partial class MainWindow
         string Change(ComparedRow row) => row.Amounts.Change?.ToString("+#,0;-#,0;0", CultureInfo.CurrentCulture) ?? "-";
         float Column(TextKey heading, Func<ComparedRow, string> cell) => Math.Max(Wide(T(heading)), rows.Max(row => Wide(cell(row))));
         var before = Column(TextKey.CompareEarlier, row => Amount(row, row.Amounts.Previous)); var now = Column(TextKey.CompareSelected, row => Amount(row, row.Amounts.Current)); var change = Column(TextKey.CompareChange, Change);
-        var names = full - pad * 2 - before - now - change - gap * 3; var stacked = names < rows.Max(row => Wide(row.Name));
+        var icon = IconWidth(full); var names = full - pad * 2 - icon - before - now - change - gap * 3; var stacked = names < rows.Max(row => Wide(row.Name));
         var step = MathF.Round(f * ((stacked ? 3.1f : 1.7f) + (bars ? .7f : 0))); var size = new Vector2(full, f * .9f + (stacked && title.Length == 0 ? 0 : f * 1.7f) + rows.Count * step);
         var at = HomePanel(size); var draw = ImGui.GetWindowDrawList(); var right = at.X + full - pad; var y = at.Y + f * .4f;
-        if (title.Length > 0) Word(new(at.X + pad, y + f * .3f), Fit(title, stacked ? full - pad * 2 : names), LedgerColors.Text);
+        if (title.Length > 0)
+        {
+            if (icon > 0) Mark(new(at.X + pad, y + f * .3f), compareExpense ? (Symbol.Minus, LedgerColors.Expense) : (Symbol.Plus, LedgerColors.Income));
+            Word(new(at.X + pad + icon, y + f * .3f), Fit(title, stacked ? full - pad * 2 - icon : names), LedgerColors.Text);
+        }
         if (!stacked)
         {
             RightWord(right, y + f * .3f, T(TextKey.CompareChange), LedgerColors.Muted); RightWord(right - change - gap, y + f * .3f, T(TextKey.CompareSelected), LedgerColors.Muted);
@@ -308,7 +314,8 @@ internal sealed partial class MainWindow
             }
             var old = Amount(row, row.Amounts.Previous); var current = Amount(row, row.Amounts.Current); var changed = Change(row);
             var muted = LedgerColors.Muted; var tone = row.Amounts.Current is null or 0 ? muted : row.Color;
-            Word(new(at.X + pad, line), Fit(row.Name, stacked ? full - pad * 2 - Wide(changed) - f : names), row.Color == muted ? muted : LedgerColors.Text);
+            if (icon > 0) Mark(new(at.X + pad, line), row.Mark);
+            Word(new(at.X + pad + icon, line), Fit(row.Name, stacked ? full - pad * 2 - icon - Wide(changed) - f : names), row.Color == muted ? muted : LedgerColors.Text);
             RightWord(right, line, changed, LedgerColors.Text);
             if (stacked)
             {
@@ -447,7 +454,8 @@ internal sealed partial class MainWindow
                 RightWord(end, line, Signed(row.Net), LedgerColors.Text); end -= net + gap;
                 if (both) { if (row.Lost > 0) RightWord(end, line, Num(row.Lost), LedgerColors.Muted); end -= lost + gap; if (row.Gained > 0) RightWord(end, line, Num(row.Gained), LedgerColors.Muted); end -= gained + gap; }
                 if (when) { RightWord(end, line, HomeTime(row.LastAt), LedgerColors.Muted); end -= time + gap; }
-                Word(new(at.X + f * .3f, line), Fit(FormatAssetName(row.Asset, row.Name), end - at.X - f * .3f), LedgerColors.Text);
+                var icon = IconWidth(width); if (icon > 0) Picture(new(at.X + f * .3f, line), row.Asset);
+                Word(new(at.X + f * .3f + icon, line), Fit(FormatAssetName(row.Asset, row.Name), end - at.X - f * .3f - icon), LedgerColors.Text);
                 EndPanel(at, size);
             });
         }
@@ -460,7 +468,15 @@ internal sealed partial class MainWindow
         var hint = T(TextKey.RecordSearch); var width = Math.Min(ImGui.GetContentRegionAvail().X, Math.Max(ImGui.GetFontSize() * 12, Wide(hint) + ImGui.GetStyle().FramePadding.X * 2));
         if (!first) PlaceNext(width); ImGui.SetNextItemWidth(width);
         var changed = ImGui.InputText("###" + id, ref value, 120);
-        if (value.Length == 0 && !ImGui.IsItemActive()) Word(ImGui.GetItemRectMin() + ImGui.GetStyle().FramePadding, hint, LedgerColors.Muted);
+        if (value.Length == 0 && !ImGui.IsItemActive()) SearchHint(hint, width);
         return changed;
+    }
+
+    // In the empty box that was drawn last.
+    private void SearchHint(string hint, float width)
+    {
+        var from = ImGui.GetItemRectMin() + ImGui.GetStyle().FramePadding; var icon = MathF.Round(ImGui.GetFontSize() * IconRoom);
+        if (width >= Wide(hint) + icon + ImGui.GetStyle().FramePadding.X * 2) { Mark(from, Symbol.Search, LedgerColors.Muted); from.X += icon; }
+        Word(from, hint, LedgerColors.Muted);
     }
 }

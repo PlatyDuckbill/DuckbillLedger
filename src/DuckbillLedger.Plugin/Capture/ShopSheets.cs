@@ -19,4 +19,20 @@ internal static class ShopSheets
             [new ShopOffers.Cost(companies.GetValueOrDefault(row.RowId), row.CostGCSeals, ShopOffers.ItemCost, 0)], tomestones));
         return ShopOffers.Index(special.Concat(company).OfType<ShopOffer>());
     }
+
+    public const string Appraisers = "LotteryExchangeShop";
+    private const int AppraisedItems = 32;
+
+    /// <summary>The items that are opened: from the bags, by the kind of their use, and at a person, by the table of the appraisers.</summary>
+    public static ImmutableDictionary<uint, ImmutableArray<Openable>> Openable(ExcelSheet<Item> items, ExcelSheet<RawRow> appraisers)
+    {
+        var bags = items.Where(row => row.RowId > 19 && row.ItemAction.RowId != 0 && !row.Name.IsEmpty && row.ItemAction.IsValid)
+            .Select(row => (Item: row.RowId, Way: Openables.Read(row.ItemAction.Value.Action.RowId, row.ItemAction.Value.Data[0]))).Where(row => row.Way is not null).Select(row => (row.Item, row.Way!));
+        // The name comes first, then 32 items, and then how many of each are taken.
+        var people = appraisers.Where(row => row.Columns.Count > 2 * AppraisedItems).SelectMany(row => Openables.Appraiser(Numbers(row, 1), Numbers(row, 1 + AppraisedItems)));
+        return Openables.Index(bags.Concat(people));
+    }
+
+    private static uint[] Numbers(RawRow row, int first) => [.. Enumerable.Range(first, AppraisedItems).Select(column => row.ReadColumn(column) switch
+    { uint value => value, int value and > 0 => (uint)value, ushort value => value, short value and > 0 => (uint)value, byte value => value, sbyte value and > 0 => (uint)value, _ => 0u })];
 }

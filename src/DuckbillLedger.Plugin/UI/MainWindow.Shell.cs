@@ -24,27 +24,31 @@ internal sealed partial class MainWindow
         var f = ImGui.GetFontSize();
         var full = ImGui.GetContentRegionAvail().X;
         var height = MathF.Round(ImGui.GetFrameHeight() * 1.15f);
-        (string Id, string Label)[] pages = [("Dashboard", T(TextKey.PageHome)), ("History", T(TextKey.PageHistory)),
-            ("Statistics", T(TextKey.PageAnalysis)), ("Holdings", T(TextKey.PageHoldings))];
+        (string Id, string Label, Symbol Symbol)[] pages = [("Dashboard", T(TextKey.PageHome), Symbol.Home), ("History", T(TextKey.PageHistory), Symbol.Book),
+            ("Statistics", T(TextKey.PageAnalysis), Symbol.Chart), ("Holdings", T(TextKey.PageHoldings), Symbol.Box)];
         var state = T(StateLabel(status.State));
         var settings = T(TextKey.PageSettings);
-        float Wide(string label, float pad) => MathF.Round(ImGui.CalcTextSize(label).X + f * pad);
-        // The dot always stays. Its word goes first when the window is narrow, then the menu takes two rows.
+        var icon = MathF.Round(f * IconRoom);
+        float Wide(string label, float pad) => MathF.Round(ImGui.CalcTextSize(label).X + f * pad) + icon;
+        // The dot always stays. The symbols of the pages go first when the window is narrow, then its word, and then the menu takes two rows.
         float Status(float pad, bool word) => MathF.Round(f * (.9f + pad * .5f) + (word ? ImGui.CalcTextSize(state).X : 0));
         float Total(float pad, bool word) => pages.Sum(item => Wide(item.Label, pad)) + Status(pad, word) + Wide(settings, pad);
+        if (Total(1, true) > full) icon = 0;
         var (gap, words, rows) = Total(1.8f, true) <= full ? (1.8f, true, 1) : Total(1, true) <= full ? (1f, true, 1) :
             Total(.8f, false) <= full ? (.8f, false, 1) : (.6f, true, 2);
+        void Icon(float left, float top, Symbol symbol, bool selected) { if (icon > 0) Mark(new(left + f * gap / 2, top + (height - f) / 2), symbol, selected ? LedgerColors.Accent : LedgerColors.Muted); }
         var at = ImGui.GetCursorScreenPos();
         GameThemeChrome.ControlSurface(at, at + new Vector2(full, height * rows), false, false, true);
         var x = at.X;
-        foreach (var (id, label) in pages)
+        foreach (var (id, label, symbol) in pages)
         {
-            if (MenuItem("Menu" + id, label, new(x, at.Y), new(Wide(label, gap), height), Menu == id)) OpenMenu(id);
-            x += Wide(label, gap);
+            if (MenuItem("Menu" + id, label, new(x, at.Y), new(Wide(label, gap), height), Menu == id, icon)) OpenMenu(id);
+            Icon(x, at.Y, symbol, Menu == id); x += Wide(label, gap);
         }
         var second = at.Y + height * (rows - 1);
         var right = at.X + full - Wide(settings, gap);
-        if (MenuItem("MenuSettings", settings, new(right, second), new(Wide(settings, gap), height), Menu == "Settings")) OpenMenu("Settings");
+        if (MenuItem("MenuSettings", settings, new(right, second), new(Wide(settings, gap), height), Menu == "Settings", icon)) OpenMenu("Settings");
+        Icon(right, second, Symbol.Gear, Menu == "Settings");
         var wide = Status(gap, words); right -= wide;
         if (MenuItem("MenuStatus", "", new(right, second), new(wide, height), false)) ImGui.OpenPopup("RecordingStatus");
         if (!words && ImGui.IsItemHovered()) ImGui.SetTooltip(state);
@@ -63,7 +67,7 @@ internal sealed partial class MainWindow
         ImGui.Spacing();
     }
 
-    private static bool MenuItem(string id, string label, Vector2 at, Vector2 size, bool selected)
+    private static bool MenuItem(string id, string label, Vector2 at, Vector2 size, bool selected, float icon = 0)
     {
         ImGui.SetCursorScreenPos(at);
         var clicked = ImGui.InvisibleButton("###" + id, size);
@@ -74,7 +78,7 @@ internal sealed partial class MainWindow
             draw.AddRectFilled(at + Vector2.One, max - Vector2.One, ImGui.GetColorU32(selected ? ImGuiCol.Header : ImGuiCol.HeaderHovered), 2);
         if (selected) draw.AddRectFilled(new(at.X + f * .35f, max.Y - 3), new(max.X - f * .35f, max.Y - 1), Paint(LedgerColors.Accent));
         if (label.Length > 0)
-            draw.AddText(Vector2.Round(at + (size - ImGui.CalcTextSize(label)) / 2), Paint(selected ? LedgerColors.Accent : LedgerColors.Text), label);
+            draw.AddText(Vector2.Round(at + (size + new Vector2(icon, 0) - ImGui.CalcTextSize(label)) / 2), Paint(selected ? LedgerColors.Accent : LedgerColors.Text), label);
         return clicked;
     }
 
@@ -143,7 +147,7 @@ internal sealed partial class MainWindow
             ImGui.TextWrapped(T(state switch
             {
                 RecordingState.Recording => TextKey.StateRecordingNotice, RecordingState.Waiting => TextKey.StateWaitingNotice,
-                RecordingState.Paused => TextKey.StatePausedNotice, _ => Delayed(status) ? TextKey.StateDelayedNotice : TextKey.StateProblemNotice,
+                RecordingState.Paused => TextKey.StatePausedNotice, _ => Delayed(status) ? TextKey.StateDelayedNotice : status.Restarting ? TextKey.RecordingRestarts : TextKey.StateProblemNotice,
             }));
             if (status.Recording.Storage is { } storage)
             {
@@ -188,7 +192,7 @@ internal sealed partial class MainWindow
             if (GameThemeChrome.SmallButton(T(TextKey.ErrorCopy) + "###ErrorCopy" + original.GetHashCode(StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture))) ImGui.SetClipboardText(original);
         }
         var recording = status.Recording;
-        if ((status.Error ?? recording.Error ?? recording.Storage?.Error) is { } error) Problem(T(Delayed(status) ? TextKey.RecordingRetry : TextKey.RecordingProblem), error);
+        if ((status.Error ?? recording.Error ?? recording.Storage?.Error) is { } error) Problem(T(Delayed(status) ? TextKey.RecordingRetry : status.Restarting ? TextKey.RecordingRestarts : TextKey.RecordingProblem), error);
         else if (recording.Storage is { Availability: Core.LedgerAvailability.Unavailable }) Problem(T(TextKey.RecordingRetry));
         if (recording.Storage is { Rejected: > 0 } storage) Problem(string.Format(CultureInfo.CurrentCulture, T(TextKey.RecordingRejected), storage.Rejected));
         if (recording.LastClosed is { } closed && (!closed.Storage.CleanShutdown || closed.Storage.HasPendingWrites))
@@ -216,7 +220,7 @@ internal sealed partial class MainWindow
         ViewParagraph(T(state switch
         {
             RecordingState.Recording => TextKey.WelcomeReadyNotice, RecordingState.Waiting => TextKey.WelcomeWaitingNotice,
-            RecordingState.Paused => TextKey.WelcomePausedNotice, _ => Delayed(status) ? TextKey.StateDelayedNotice : TextKey.StateProblemNotice,
+            RecordingState.Paused => TextKey.WelcomePausedNotice, _ => Delayed(status) ? TextKey.StateDelayedNotice : status.Restarting ? TextKey.RecordingRestarts : TextKey.StateProblemNotice,
         }));
         ImGui.Spacing();
         if (state == RecordingState.Recording)
@@ -249,12 +253,13 @@ internal sealed partial class MainWindow
     private void DrawWelcomePages()
     {
         GameThemeChrome.SectionLabel(T(TextKey.WelcomePages));
-        (TextKey Name, TextKey About)[] rows = [(TextKey.PageHome, TextKey.WelcomeHome), (TextKey.PageHistory, TextKey.WelcomeHistory),
-            (TextKey.PageAnalysis, TextKey.WelcomeAnalysis), (TextKey.PageHoldings, TextKey.WelcomeHoldings)];
-        var names = rows.Max(row => ImGui.CalcTextSize(T(row.Name)).X) + ImGui.GetFontSize() * 1.2f;
+        (TextKey Name, TextKey About, Symbol Symbol)[] rows = [(TextKey.PageHome, TextKey.WelcomeHome, Symbol.Home), (TextKey.PageHistory, TextKey.WelcomeHistory, Symbol.Book),
+            (TextKey.PageAnalysis, TextKey.WelcomeAnalysis, Symbol.Chart), (TextKey.PageHoldings, TextKey.WelcomeHoldings, Symbol.Box)];
+        var icon = IconWidth(ImGui.GetContentRegionAvail().X); var names = icon + rows.Max(row => ImGui.CalcTextSize(T(row.Name)).X) + ImGui.GetFontSize() * 1.2f;
         var left = ImGui.GetCursorPosX();
-        foreach (var (name, about) in rows)
+        foreach (var (name, about, symbol) in rows)
         {
+            if (icon > 0) { Mark(ImGui.GetCursorScreenPos(), symbol, LedgerColors.Muted); ImGui.SetCursorPosX(left + icon); }
             ImGui.TextColored(LedgerColors.Accent, T(name));
             ImGui.SameLine(left + names);
             ViewParagraph(T(about));

@@ -67,13 +67,13 @@ internal sealed partial class MainWindow : Window
     private bool defaultPeriodDraft = true, periodDraftDirty;
 
     public MainWindow(UiText text, Preferences preferences, bool readOnly, bool recovered, Func<Preferences, bool> savePreferences, Action openDiagnostics,
-        LedgerBrowser browser, CharacterCapture capture, AssetNameCache names, PlaceNames places, string configRoot) : base("DuckbillLedger###DuckbillLedger.Main")
+        LedgerBrowser browser, CharacterCapture capture, AssetNameCache names, PlaceNames places, ILedgerIcons icons, string configRoot) : base("DuckbillLedger###DuckbillLedger.Main")
     {
         this.text = text; this.preferences = preferences; preferencesReadOnly = readOnly; preferencesRecovered = recovered; this.savePreferences = savePreferences;
         monthsDraft = defaultMonths = preferences.DefaultHistoryMonths; this.openDiagnostics = openDiagnostics;
         browser.SetStartPeriod(preferences.HomePeriod);
         this.browser = browser; this.capture = capture; this.configRoot = configRoot;
-        this.names = names; this.places = places;
+        this.names = names; this.places = places; this.icons = icons;
         browser.AssetNames = names.ResolveAsync;
         assets = new(names);
         SetDates(browser.State.Filter.Range);
@@ -133,6 +133,8 @@ internal sealed partial class MainWindow : Window
         FlowCause.QuestGil => TextKey.CauseQuestGil, FlowCause.ServerBonus => TextKey.CauseServerBonus, FlowCause.CompanyChestPut => TextKey.CauseCompanyChestPut, FlowCause.CompanyChestTaken => TextKey.CauseCompanyChestTaken,
         FlowCause.Donation => TextKey.CauseDonation, FlowCause.RepairReward => TextKey.CauseRepairReward, FlowCause.Received => TextKey.CauseReceived, FlowCause.GilSpent => TextKey.CauseGilSpent,
         FlowCause.MailSent => TextKey.CauseMailSent, FlowCause.MannequinPurchase => TextKey.CauseMannequinPurchase,
+        FlowCause.ItemOpened => TextKey.CauseItemOpened, FlowCause.ItemAppraised => TextKey.CauseItemAppraised, FlowCause.MapDeciphered => TextKey.CauseMapDeciphered, FlowCause.EnemyDrop => TextKey.CauseEnemyDrop,
+        FlowCause.CompanyItemPut => TextKey.CauseCompanyItemPut, FlowCause.CompanyItemTaken => TextKey.CauseCompanyItemTaken, FlowCause.FishCaught => TextKey.CauseFishCaught, FlowCause.PrizeWon => TextKey.CausePrizeWon,
         _ => TextKey.Unclassified });
     private string AssetCaption(AssetKey asset, string saved, LedgerBrowserState s) => FormatAssetName(asset, Name(asset, saved, s));
     private string FormatAssetName(AssetKey asset, string displayed) => displayed +

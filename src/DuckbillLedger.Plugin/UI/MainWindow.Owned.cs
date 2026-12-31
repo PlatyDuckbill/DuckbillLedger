@@ -26,6 +26,7 @@ internal sealed partial class MainWindow
     private OwnedPlace[] ownedPlaces = [];
     private ImmutableArray<NamedHolding> ownedRowsOf;
     private NamedHolding[] ownedRows = [];
+    private (NamedHolding[]? Rows, float Font, bool Korean, float Amount, float Place) ownedColumns;
     private WeakReference<DashboardSnapshot>? ownedAttempt;
     private string ownedAttemptKey = "";
 
@@ -70,23 +71,24 @@ internal sealed partial class MainWindow
             if (!wide && chosen is not null)
             {
                 if (Button(TextKey.RecordsBack, "OwnedBack")) { ownedKey = ""; return; }
-                DrawOwnedDetail(s, chosen, new(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2)));
+                DrawOwnedDetail(s, chosen, new(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2)), false);
                 return;
             }
             if (SearchBox("OwnedSearch", ref assetSearch, first: true)) assets.Search(assetSearch);
             DrawOwnedPlaces();
             DrawAdvancedLink("Assets", TextKey.OwnedAdvancedNotice);
-            if (s.CaptureScope is { } scope && scope.Domains.Count(domain => domain.Supported && domain.Observation != ScopeObservation.LastKnown) is > 0 and var missing)
+            if (s.CaptureScope is { } scope && scope.Domains.Count(domain => domain.Supported && domain.Observation != ScopeObservation.LastKnown && !(domain.Observation == ScopeObservation.Gap && LedgerViews.IsKept(domain.Domain))) is > 0 and var missing)
             {
                 var note = string.Format(CultureInfo.CurrentCulture, T(TextKey.OwnedUnchecked), missing);
                 PlaceNext(Wide(note) + ImGui.GetStyle().FramePadding.X * 2);
                 if (GameThemeChrome.Button(note + "###OwnedUnchecked")) { scopeAttentionOnly = true; GoTo("Locations"); }
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.OwnedUncheckedNotice));
             }
-            var room = ImGui.GetContentRegionAvail(); var height = Math.Max(f * 8, room.Y - 2); var gap = ImGui.GetStyle().ItemSpacing.X; var list = wide ? MathF.Floor((room.X - gap) * .5f) : room.X;
-            DrawOwnedList(s, found, new(list, height));
-            if (!wide) return;
-            ImGui.SameLine(0, gap); DrawOwnedDetail(s, chosen, new(room.X - list - gap, height));
+            var room = ImGui.GetContentRegionAvail(); var height = Math.Max(f * 8, room.Y - 2); var gap = ImGui.GetStyle().ItemSpacing.X;
+            // The list has the whole width until an item is chosen.
+            var list = chosen is not null ? MathF.Floor((room.X - gap) * .5f) : room.X;
+            DrawOwnedList(s, found, new(list, height), chosen is null);
+            if (chosen is not null) { ImGui.SameLine(0, gap); DrawOwnedDetail(s, chosen, new(room.X - list - gap, height), true); }
         }
         finally { ImGui.EndDisabled(); ImGui.PopStyleVar(); }
         if (homeRequest is null && ReferenceEquals(browser.State, s)) browser.RefreshMoneyDashboard(capture.Status.Recording, true, !ViewCanRefresh());
@@ -110,7 +112,7 @@ internal sealed partial class MainWindow
         return ownedTotals = ownedPlace == OwnedPlace.Any ? all : [.. all.Select(row => row with { Locations = [.. row.Locations.Where(location => PlaceOf(location.Domain) == ownedPlace)] })
             .Where(row => !row.Locations.IsEmpty).Select(row => row with
             {
-                KnownQuantity = row.Locations.All(location => location.Coverage == DomainCoverage.LastKnown) ? row.Locations.Aggregate(0L, (sum, location) => checked(sum + location.Quantity)) : null
+                KnownQuantity = row.Locations.All(location => location.Coverage == DomainCoverage.LastKnown || LedgerViews.LastSeen(location)) ? row.Locations.Aggregate(0L, (sum, location) => checked(sum + location.Quantity)) : null
             })];
     }
 
@@ -126,7 +128,7 @@ internal sealed partial class MainWindow
         finally { ImGui.EndCombo(); }
     }
 
-    private void DrawOwnedList(LedgerBrowserState s, SavedAssetPage found, Vector2 size)
+    private void DrawOwnedList(LedgerBrowserState s, SavedAssetPage found, Vector2 size, bool alone)
     {
         var f = ImGui.GetFontSize(); var step = MathF.Round(f * 1.7f); var visible = BeginList("OwnedList", size);
         try
@@ -139,24 +141,43 @@ internal sealed partial class MainWindow
                 ImGui.PopStyleColor(); return;
             }
             var width = ImGui.GetContentRegionAvail().X; var head = ImGui.GetCursorScreenPos();
-            Word(head + new Vector2(f * .3f, f * .3f), string.Format(CultureInfo.CurrentCulture, T(TextKey.OwnedKinds), ownedRows.Length), LedgerColors.Muted); ImGui.Dummy(new(width, step));
+            // Until an item is chosen, this line says that they can be pressed.
+            var kinds = string.Format(CultureInfo.CurrentCulture, T(TextKey.OwnedKinds), ownedRows.Length); var hint = kinds + "   ·   " + T(TextKey.OwnedChoose); if (alone && Wide(hint) + f * .6f <= width) kinds = hint;
+            Word(head + new Vector2(f * .3f, f * .3f), kinds, LedgerColors.Muted); ImGui.Dummy(new(width, step));
+            // Places stand under each other, so that their symbols make one column.
+            if (ownedColumns.Rows != ownedRows || ownedColumns.Font != f || ownedColumns.Korean != Korean)
+                ownedColumns = (ownedRows, f, Korean, ownedRows.Max(row => Wide(OwnedAmount(row.Holding))), ownedRows.Max(row => Wide(OwnedWhere(row.Holding, out _))));
+            var icon = IconWidth(width);
             ListRows(ownedRows.Length, step, i =>
             {
                 var row = ownedRows[i]; var holding = row.Holding; var key = HoldingKey(holding); var at = ImGui.GetCursorScreenPos(); var line = at.Y + (step - f) / 2; var right = at.X + width - f * .3f;
                 if (key == ownedKey) Chosen(at, new(width, step));
                 if (HomeArea("Owned" + key, at, new(width, step))) { ownedKey = ownedKey == key ? "" : key; ownedChart = null; }
-                var amount = holding.KnownQuantity is { } quantity ? Num(quantity) : T(TextKey.OwnedCheck); RightWord(right, line, amount, holding.KnownQuantity is null ? LedgerColors.Muted : LedgerColors.Text); right -= Wide(amount) + f;
-                var where = holding.Locations.Where(location => location.Quantity != 0).Select(location => PlaceOf(location.Domain)).Distinct().ToArray();
-                var places = where.Length == 0 ? "" : PlaceName(where[0]) + (where.Length > 1 ? " " + string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreSources), where.Length - 1) : "");
-                var name = FormatAssetName(holding.Asset, row.Name); if (ownedPlace == OwnedPlace.Any && right - at.X - Wide(name) - f * 1.3f > Wide(places)) RightWord(right, line, places, LedgerColors.Muted);
-                Word(new(at.X + f * .3f, line), Fit(name, right - at.X - f * .3f), LedgerColors.Text);
+                var amount = OwnedAmount(holding); RightWord(right, line, amount, holding.KnownQuantity is null || holding.Locations.Any(LedgerViews.LastSeen) ? LedgerColors.Muted : LedgerColors.Text);
+                var places = OwnedWhere(holding, out var where); var column = right - ownedColumns.Amount - f - ownedColumns.Place - icon; right -= Wide(amount) + f;
+                if (icon > 0) Picture(new(at.X + f * .3f, line), holding.Asset);
+                var name = FormatAssetName(holding.Asset, row.Name);
+                if (ownedPlace == OwnedPlace.Any && places.Length > 0 && at.X + icon + Wide(name) + f * 1.3f < column)
+                {
+                    if (icon > 0) Mark(new(column, line), PlaceSymbol(where), LedgerColors.Muted);
+                    Word(new(column + icon, line), places, LedgerColors.Muted);
+                }
+                Word(new(at.X + f * .3f + icon, line), Fit(name, right - at.X - f * .3f - icon), LedgerColors.Text);
                 EndPanel(at, new(width, step));
             });
         }
         finally { EndList(); }
     }
 
-    private void DrawOwnedDetail(LedgerBrowserState s, AssetHoldingTotal? holding, Vector2 size)
+    private string OwnedAmount(AssetHoldingTotal holding) => holding.KnownQuantity is { } quantity ? Num(quantity) : T(TextKey.OwnedCheck);
+
+    private string OwnedWhere(AssetHoldingTotal holding, out OwnedPlace first)
+    {
+        var where = holding.Locations.Where(location => location.Quantity != 0).Select(location => PlaceOf(location.Domain)).Distinct().ToArray(); first = where.FirstOrDefault();
+        return where.Length == 0 ? "" : PlaceName(first) + (where.Length > 1 ? " " + string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreSources), where.Length - 1) : "");
+    }
+
+    private void DrawOwnedDetail(LedgerBrowserState s, AssetHoldingTotal holding, Vector2 size, bool wide)
     {
         var f = ImGui.GetFontSize();
         ImGui.PushStyleColor(ImGuiCol.ChildBg, LedgerColors.Panel); ImGui.PushStyleColor(ImGuiCol.Border, LedgerColors.Border);
@@ -166,11 +187,14 @@ internal sealed partial class MainWindow
         try
         {
             if (!visible) return;
-            if (holding is null) { DetailNote(TextKey.OwnedChoose); return; }
-            ViewParagraph(AssetCaption(holding.Asset, holding.Name, s));
+            var close = wide ? DrawDetailClose("OwnedClose", () => ownedKey = "") : 0;
+            // The picture stands beside the name and the amount.
+            var beside = Roomy(ImGui.GetContentRegionAvail().X) ? MathF.Round(f * 3.1f) : 0; if (beside > 0) { Picture(ImGui.GetCursorScreenPos() + new Vector2(0, f * .1f), holding.Asset, 2.1f); ImGui.Indent(beside); }
+            ViewParagraph(AssetCaption(holding.Asset, holding.Name, s), close);
             var amount = holding.KnownQuantity is { } quantity ? Num(quantity) : T(TextKey.OwnedCheck); var at = ImGui.GetCursorScreenPos();
-            var scale = Math.Min(1.6f, ImGui.GetContentRegionAvail().X / Math.Max(1, Wide(amount))); Word(at, amount, holding.KnownQuantity is null ? LedgerColors.Muted : LedgerColors.Text, scale); ImGui.Dummy(new(1, f * scale + f * .2f));
-            if (holding.Locations.Any(location => location.Coverage != DomainCoverage.LastKnown)) DetailNote(TextKey.OwnedCheckNotice);
+            var scale = Math.Min(1.6f, ImGui.GetContentRegionAvail().X / Math.Max(1, Wide(amount))); Word(at, amount, holding.KnownQuantity is null || holding.Locations.Any(LedgerViews.LastSeen) ? LedgerColors.Muted : LedgerColors.Text, scale); ImGui.Dummy(new(1, f * scale + f * .2f)); if (beside > 0) ImGui.Unindent(beside);
+            if (holding.Locations.Any(location => location.Coverage != DomainCoverage.LastKnown && !LedgerViews.LastSeen(location))) DetailNote(TextKey.OwnedCheckNotice);
+            else if (holding.Locations.Any(LedgerViews.LastSeen)) DetailNote(TextKey.OwnedLastSeenNotice);
             // What only a retainer has is not in the ledger, so it has no records to open.
             if (s.AssetTotals.Any(row => HoldingKey(row) == HoldingKey(holding)) && Button(TextKey.HomeOpenHistory, "OwnedHistory")) homeRequest = next =>
             { if (next.AssetTotals.FirstOrDefault(row => HoldingKey(row) == HoldingKey(holding)) is { } same) OpenRelatedHistory(next, next.Filter.ForAsset(same.Asset, same.IsCurrency)); };
@@ -184,7 +208,8 @@ internal sealed partial class MainWindow
                 if (HomeArea("OwnedAt" + location.Domain, from, area) && location.Domain.Kind != "retainer") ownedChart = location.Domain;
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip(string.Format(CultureInfo.CurrentCulture, T(TextKey.OwnedSeen), HomeTime(location.LastVerifiedAt)));
                 var right = from.X + width - f * .3f; var value = Num(location.Quantity); RightWord(right, line, value, location.Coverage == DomainCoverage.LastKnown ? LedgerColors.Text : LedgerColors.Muted); right -= Wide(value) + f;
-                Word(new(from.X + f * .4f, line), Fit(Location(location.Domain, s), right - from.X - f * .4f), LedgerColors.Text);
+                var icon = IconWidth(width); if (icon > 0) Mark(new(from.X + f * .4f, line), PlaceSymbol(PlaceOf(location.Domain)), LedgerColors.Muted);
+                Word(new(from.X + f * .4f + icon, line), Fit(Location(location.Domain, s), right - from.X - f * .4f - icon), LedgerColors.Text);
                 EndPanel(from, area);
             }
             if (chart is not null) DrawOwnedTrend(s, chart);

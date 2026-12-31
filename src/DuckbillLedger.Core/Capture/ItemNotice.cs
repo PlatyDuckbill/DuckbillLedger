@@ -28,7 +28,7 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
     /// <summary>Read only here. Nothing else knows these messages.</summary>
     public static bool Only(uint id) => id == SealExchange || Obtained(id) is not null && CauseLogContracts.Cause(id) == FlowCause.Unspecified;
     public static bool IsExchange(uint id) => id == SealExchange || CauseLogContracts.Cause(id) == FlowCause.ItemExchange;
-    public static bool IsWallet(AssetKey asset) => asset is { Namespace: AssetNamespace.Item, IsHq: false, IsCollectable: false } && CharacterCurrencyContracts.IsSupported(asset.Id);
+    public static bool IsWallet(AssetKey asset) => asset is { Namespace: AssetNamespace.Item, IsHq: false, IsCollectable: false } && CharacterCurrencyProjector.IsWallet(asset.Id);
     public static AssetKey? Seals(uint company) => company is >= 1 and <= 3 ? new(AssetNamespace.Item, 19 + company) : null;
 
     public bool IsValid() => Id.IsValid && Id.Source == CauseLogContracts.LogSource && Receipt != Guid.Empty && MonotonicTicks >= 0 && Quantity is { Length: > 0 and <= 160 } &&
@@ -39,7 +39,7 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
     public bool Matches(CaptureEnvelope quantity) => IsValid() && quantity.Id.Session == Id.Session && quantity.Id.ToString() == Quantity && Change(quantity, Asset) == (Outward ? -1 : 1) * Parts.Sum(part => part.Quantity);
 
     /// <summary>What this record changed of one item or one wallet. Null: unclear.</summary>
-    internal static long? Change(CaptureEnvelope quantity, AssetKey asset) => !IsWallet(asset) ? MarketListing.Change(quantity, asset) :
+    internal static long? Change(CaptureEnvelope quantity, AssetKey asset) => !IsWallet(asset) || quantity.Id.Source != CharacterCurrencyProjector.Source && KeptCurrencyContracts.IsSupported(asset.Id) ? MarketListing.Change(quantity, asset) :
         quantity.Id.Source == CharacterCurrencyProjector.Source && ReadEvidence.Changed(quantity) && MarketListing.Values(quantity, asset).ToArray() is [{ Value: { IsCurrency: true, Before: { } before } value } only] &&
         only.Domain == new LedgerDomain("character", quantity.Character.ContentId, CharacterCurrencyProjector.WalletContainer(asset.Id)) ? value.After - before : null;
 

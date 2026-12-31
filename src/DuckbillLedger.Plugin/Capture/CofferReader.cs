@@ -29,7 +29,7 @@ internal static unsafe class CofferReader
                 var (id, kind) = ItemUtil.GetBaseId(raw);
                 if (id != 0 && kind is ItemKind.Normal or ItemKind.Hq or ItemKind.Collectible) items.Add(new(AssetNamespace.Item, id, kind == ItemKind.Hq, kind == ItemKind.Collectible));
             }
-            result.Add(new(value.GameObjectId, (int)coffer->State, coffer->State != Treasure.TreasureState.Unopened || (coffer->Flags & Treasure.TreasureFlags.Opened) != 0, items.ToImmutable()));
+            result.Add(new(value.GameObjectId, (int)coffer->State, coffer->State != Treasure.TreasureState.Unopened || (coffer->Flags & Treasure.TreasureFlags.Opened) != 0, items.ToImmutable(), coffer->CofferKind == Treasure.TreasureKind.TreasureHunt));
             if (result.Count == Maximum) break;
         }
         return result.ToImmutable();

@@ -37,7 +37,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IPluginLog log,
         IFramework framework, IPlayerState player, IClientState client, ICondition conditions, IDataManager data, IGameGui gui,
-        IGameInteropProvider interop)
+        IGameInteropProvider interop, ITextureProvider textures)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
@@ -62,7 +62,7 @@ public sealed class Plugin : IDalamudPlugin
         var gameNames = new GameAssetNames(data);
         names = new(gameNames.Lookup, exception => operationLog.Error(exception, "DuckbillLedger: item name lookup failed"));
         places = new(gameNames.Place, exception => operationLog.Error(exception, "DuckbillLedger: place name lookup failed"));
-        main = new(text, preferences, readOnlyConfiguration, recovered, SavePreferences, OpenDiagnostics, browser, capture, names, places, pluginInterface.ConfigDirectory.FullName);
+        main = new(text, preferences, readOnlyConfiguration, recovered, SavePreferences, OpenDiagnostics, browser, capture, names, places, new GameIcons(data, textures), pluginInterface.ConfigDirectory.FullName);
         automaticRecording = preferences.AutomaticRecording;
         commandInfo = new CommandInfo(OnCommand) { HelpMessage = text.Get(TextKey.CommandHelp) };
 
@@ -134,15 +134,21 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw -= Draw;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMain;
         pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
-        probe.Dispose();
-        capture.Dispose();
+        // One part that fails to end must not keep the others, or the next load would find them still there.
+        End(probe.Dispose);
+        End(capture.Dispose);
         // Owned jobs finish cancellation/drain with managed values and their SQLite connections.
-        _ = browser.StopAsync();
-        _ = main.StopAssetBrowsingAsync();
-        _ = names.DisposeAsync();
-        _ = places.DisposeAsync();
-        if (shortCommandRegistered) commands.RemoveHandler(ShortCommand);
-        if (commandRegistered) commands.RemoveHandler(Command);
-        windows.RemoveAllWindows();
+        End(() => _ = browser.StopAsync());
+        End(() => _ = main.StopAssetBrowsingAsync());
+        End(() => _ = names.DisposeAsync());
+        End(() => _ = places.DisposeAsync());
+        if (shortCommandRegistered) End(() => commands.RemoveHandler(ShortCommand));
+        if (commandRegistered) End(() => commands.RemoveHandler(Command));
+        End(windows.RemoveAllWindows);
+    }
+
+    private void End(Action part)
+    {
+        try { part(); } catch (Exception exception) { log.Error(exception, "DuckbillLedger: a part did not end cleanly"); }
     }
 }

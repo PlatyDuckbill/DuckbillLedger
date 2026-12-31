@@ -30,10 +30,12 @@ public sealed record LedgerActivity(long RootCommit, DateTimeOffset ObservedAt, 
     [System.Text.Json.Serialization.JsonIgnore] public ActivityAmount? Bought { get; init; }
     /// <summary>The record in which that item arrived.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool BoughtArrival { get; init; }
-    /// <summary>What the same exchange at a shop changed in other records. It is not a change of this record.</summary>
+    /// <summary>What the same exchange at a shop, or the same opened item, changed in other records. It is not a change of this record.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public ImmutableArray<ActivityAmount> Traded { get; init; } = [];
     /// <summary>Such another record. The one in which something was paid shows the whole exchange.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool TradedElsewhere { get; init; }
+    /// <summary>What such an event was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public FlowCause TradedAs { get; init; }
     [System.Text.Json.Serialization.JsonIgnore] public StorageMove? Storage { get; init; }
     /// <summary>Where the character stood. Older records have it only when gil changed.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public CapturePlace? Place { get; init; }
@@ -48,13 +50,17 @@ public sealed record AssetHoldingTotal(AssetKey Asset, string Name, bool IsCurre
 
 public static class LedgerViews
 {
+    /// <summary>A currency that can be read only at some places. Elsewhere its last seen amount is still shown, and named as such.</summary>
+    public static bool LastSeen(Holding holding) => holding.Coverage == DomainCoverage.Gap && IsKept(holding.Domain);
+    public static bool IsKept(LedgerDomain domain) => domain.Kind == "character" && Capture.CharacterCurrencyProjector.TryWallet(domain.Container, out var id) && Capture.KeptCurrencyContracts.IsSupported(id);
+
     public static ImmutableArray<AssetHoldingTotal> Holdings(DashboardSnapshot dashboard)
     {
         var incomplete = dashboard.Coverage.IsEmpty || dashboard.Coverage.Any(c => c.Coverage != DomainCoverage.LastKnown);
         return dashboard.Holdings.GroupBy(h => (h.Asset, h.IsCurrency)).Select(group =>
         {
             var locations = group.OrderBy(h => h.Domain.ToString(), StringComparer.Ordinal).ToImmutableArray();
-            var known = locations.Where(h => h.Coverage == DomainCoverage.LastKnown).ToArray();
+            var known = locations.Where(h => h.Coverage == DomainCoverage.LastKnown || LastSeen(h)).ToArray();
             long? quantity = known.Length == 0 ? null : known.Aggregate(0L, (sum, h) => checked(sum + h.Quantity));
             return new AssetHoldingTotal(group.Key.Asset, locations[0].Name, group.Key.IsCurrency, quantity,
                 incomplete || known.Length != locations.Length, locations);

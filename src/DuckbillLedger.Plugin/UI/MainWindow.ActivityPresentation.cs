@@ -12,11 +12,13 @@ internal sealed partial class MainWindow
     /// <summary>Gil and items that came together have the name of the gil, and what an exchange gave has the name of the exchange. What two players gave each other is one trade.</summary>
     private string? Together(LedgerActivity row)
     {
-        if (row.Causes.IsDefaultOrEmpty || row.Causes.Length < 2) return null;
-        if (row.Causes.All(cause => cause is FlowCause.ItemHandedOver or FlowCause.Received)) return T(TextKey.TradedBoth);
-        var others = row.Causes.Where(cause => cause != FlowCause.ItemObtained).ToArray();
-        return others is [FlowCause.QuestGil or FlowCause.GilObtained or FlowCause.DutyGil or FlowCause.ItemExchange] ? Cause(others[0]) : null;
+        return TradedBoth(row) ? T(TextKey.TradedBoth) : TogetherCause(row) is { } main ? Cause(main) : null;
     }
+
+    private static bool TradedBoth(LedgerActivity row) => row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && row.Causes.All(cause => cause is FlowCause.ItemHandedOver or FlowCause.Received);
+
+    private static FlowCause? TogetherCause(LedgerActivity row) => row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && row.Causes.Where(cause => cause != FlowCause.ItemObtained).ToArray() is
+        [FlowCause.QuestGil or FlowCause.GilObtained or FlowCause.DutyGil or FlowCause.ItemExchange] and var others ? others[0] : null;
 
     private string ActivityKind(LedgerActivity row)
     {

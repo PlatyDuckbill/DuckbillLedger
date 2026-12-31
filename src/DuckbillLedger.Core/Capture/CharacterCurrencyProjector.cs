@@ -35,19 +35,23 @@ public sealed class CharacterCurrencyProjector
     private readonly Dictionary<uint, State> states = CharacterCurrencyContracts.All.ToDictionary(c => c.ItemId, _ => new State());
     private LedgerSession session;
     private long sequence;
+    public CharacterCurrencyProjector(long ticksPerSecond = 0) => Kept = new(() => ++sequence, ticksPerSecond > 0 ? ticksPerSecond : System.Diagnostics.Stopwatch.Frequency);
+    /// <summary>The currencies outside the currency container. They share the wallets and the numbering of this source.</summary>
+    public KeptCurrencies Kept { get; }
     public int ObservedWallets => states.Values.Count(s => s.Amount is not null);
     public static bool TryWallet(int container, out uint id)
     {
         id = container >= DomainBase ? (uint)(container - DomainBase) : 0;
-        return CharacterCurrencyContracts.IsSupported(id);
+        return IsWallet(id);
     }
-    public static int WalletContainer(uint id) => CharacterCurrencyContracts.IsSupported(id)
+    public static bool IsWallet(uint id) => CharacterCurrencyContracts.IsSupported(id) || KeptCurrencyContracts.IsSupported(id);
+    public static int WalletContainer(uint id) => IsWallet(id)
         ? checked(DomainBase + (int)id) : throw new ArgumentException("Unsupported currency wallet.");
 
-    public void Begin(LedgerSession value)
+    public void Begin(LedgerSession value, IReadOnlyCollection<string>? ledger = null)
     {
         if (!value.IsValid) throw new ArgumentException("Valid character session required.");
-        session = value; sequence = 0;
+        session = value; sequence = 0; Kept.Begin(value, ledger);
         foreach (var state in states.Values) { state.Amount = null; state.Epoch = 1; }
     }
 

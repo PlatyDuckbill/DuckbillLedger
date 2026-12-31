@@ -64,6 +64,11 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
         var results = ImmutableArray.CreateBuilder<CaptureEnvelope>(); Late(now, results);
         var ready = quantities.Where(q => now >= q.MonotonicTicks && (now - q.MonotonicTicks) / (double)frequency >= 2).ToArray();
         if (ready.Length == 0) { Expire(now); return results.ToImmutable(); }
+        // The message that an item was used is part of what an opened item already says.
+        foreach (var move in moves.Where(move => !move.Blocked && move.Value is ItemOpened))
+            if (quantities.Any(move.Value.Matches))
+                foreach (var said in logs.Where(log => ((ItemOpened)move.Value).Absorbs(log.Value) && Math.Abs(log.Value.MonotonicTicks - move.Value.MonotonicTicks) / (double)frequency <= 1)
+                    .GroupBy(log => log.Value.LogId).Select(same => same.MinBy(log => Math.Abs(log.Value.MonotonicTicks - move.Value.MonotonicTicks))!).ToArray()) logs.Remove(said);
         // Build the entire candidate graph first, including younger quantity observations.
         foreach (var log in logs.Where(log => CauseLogContracts.Cause(log.Value.LogId) == FlowCause.DesynthesisInput))
         {
@@ -136,7 +141,7 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
                 quantities.Remove(q);
                 continue;
             }
-            var selected = candidates.Length == 1 && !candidates[0].Blocked ? candidates[0] : CraftPrimary(q, candidates);
+            var selected = candidates.Length == 1 && !candidates[0].Blocked ? candidates[0] : CraftPrimary(q, candidates) ?? Named(candidates);
             if (selected is not null)
             {
                 results.Add(Build(q, selected.Value)); matched++;
@@ -155,7 +160,7 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
             else
             {
                 if (candidates.Length > 0) { ambiguous++; foreach (var candidate in candidates) candidate.Blocked = true; }
-                else { unmatched++; if (unexplained.Count < 32) unexplained.Add(q); }
+                else { unmatched++; if (unexplained.Count >= 64) unexplained.RemoveAt(0); unexplained.Add(q); }
             }
             quantities.Remove(q);
         }
@@ -165,12 +170,12 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
 
     private void Late(long now, ImmutableArray<CaptureEnvelope>.Builder results)
     {
-        foreach (var move in moves.Where(move => !move.Blocked && move.Value is ItemLearned).ToArray())
+        foreach (var move in moves.Where(move => !move.Blocked && move.Value is ItemLearned or ItemOpened).ToArray())
         {
             if (unexplained.FirstOrDefault(move.Value.Matches) is not { } q) continue;
             results.Add(move.Value.Build(q, new(session.Id, CauseLogContracts.FlowSource, ++sequence))); matched++; unmatched--; moves.Remove(move); unexplained.Remove(q);
         }
-        unexplained.RemoveAll(q => (now - q.MonotonicTicks) / (double)frequency > 4);
+        unexplained.RemoveAll(q => (now - q.MonotonicTicks) / (double)frequency > ItemOpenedTracker.LongestAppraisal + 3);
     }
 
     private void Expire(long now)
@@ -186,6 +191,13 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
             candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is FlowCause.ItemObtained or FlowCause.GilObtained) ||
             candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is FlowCause.ItemHandedOver or FlowCause.Received)) &&
         candidates.Select(candidate => candidate.Value.Asset).Distinct().Count() == candidates.Length;
+
+    // The message that names where an item came from says more than the plain one about the same item and count.
+    private static PendingLog? Named(PendingLog[] candidates) => candidates is [var a, var b] && !a.Blocked && !b.Blocked && a.Value.Asset == b.Value.Asset && a.Value.Quantity == b.Value.Quantity &&
+        (CauseLogContracts.NamesArrival(a.Value.LogId) ? (a, b) : (b, a)) is var (named, plain) &&
+        // Two different messages can also say the same thing: used and used up, caught and caught.
+        (CauseLogContracts.NamesArrival(named.Value.LogId) && CauseLogContracts.Cause(plain.Value) == FlowCause.ItemObtained ||
+            named.Value.LogId != plain.Value.LogId && CauseLogContracts.Cause(named.Value) == CauseLogContracts.Cause(plain.Value) && CauseLogContracts.Cause(plain.Value) is FlowCause.ItemUse or FlowCause.FishCaught) ? named : null;
 
     private static PendingLog? CraftPrimary(CaptureEnvelope q, PendingLog[] candidates)
     {
@@ -224,13 +236,15 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
         var cause = CauseLogContracts.Cause(log);
         // An obtain message confirms receipt into the body, not previous ownership/location.
         // Keep possible withdrawals/internal moves out of confirmed acquisition totals.
-        var confidence = cause == FlowCause.ItemUse ? Confidence.Confirmed : Confidence.Estimated;
+        // Only this message says that the own character used the item.
+        var confidence = cause == FlowCause.ItemUse && log.LogId == 535 ? Confidence.Confirmed : Confidence.Estimated;
         var secondary = CauseLogContracts.SecondaryAsset(log);
         var evidence = $"cause={cause}; LogMessage={log.LogId}; actor={log.Actor}; item={LedgerKeys.Asset(log.Asset)}; quantity={log.Quantity}; gil={log.Gil}; counter={(secondary is { } other ? LedgerKeys.Asset(other) : "none")}/{CauseLogContracts.SecondaryQuantity(log)}; contract={CauseLogContracts.Expected[log.LogId]}; one-to-one quantity match, +/-1s window settled2s";
         if (log.MeldLosses is { } losses) evidence += $"; reported_meld_losses={losses}; successful_meld_units={(log.LogId == 1201 ? 1 : 0)}";
         if (cause is FlowCause.DesynthesisResult or FlowCause.ReductionResult)
             evidence += "; result notification only; input association and complete reward receipt unknown";
-        if (log.Loot) evidence += "; the item was on the loot list or in an opened coffer of this duty";
+        if (log.Loot) evidence += $"; the item was on the loot list or in an opened coffer of this {(log.Place is { Duty: > 0 } ? "duty" : "area")}";
+        if (log.Drop) evidence += "; received right after an enemy that the own party fought was defeated, and not seen in a coffer; the game does not name the enemy";
         if (log.Finish) evidence += "; received when the duty was completed, and not seen in a coffer";
         if (independent) evidence += "; disjoint asset evidence in shared quantity frame; independent receipts, no cross-log event association";
         var flows = ImmutableArray.CreateBuilder<FlowLeg>();

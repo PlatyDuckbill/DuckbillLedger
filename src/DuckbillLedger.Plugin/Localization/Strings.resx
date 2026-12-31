@@ -204,7 +204,7 @@
   <data name="CurrencyContracts" xml:space="preserve"><value>Currency contracts</value></data>
   <data name="CurrencyHoldings" xml:space="preserve"><value>Last observed currency holdings</value></data>
   <data name="PeriodConfirmedFlows" xml:space="preserve"><value>Confirmed acquisition and use in the selected period</value></data>
-  <data name="CurrencySupportNotice" xml:space="preserve"><value>Registers the three company seals, Wolf Marks, Allied Seals, MGP and four known tomestones. A tomestone needs a unique sheet slot; a loaded physical row must agree with its named quantity getter. Missing or mismatched values are unknown, not zero. Additional capture awaits game validation.</value></data>
+  <data name="CurrencySupportNotice" xml:space="preserve"><value>Registers the three company seals, Wolf Marks, Allied Seals, MGP and four known tomestones. A tomestone needs a unique sheet slot; a loaded physical row must agree with its named quantity getter. Missing or mismatched values are unknown, not zero. Scrips and other currencies appear in the holdings once they were seen.</value></data>
   <data name="KeyItemsLocation" xml:space="preserve"><value>Key items</value></data>
   <data name="ScopeTitle" xml:space="preserve"><value>Capture scope and saved quantity status</value></data>
   <data name="ScopeNotice" xml:space="preserve"><value>Saved quantity-observation status for body domains supported by this version, independent of period and item filters. Unsupported storage such as retainers is excluded from the supported count. Last known does not prove a complete server receipt or a current live value.</value></data>
@@ -770,6 +770,8 @@
   <data name="RecordsNew" xml:space="preserve"><value>Show new records</value></data>
   <data name="RecordsClear" xml:space="preserve"><value>Clear conditions</value></data>
   <data name="RecordKindGil" xml:space="preserve"><value>Gil</value></data>
+  <data name="ColumnTime" xml:space="preserve"><value>Time</value></data>
+  <data name="ColumnItems" xml:space="preserve"><value>Items</value></data>
   <data name="RecordAnySource" xml:space="preserve"><value>Every source</value></data>
   <data name="RecordSearch" xml:space="preserve"><value>Item name</value></data>
   <data name="RecordSearchNotice" xml:space="preserve"><value>Type part of a name and press Enter to see only changes of that item.</value></data>
@@ -779,7 +781,9 @@
   <data name="RecordNoName" xml:space="preserve"><value>No item with "{0}" in its name has changed.</value></data>
   <data name="RecordsOlder" xml:space="preserve"><value>Show older records</value></data>
   <data name="RecordsNewest" xml:space="preserve"><value>Back to the newest records</value></data>
-  <data name="RecordChoose" xml:space="preserve"><value>Press a record to see its place, amounts and items.</value></data>
+  <data name="RecordChoose" xml:space="preserve"><value>Press a line to see its details.</value></data>
+  <data name="RecordingRestarts" xml:space="preserve"><value>Recording stopped. It begins again by itself in a moment. Saved history is unchanged.</value></data>
+  <data name="RecordClose" xml:space="preserve"><value>Show only the list</value></data>
   <data name="RecordPlace" xml:space="preserve"><value>Place</value></data>
   <data name="RecordGilAfter" xml:space="preserve"><value>Gil after</value></data>
   <data name="RecordParts" xml:space="preserve"><value>Amounts</value></data>
@@ -822,6 +826,7 @@
   <data name="OwnedTrend" xml:space="preserve"><value>Quantity over time</value></data>
   <data name="OwnedCheck" xml:space="preserve"><value>Check needed</value></data>
   <data name="OwnedCheckNotice" xml:space="preserve"><value>Records stopped after this was last seen, so the current quantity is not known.</value></data>
+  <data name="OwnedLastSeenNotice" xml:space="preserve"><value>This cannot be checked right now, so the last seen amount is shown.</value></data>
   <data name="OwnedSeen" xml:space="preserve"><value>Seen {0}</value></data>
   <data name="OwnedKinds" xml:space="preserve"><value>{0:N0} kinds</value></data>
   <data name="OwnedPlaces" xml:space="preserve"><value>Places</value></data>
@@ -906,6 +911,21 @@
   <data name="TradeNote" xml:space="preserve"><value>What you gave and received is exactly a price of a shop in the game, so this is an exchange.</value></data>
   <data name="TradeItemNote" xml:space="preserve"><value>The item of an exchange arrived here. What you gave is in the exchange record of the same time.</value></data>
   <data name="LearnedNote" xml:space="preserve"><value>What this item teaches became known right after it left, so it was used.</value></data>
+  <data name="CauseItemOpened" xml:space="preserve"><value>Item opened</value></data>
+  <data name="CauseItemAppraised" xml:space="preserve"><value>Item appraised</value></data>
+  <data name="CauseMapDeciphered" xml:space="preserve"><value>Map deciphered</value></data>
+  <data name="CauseEnemyDrop" xml:space="preserve"><value>After defeating an enemy</value></data>
+  <data name="OpenedNote" xml:space="preserve"><value>An item that is opened left, and other items arrived right away, so it was opened.</value></data>
+  <data name="AppraisedNote" xml:space="preserve"><value>The item that was appraised, and what came out of it.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>A map was deciphered and became a key item.</value></data>
+  <data name="OpenedItemNote" xml:space="preserve"><value>What came out of another item arrived here. The opened item is in the record just before.</value></data>
+  <data name="FieldLootNote" xml:space="preserve"><value>This came out of a treasure coffer outside a duty.</value></data>
+  <data name="CauseCompanyItemPut" xml:space="preserve"><value>Put in FC chest</value></data>
+  <data name="CauseCompanyItemTaken" xml:space="preserve"><value>Taken from FC chest</value></data>
+  <data name="CauseFishCaught" xml:space="preserve"><value>Fishing</value></data>
+  <data name="CausePrizeWon" xml:space="preserve"><value>Lottery prize</value></data>
+  <data name="CompanyItemNote" xml:space="preserve"><value>The company chest is shared by its members, so items put in count as gone and items taken out count as received.</value></data>
+  <data name="EnemyDropNote" xml:space="preserve"><value>Received right after an enemy was defeated. The game does not say which enemy it came from.</value></data>
   <data name="WelcomePages" xml:space="preserve"><value>What each page shows</value></data>
   <data name="WelcomeHome" xml:space="preserve"><value>How much gil you have, where it came from and where it went</value></data>
   <data name="WelcomeHistory" xml:space="preserve"><value>Every change of gil and items, line by line</value></data>

@@ -8,10 +8,10 @@ namespace DuckbillLedger.Plugin.UI;
 
 internal sealed partial class MainWindow
 {
-    private void ViewParagraph(string value)
+    private void ViewParagraph(string value, float right = 0)
     {
         // Leave a small right inset for fractional glyph advances at scaled font sizes.
-        ImGui.PushTextWrapPos(ImGui.GetCursorPos().X + Math.Max(1, ImGui.GetContentRegionAvail().X - 4));
+        ImGui.PushTextWrapPos(ImGui.GetCursorPos().X + Math.Max(1, ImGui.GetContentRegionAvail().X - 4 - right));
         try { ImGui.TextUnformatted(value); }
         finally { ImGui.PopTextWrapPos(); }
     }

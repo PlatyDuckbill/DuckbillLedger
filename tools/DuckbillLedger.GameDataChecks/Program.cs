@@ -16,11 +16,25 @@ var personalMode = args.Length == 3 && args[0] == "--personal";
 var dresserMode = args.Length == 3 && args[0] == "--dresser-contracts";
 var recipeMode = args.Length == 3 && args[0] == "--craft-recipes";
 var shopMode = args.Length == 3 && args[0] == "--shops";
-var mode = shopMode || currencyMode || keyMode || equipmentMode || causeCandidates || moneyCandidates || marketCandidates || personalMode || dresserMode || recipeMode;
+var openMode = args.Length == 3 && args[0] == "--opened";
+var mode = openMode || shopMode || currencyMode || keyMode || equipmentMode || causeCandidates || moneyCandidates || marketCandidates || personalMode || dresserMode || recipeMode;
 if (!mode && args.Length != 2) throw new ArgumentException("Usage: GameDataChecks [--currencies|--key-items|--equipment|--cause-candidates|--money-candidates|--market-candidates|--personal|--dresser-contracts|--craft-recipes] <KR sqpack directory> <result JSON path>. Static files only.");
 var inputPath = args[mode ? 1 : 0];
 var outputPath = args[mode ? 2 : 1];
 using var game = new GameData(Path.GetFullPath(inputPath), new LuminaOptions { DefaultExcelLanguage = Language.Korean });
+if (openMode)
+{
+    var names = game.GetExcelSheet<Item>()!; var opened = DuckbillLedger.Plugin.Capture.ShopSheets.Openable(names, game.GetExcelSheet<Lumina.Excel.RawRow>(name: DuckbillLedger.Plugin.Capture.ShopSheets.Appraisers)!); string Name(uint id) => names.TryGetRow(id, out var item) ? item.Name.ExtractText() : "";
+    Openable[] Ways(uint id) => opened.TryGetValue(id, out var ways) ? [.. ways] : []; var all = opened.SelectMany(row => row.Value.Select(way => (Item: row.Key, Way: way))).ToArray();
+    // Known lines: the two lockboxes of the first appraiser, the two of the Bozjan southern front, three counts of one item, the voucher of the company, and the cards of the Gold Saucer.
+    var right = Ways(17341) is [{ By: OpenedBy.Appraiser, Count: 1 }] && Ways(17342) is [{ By: OpenedBy.Appraiser, Count: 40 }] && Ways(31357) is [{ By: OpenedBy.Appraiser, Count: 1 }] && Ways(33797) is [{ By: OpenedBy.Appraiser }] && Ways(21803).Select(way => way.Count).Order().SequenceEqual([1L, 10L, 50L]) &&
+        Ways(43564) is [{ By: OpenedBy.Bag, Pays: true, Amount: 10000 }] && Ways(10131) is [{ Pays: true, Amount: 100 }] && Ways(14971) is [{ Amount: 30000 }] && Ways(16784) is [{ Amount: 50000 }] && Ways(22522) is [{ Amount: 5000 }];
+    var text = JsonSerializer.Serialize(new { Items = opened.Count, Bag = all.Count(row => row.Way.By == OpenedBy.Bag), Paying = all.Count(row => row.Way.Pays), Appraiser = all.Count(row => row.Way.By == OpenedBy.Appraiser), MissingNames = opened.Keys.Count(id => Name(id).Length == 0), Known = right,
+        Examples = all.OrderBy(row => row.Item).Where((_, i) => i % Math.Max(1, all.Length / 40) == 0).Select(row => $"{row.Item} {Name(row.Item)} x{row.Way.Count} {row.Way.By}{(row.Way.Pays ? " pays " + row.Way.Amount : "")}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!); await File.WriteAllTextAsync(destination, text); Console.WriteLine(text);
+    if (!right || all.Count(row => row.Way.By == OpenedBy.Bag) < 700) throw new InvalidDataException("The items that are opened need review.");
+    return;
+}
 if (shopMode)
 {
     var offers = DuckbillLedger.Plugin.Capture.ShopSheets.Read(game.GetExcelSheet<TomestonesItem>()!, game.GetExcelSheet<SpecialShop>()!, game.GetExcelSheet<GCScripShopCategory>()!, game.GetSubrowExcelSheet<GCScripShopItem>()!);
@@ -32,7 +46,8 @@ if (shopMode)
     var report115 = JsonSerializer.Serialize(new { Items = offers.Count, Lines = lines.Length, MissingNames = lines.SelectMany(row => row.Costs.Concat(row.Received)).Count(part => Name(part.Asset.Id).Length == 0), PaidWith = paidWith, KnownPurchase = book,
         Examples = lines.Where((_, i) => i % Math.Max(1, lines.Length / 12) == 0).Select(row => $"{row.Shop}: {Side(row.Costs)} > {Side(row.Received)}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!); await File.WriteAllTextAsync(destination, report115); Console.WriteLine(report115);
-    if (!book || paidWith.Length < 5) throw new InvalidDataException("The price tables of the shops need review.");
+    var scrips = KeptCurrencyContracts.Special.Where(id => id is 33913 or 33914 or 41784 or 41785).All(id => paidWith.Any(row => row.Id == id));
+    if (!book || !scrips || paidWith.Length < 30) throw new InvalidDataException("The price tables of the shops need review.");
     return;
 }
 if (recipeMode)
@@ -169,12 +184,15 @@ if (currencyMode)
         Name = items.TryGetRow(c.ItemId, out var row) ? row.Name.ExtractText() : "",
         Valid = items.TryGetRow(c.ItemId, out row) && CharacterCurrencyContracts.ValidSheetRow(row.RowId, row.ItemUICategory.RowId,
             row.ItemSearchCategory.RowId, row.EquipSlotCategory.RowId, row.Name.ExtractText()) && (c.Getter != CurrencyGetter.Tomestones || tomestoneSlots.ContainsKey(c.ItemId)) }).ToArray();
+    var kept = KeptCurrencyContracts.All.Select(id => new { ItemId = id, Name = items.TryGetRow(id, out var row) ? row.Name.ExtractText() : "", Valid = items.TryGetRow(id, out row) && KeptCurrencyContracts.ValidSheetRow(id, row.ItemUICategory.RowId, row.ItemSearchCategory.RowId, row.EquipSlotCategory.RowId, row.Name.ExtractText()) }).ToArray();
+    // Every named currency of the game is either read or one of the old scrips.
+    var missed = items.Where(row => row.ItemUICategory.RowId == 100 && row.Name.ExtractText().Length > 0 && !CharacterCurrencyProjector.IsWallet(row.RowId)).Select(row => new { row.RowId, Name = row.Name.ExtractText() }).ToArray();
     var companies = (game.GetExcelSheet<GrandCompany>() ?? throw new InvalidDataException("GrandCompany sheet unavailable.")).Where(c => c.RowId is >= 1 and <= 3).Select(c => new { c.RowId, Name = c.Name.ExtractText() }).ToArray();
     var currencyVersion = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(inputPath))!, "ffxivgame.ver");
-    var jsonCurrency = JsonSerializer.Serialize(new { GameVersion = File.ReadAllText(currencyVersion).Trim(), Language = "Korean", Currencies = currencies, Tomestones = tomes, Companies = companies }, new JsonSerializerOptions { WriteIndented = true });
+    var jsonCurrency = JsonSerializer.Serialize(new { GameVersion = File.ReadAllText(currencyVersion).Trim(), Language = "Korean", Currencies = currencies, Kept = kept, Missed = missed, Tomestones = tomes, Companies = companies }, new JsonSerializerOptions { WriteIndented = true });
     var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
     await File.WriteAllTextAsync(destination, jsonCurrency); Console.WriteLine(jsonCurrency);
-    if (currencies.Any(c => !c.Valid)) throw new InvalidDataException("Supported currency sheet contract changed.");
+    if (currencies.Any(c => !c.Valid) || kept.Any(c => !c.Valid) || missed.Any(row => row.RowId is not (10308 or 10309 or 10310 or 10311 or 17833 or 17834))) throw new InvalidDataException("Supported currency sheet contract changed.");
     return;
 }
 var sheet = game.GetExcelSheet<LogMessage>() ?? throw new InvalidDataException("LogMessage sheet unavailable.");

@@ -33,6 +33,8 @@ public sealed class LedgerWorkspace : ILedgerWorkspace
 
     public LedgerSession Session { get; }
     public Guid Dataset { get; private set; }
+    /// <summary>The domains that the ledger had when it was opened.</summary>
+    public IReadOnlyCollection<string> StoredDomains { get; private set; } = [];
     public string DatabasePath => path;
     public LedgerPurpose Purpose => purpose;
     public LedgerAvailability Availability => Status.Availability;
@@ -177,6 +179,7 @@ public sealed class LedgerWorkspace : ILedgerWorkspace
             {
                 while (domainReader.Read()) domains.Add(domainReader.GetString(0));
                 if (domains.Count > 128) throw new InvalidDataException("Ledger domain capacity exceeded.");
+                StoredDomains = domains.ToHashSet(StringComparer.Ordinal);
             }
             if (SqliteRuntime.String(db, "PRAGMA journal_mode=WAL") != "wal")
                 throw new IOException("This database could not enter WAL mode; recording was not started.");

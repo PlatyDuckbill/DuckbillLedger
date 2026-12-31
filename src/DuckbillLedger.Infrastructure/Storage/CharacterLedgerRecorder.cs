@@ -80,6 +80,8 @@ public sealed class CharacterLedgerRecorder : IAsyncDisposable
             }
         }
     }
+    /// <summary>The domains that the open ledger had before this session.</summary>
+    public IReadOnlyCollection<string> StoredDomains { get { lock (gate) return workspace?.StoredDomains ?? []; } }
     public Task PendingTransition { get { lock (gate) return operation; } }
 
     public void Select(CharacterKey? character)

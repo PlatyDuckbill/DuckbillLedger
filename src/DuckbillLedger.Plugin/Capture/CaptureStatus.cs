@@ -14,6 +14,8 @@ internal sealed record CaptureStatus(bool Requested, bool Active, bool NeedsBags
     int ValidContracts, bool ContractsReady, CausePipelineStatus Causes, long IgnoredLogs, long LostCauseCallbacks,
     RetainerEvidenceSnapshot Retainers, RetainerReceiveStatus Receiving, ReadbackDiagnostics? Readback, SavedRetainers? Holdings = null, ExplainedCounts Explained = default)
 {
+    /// <summary>The recording stopped by itself and begins again after a wait.</summary>
+    public bool Restarting => Requested && !Active && Error is not null;
     /// <summary>The one word shown beside the pages. A paused recording with an error is a problem, not a pause.</summary>
     public RecordingState State =>
         Error is not null || Recording.Error is not null || Recording.Phase == RecordingPhase.Faulted ||

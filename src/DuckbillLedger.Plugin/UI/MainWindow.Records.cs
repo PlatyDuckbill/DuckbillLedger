@@ -41,23 +41,23 @@ internal sealed partial class MainWindow
         ImGui.BeginDisabled(s.Restore is not null);
         try
         {
-            var row = s.Activities.IsDefault ? null : s.Activities.FirstOrDefault(item => item.RootCommit == selectedActivity);
+            var row = ChosenRecord(s);
             var wide = ImGui.GetContentRegionAvail().X >= f * 54;
             // A narrow window shows one of the two. The list keeps its place behind the detail.
             if (!wide && row is not null)
             {
                 if (Button(TextKey.RecordsBack, "RecordsBack")) { selectedActivity = 0; return; }
-                DrawRecordDetail(s, row, new(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2)));
+                DrawRecordDetail(s, row, new(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2)), false);
                 return;
             }
             DrawRecordConditions(s);
             if (s.Dashboard is null || s.ActivitiesPage is null)
             { ImGui.TextDisabled(T(s.Busy ? TextKey.HomeLoading : s.ViewError is null ? TextKey.ViewNotLoaded : TextKey.ViewFailed)); if (s.ViewError is { } error && ImGui.IsItemHovered()) ImGui.SetTooltip(error); if (!s.Busy) DrawReload(); return; }
             var room = ImGui.GetContentRegionAvail(); var height = Math.Max(f * 8, room.Y - 2); var gap = ImGui.GetStyle().ItemSpacing.X;
-            var list = wide ? MathF.Floor((room.X - gap) * .58f) : room.X;
+            // The list has the whole width until a record is chosen.
+            var list = row is not null ? MathF.Floor((room.X - gap) * .58f) : room.X;
             DrawRecordList(s, new(list, height));
-            if (!wide) return;
-            ImGui.SameLine(0, gap); DrawRecordDetail(s, row, new(room.X - list - gap, height));
+            if (row is not null) { ImGui.SameLine(0, gap); DrawRecordDetail(s, row, new(room.X - list - gap, height), true); }
         }
         finally { ImGui.EndDisabled(); ImGui.PopStyleVar(); }
         // New records appear by themselves, but never move a list that is being read.
@@ -65,7 +65,9 @@ internal sealed partial class MainWindow
     }
 
     private static bool Follows(LedgerBrowserState s) => s.UsesDefaultPeriod || s.MoneyPeriod is { } period && MoneyPeriods.Follows(period);
-    private bool Reading(LedgerBrowserState s) => selectedActivity != 0 || recordsScroll > 0 || s.ActivityHistoryOffset > 0 || s.Activities.Length > 200 && RecordLines(s).Count > 60;
+    // A chosen record that the conditions no longer show is not being read.
+    private LedgerActivity? ChosenRecord(LedgerBrowserState s) => selectedActivity == 0 || s.Activities.IsDefault ? null : s.Activities.FirstOrDefault(item => item.RootCommit == selectedActivity);
+    private bool Reading(LedgerBrowserState s) => ChosenRecord(s) is not null || recordsScroll > 0 || s.ActivityHistoryOffset > 0 || s.Activities.Length > 200 && RecordLines(s).Count > 60;
 
     // Conditions ---------------------------------------------------------------------------------------
 
@@ -221,7 +223,7 @@ internal sealed partial class MainWindow
         PlaceNext(width); ImGui.SetNextItemWidth(width);
         ImGui.InputText("###RecordSearch", ref nameSearch, AssetNameFilter.MaximumLength * 3);
         var finished = ImGui.IsItemDeactivatedAfterEdit();
-        if (nameSearch.Length == 0 && !ImGui.IsItemActive()) Word(ImGui.GetItemRectMin() + ImGui.GetStyle().FramePadding, hint, LedgerColors.Muted);
+        if (nameSearch.Length == 0 && !ImGui.IsItemActive()) SearchHint(hint, width);
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.RecordSearchNotice));
         if (finished && AssetNameFilter.For(nameSearch)?.Text != s.Filter.Named?.Text)
         { var named = AssetNameFilter.For(nameSearch); ShowRecords(next => next.Filter with { Named = named }); }
@@ -280,27 +282,99 @@ internal sealed partial class MainWindow
         };
     }
 
+    /// <summary>Where the parts of a line start. Source is zero where a window is too small for columns; the parts then follow each other.</summary>
+    private readonly record struct LineColumns(float Lead, float Time, float Source, float Place = 0, float Gil = 0);
+    private (List<RecordLine>? Lines, float Font, float Width, bool Korean, double Until, LineColumns Columns) recordColumns;
+
+    /// <summary>The name of the duty, for the only record of a stay. It is not inside a row with that name.</summary>
+    private string StayName(LedgerBrowserState s, LedgerActivity row, bool inside) => !inside && FoldsRuns(s.Filter) && RunOf(row) is not null ? places.Display(row.Place) : "";
+
+    private string LineName(LedgerBrowserState s, RecordLine line) => line.Row is not { } row ? "" : line.Run is { } run ? RunName(run) :
+        line.Only is { } only ? ItemName(row, only) : StayName(s, row, line.Inside) is { Length: > 0 } duty ? duty : RecordName(row);
+
+    /// <summary>Where a record was made. A stay in a duty has that name already, and its records are inside it.</summary>
+    private string LinePlace(LedgerBrowserState s, RecordLine line) => line.Row is not { } row || line.Run is not null || line.Inside || StayName(s, row, false).Length > 0 ? "" : places.Display(row.Place);
+
+    // A name is as wide as the longest that has items after it, but never so wide that the items lose their place.
+    private LineColumns Columns(LedgerBrowserState s, IReadOnlyCollection<RecordLine> lines, float width, float lead, float time)
+    {
+        var f = ImGui.GetFontSize(); if (width - lead < f * 23) return new(0, time, 0);
+        var names = lines.Where(line => line.Row is { } row && (line.Run is not null || line.Only is not null || ItemChanges(row).Length > 0)).Select(line => LineName(s, line)).ToHashSet();
+        var room = width - lead - time - IconWidth(width); var source = Math.Clamp(names.Count == 0 ? 0 : names.Max(Wide), f * 4, room * .45f);
+        // Without room for a place, the detail and the words beside the pointer have it.
+        if (width < f * 34) return new(lead, time, source);
+        var where = lines.Select(line => LinePlace(s, line)).Where(name => name.Length > 0).ToHashSet(); if (where.Count == 0) return new(lead, time, source);
+        var gil = lines.Select(line => line.Run is { } run ? RunGil(run).Text : line.Row is { } row && ShownGil(row) is { } change and not 0 ? Signed(change) : "").Where(text => text.Length > 0).ToHashSet();
+        return new(lead, time, source, Math.Min(where.Max(Wide), room * .27f), Math.Max(Wide(T(TextKey.RecordKindGil)), gil.Count == 0 ? 0 : gil.Max(Wide)));
+    }
+
+    /// <summary>Draws the place of a line and returns where its items have to end.</summary>
+    private static float DrawPlace(string place, LineColumns columns, float end, float y, float right)
+    {
+        if (columns.Place == 0 || place.Length == 0) return right;
+        var f = ImGui.GetFontSize(); var x = end - columns.Gil - f * 1.2f - columns.Place; Word(new(x, y), Fit(place, columns.Place), LedgerColors.Muted); return Math.Min(right, x - f * .8f);
+    }
+
+    private LineColumns ColumnsOf(LedgerBrowserState s, List<RecordLine> lines, float width)
+    {
+        // Names of duties arrive a little later, so the widths are looked at again from time to time.
+        var f = ImGui.GetFontSize(); if (recordColumns.Lines == lines && recordColumns.Font == f && recordColumns.Width == width && recordColumns.Korean == Korean && ImGui.GetTime() < recordColumns.Until) return recordColumns.Columns;
+        var time = s.Filter.Largest && !Compact ? Wide(HomeTime(new DateTimeOffset(DateTime.Now.Date.AddDays(-200)))) + f * 1.6f : Wide(Compact ? "00:00" : "00:00:00") + f;
+        var lead = lines.Any(line => line.Run is not null) ? f : 0; var columns = width - f * 1.2f < f * 24 ? new(0, time, 0) : Columns(s, lines, width - f * 1.2f, lead, time);
+        recordColumns = (lines, f, width, Korean, ImGui.GetTime() + 1, columns); return columns;
+    }
+
+    private void DrawColumnNames(LineColumns columns, float width)
+    {
+        var f = ImGui.GetFontSize(); var at = ImGui.GetCursorScreenPos(); var size = new Vector2(width, MathF.Round(f * 1.6f)); var y = at.Y + f * .2f;
+        var x = at.X + f * .6f + columns.Lead; Word(new(x, y), T(TextKey.ColumnTime), LedgerColors.Muted); x += columns.Time + IconWidth(width);
+        Word(new(x, y), T(TextKey.AnalysisSources), LedgerColors.Muted); x += columns.Source + f * .8f; Word(new(x, y), T(TextKey.ColumnItems), LedgerColors.Muted);
+        if (columns.Place > 0) DrawPlace(T(TextKey.RecordPlace), columns, at.X + width - f * .6f, y, 0);
+        // The bar for scrolling stands to the right of the amounts.
+        RightWord(at.X + width - f * .6f, y, T(TextKey.RecordKindGil), LedgerColors.Muted);
+        ImGui.GetWindowDrawList().AddLine(at + new Vector2(0, size.Y - 3), at + new Vector2(width, size.Y - 3), Paint(LedgerColors.Border)); EndPanel(at, size);
+    }
+
     private void DrawRecordList(LedgerBrowserState s, Vector2 size)
     {
         var f = ImGui.GetFontSize(); var lines = RecordLines(s); var step = MathF.Round(f * 1.7f);
         ImGui.PushStyleColor(ImGuiCol.ChildBg, LedgerColors.Panel); ImGui.PushStyleColor(ImGuiCol.Border, LedgerColors.Border);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(MathF.Round(f * .5f), MathF.Round(f * .4f)));
-        var visible = ImGui.BeginChild("RecordList", size, true);
+        var framed = ImGui.BeginChild("RecordTable", size, true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         ImGui.PopStyleVar(); ImGui.PopStyleColor(2);
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(ImGui.GetStyle().ItemSpacing.X, 0));
         try
         {
+            if (!framed) return;
+            // The total and the names of the columns stay while the lines are scrolled. A low list keeps its room for lines.
+            var inner = ImGui.GetContentRegionAvail(); var columns = ColumnsOf(s, lines, inner.X - ImGui.GetStyle().ScrollbarSize);
+            var still = columns.Source > 0 && lines.Count > 0 && size.Y >= f * 15; if (still) { DrawPeriodTotal(s, inner.X - ImGui.GetStyle().ScrollbarSize, step); DrawColumnNames(columns, inner.X - ImGui.GetStyle().ScrollbarSize); inner.Y = ImGui.GetContentRegionAvail().Y; }
+            DrawRecordRows(s, lines, step, columns, inner, still);
+        }
+        finally { ImGui.PopStyleVar(); ImGui.EndChild(); }
+    }
+
+    private void DrawPeriodTotal(LedgerBrowserState s, float width, float step)
+    {
+        if (s.ActivityHistoryOffset > 0 || RecordTotal(s) is not { Length: > 0 } total) return;
+        var f = ImGui.GetFontSize(); var at = ImGui.GetCursorScreenPos(); var name = T(TextKey.RecordPeriodTotal);
+        // Until a record is chosen, this line says that they can be pressed.
+        var hint = name + "   ·   " + T(TextKey.RecordChoose); if (ChosenRecord(s) is null && Wide(hint) + Wide(total) + f * 3 <= width) name = hint;
+        if (f * .8f + Wide(name) + Wide(total) <= width) Word(at + new Vector2(f * .3f, f * .3f), name, LedgerColors.Muted);
+        // Two amounts that do not fit beside each other stand one under the other.
+        string[] shown = Wide(total) <= width - f * .6f ? [total] : total.Split("   ");
+        for (var i = 0; i < shown.Length; i++) Word(at + new Vector2(width - f * .3f - Wide(shown[i]), f * .3f + step * .8f * i), shown[i], LedgerColors.Text);
+        EndPanel(at, new(width, step * (1 + .8f * (shown.Length - 1))));
+    }
+
+    private void DrawRecordRows(LedgerBrowserState s, List<RecordLine> lines, float step, LineColumns columns, Vector2 size, bool totalShown)
+    {
+        var f = ImGui.GetFontSize(); var visible = ImGui.BeginChild("RecordList", size, false, ImGuiWindowFlags.AlwaysVerticalScrollbar);
+        try
+        {
             if (!visible) return;
             if (toTop && !s.Busy) { ImGui.SetScrollY(0); toTop = false; }
-            var width = ImGui.GetContentRegionAvail().X; var total = RecordTotal(s);
-            if (total.Length > 0 && s.ActivityHistoryOffset == 0)
-            {
-                var at = ImGui.GetCursorScreenPos(); var name = T(TextKey.RecordPeriodTotal);
-                var short_ = f * .8f + Wide(name) + Wide(total) > width;
-                if (!short_) Word(at + new Vector2(f * .3f, f * .3f), name, LedgerColors.Muted);
-                var shown = Fit(total, width - f * .6f); Word(at + new Vector2(width - f * .3f - Wide(shown), f * .3f), shown, LedgerColors.Text);
-                EndPanel(at, new(width, step));
-            }
+            var width = ImGui.GetContentRegionAvail().X; if (!totalShown) DrawPeriodTotal(s, width, step);
             if (s.ActivityHistoryOffset > 0 && Button(TextKey.RecordsNewest, "RecordsNewest") && !s.Busy) { ImGui.SetScrollY(0); browser.FirstHistoryPage(false); return; }
             if (findSelected && !s.Busy)
             {
@@ -317,7 +391,7 @@ internal sealed partial class MainWindow
             try
             {
                 clipper.Begin(lines.Count, step);
-                while (clipper.Step()) for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) DrawRecordLine(s, lines[i], new(width, step));
+                while (clipper.Step()) for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) DrawRecordLine(s, lines[i], columns, new(width, step));
             }
             finally { clipper.Destroy(); }
             recordsScroll = ImGui.GetScrollY();
@@ -328,10 +402,10 @@ internal sealed partial class MainWindow
             var end = ImGui.GetCursorScreenPos(); Word(end + new Vector2(f * .3f, f * .3f), T(TextKey.HomeLoading), LedgerColors.Muted); EndPanel(end, new(width, step));
             if (!s.Busy && s.Error is null && homeRequest is null && ReferenceEquals(browser.State, s) && ImGui.GetScrollY() + size.Y * 2 >= ImGui.GetScrollMaxY()) browser.NextActivities();
         }
-        finally { ImGui.PopStyleVar(); ImGui.EndChild(); }
+        finally { ImGui.EndChild(); }
     }
 
-    private void DrawRecordLine(LedgerBrowserState s, RecordLine line, Vector2 size)
+    private void DrawRecordLine(LedgerBrowserState s, RecordLine line, LineColumns columns, Vector2 size)
     {
         var f = ImGui.GetFontSize(); var at = ImGui.GetCursorScreenPos(); var draw = ImGui.GetWindowDrawList();
         if (line.Row is not { } row)
@@ -341,13 +415,13 @@ internal sealed partial class MainWindow
             draw.AddLine(at + new Vector2(f * .9f + Wide(name), f * .95f), at + new Vector2(size.X - f * .3f, f * .95f), Paint(LedgerColors.Border));
             EndPanel(at, size); return;
         }
-        var time = Local(row.ObservedAt).ToString(Compact ? "HH:mm" : "HH:mm:ss", CultureInfo.InvariantCulture); var timeWidth = Wide(Compact ? "00:00" : "00:00:00") + f; var start = at + new Vector2(f * .6f, (size.Y - f) / 2);
+        var time = Local(row.ObservedAt).ToString(Compact ? "HH:mm" : "HH:mm:ss", CultureInfo.InvariantCulture); var start = at + new Vector2(f * .6f + columns.Lead, (size.Y - f) / 2); var width = size.X - f * 1.2f - columns.Lead;
         if (line.Run is { } run)
         {
             var key = KeyOf(run); var open = openRuns.Contains(key);
             if (HomeArea($"Duty{key.Duty}_{key.Entered}", at, size)) homeRequest = _ => { if (!openRuns.Remove(key)) openRuns.Add(key); recordLinesOf = default; };
             if (ImGui.IsItemHovered()) ImGui.SetTooltip(RunName(run) + "\n" + T(open ? TextKey.DutyRunClose : TextKey.DutyRunOpen));
-            DrawRun(s, run, open, start, size.X - f * 1.2f, time, timeWidth); EndPanel(at, size); return;
+            DrawRun(s, run, open, start, width, time, columns); EndPanel(at, size); return;
         }
         var selected = row.RootCommit == selectedActivity;
         if (selected) { draw.AddRectFilled(at, at + size, ImGui.GetColorU32(ImGuiCol.Header), 2); draw.AddRectFilled(at, at + new Vector2(3, size.Y), Paint(LedgerColors.Accent), 1); }
@@ -358,10 +432,17 @@ internal sealed partial class MainWindow
                 if (!next.Activities.Any(item => item.RootCommit == row.RootCommit)) return;
                 selectedActivity = row.RootCommit; browser.ExpandActivity(row.RootCommit);
             };
-        var inside = line.Inside ? f * .9f : 0;
+        // A name that had to be cut, and a place that has no column, are shown in full.
+        var where = LinePlace(s, line);
+        if (ImGui.IsItemHovered())
+        {
+            var name = LineName(s, line); string[] tips = [.. columns.Source > 0 && Wide(name) > columns.Source ? [name] : (string[])[], .. where.Length > 0 && (columns.Place == 0 || Wide(where) > columns.Place) ? [T(TextKey.RecordPlace) + ": " + where] : (string[])[]];
+            if (tips.Length > 0) ImGui.SetTooltip(string.Join("\n", tips));
+        }
+        // In columns the line beside the records of a duty is enough. Their parts stay under the others.
+        var inside = line.Inside && columns.Source == 0 ? f * .9f : 0;
         if (line.Inside) draw.AddLine(at + new Vector2(f * .9f, 0), at + new Vector2(f * .9f, size.Y), Paint(LedgerColors.Border));
-        DrawChange(s, row, start + new Vector2(inside, 0), size.X - f * 1.2f - inside, s.Filter.Largest ? Compact ? Local(row.ObservedAt).ToString("MM-dd", CultureInfo.InvariantCulture) : HomeTime(row.ObservedAt) : time,
-            s.Filter.Largest && !Compact ? Wide(HomeTime(new DateTimeOffset(DateTime.Now.Date.AddDays(-200)))) + f * 1.6f : timeWidth, line.Only, line.Inside);
+        DrawChange(s, row, start + new Vector2(inside, 0), width - inside, s.Filter.Largest ? Compact ? Local(row.ObservedAt).ToString("MM-dd", CultureInfo.InvariantCulture) : HomeTime(row.ObservedAt) : time, columns, where, line.Only, line.Inside);
         EndPanel(at, size);
     }
 
@@ -382,65 +463,73 @@ internal sealed partial class MainWindow
     private static Vector4 GilColor(LedgerActivity row, long change) => UnknownGil(row) || OwnMove(row) ? LedgerColors.Muted : change > 0 ? LedgerColors.Income : LedgerColors.Expense;
 
     // What was taken apart comes before what it became.
-    private static IEnumerable<ActivityAmount> Items(LedgerActivity row) => row.Bought is { } bought ? row.Amounts.Append(bought) : !row.Traded.IsDefaultOrEmpty ? row.Amounts.Concat(row.Traded).OrderByDescending(amount => amount.Change > 0) : OneStep(row) is null ? row.Amounts : row.Amounts.OrderByDescending(amount => amount.Change < 0);
+    private static IEnumerable<ActivityAmount> Items(LedgerActivity row) => row.Bought is { } bought ? row.Amounts.Append(bought) : !row.Traded.IsDefaultOrEmpty ? OneStep(row) is null ? row.Amounts.Concat(row.Traded).OrderByDescending(amount => amount.Change > 0) : row.Amounts.Concat(row.Traded).OrderByDescending(amount => amount.Change < 0) : OneStep(row) is null ? row.Amounts : row.Amounts.OrderByDescending(amount => amount.Change < 0);
 
     /// <summary>What an own item that went to the market list, or came back, changed here.</summary>
     private static long? Listed(LedgerActivity row) => row.Cause == FlowCause.MarketListing ? row.Amounts.FirstOrDefault(amount => amount.Asset != new AssetKey(AssetNamespace.Item, 1) && amount.Change is not (null or 0))?.Change : null;
 
-    private string RecordName(LedgerActivity row) => (StorageName(row) ?? StoreMove(row)) is { } stored ? T(stored) : row.TradedElsewhere ? Cause(FlowCause.ItemExchange) : FromDuty(row) ? T(TextKey.DutyItem) : OneStep(row) is { } step ? T(step) : row.BoughtArrival ? T(TextKey.CauseMarketPurchase) : OwnMove(row) && GilChange(row) is { } moved and not 0 ? T(moved < 0 ? TextKey.RetainerGiven : TextKey.RetainerTaken) : Listed(row) is { } listed ? T(listed < 0 ? TextKey.MarketPut : TextKey.MarketTaken) : row.UnresolvedAmount is not null ? T(TextKey.HomeUnknownSource) :
+    private string RecordName(LedgerActivity row) => (StorageName(row) ?? StoreMove(row)) is { } stored ? T(stored) : row.TradedElsewhere ? Cause(row.TradedAs) : FromDuty(row) ? T(TextKey.DutyItem) : OneStep(row) is { } step ? T(step) : row.BoughtArrival ? T(TextKey.CauseMarketPurchase) : OwnMove(row) && GilChange(row) is { } moved and not 0 ? T(moved < 0 ? TextKey.RetainerGiven : TextKey.RetainerTaken) : Listed(row) is { } listed ? T(listed < 0 ? TextKey.MarketPut : TextKey.MarketTaken) : row.UnresolvedAmount is not null ? T(TextKey.HomeUnknownSource) :
         row.SelectedMoney is { Cause: not FlowCause.Unspecified } money ? Source(money.Cause, money.Group) : HomeKind(row, GilChange(row) is not (null or 0));
 
     /// <summary>One change in one line, the same on the first page and in the history.</summary>
-    private void DrawChange(LedgerBrowserState s, LedgerActivity row, Vector2 at, float width, string time, float timeWidth, ActivityAmount? only = null, bool inside = false)
+    private void DrawChange(LedgerBrowserState s, LedgerActivity row, Vector2 at, float width, string time, LineColumns columns, string where, ActivityAmount? only = null, bool inside = false)
     {
         var f = ImGui.GetFontSize(); var wanted = s.Filter.ExactAsset; var named = s.Filter.Named?.Keys;
         var others = only is not null ? [only] : ItemChanges(row).OrderByDescending(amount => amount.Asset == wanted || named?.Contains(LedgerKeys.Asset(amount.Asset)) == true).ThenByDescending(amount => amount.Change > 0).ToArray();
-        string Text(ActivityAmount amount) => $"{AssetCaption(amount.Asset, amount.Name, s)} {Signed(amount.Change!.Value)}";
-        var unknown = UnknownGil(row); var right = at.X + width;
+        ItemText Text(ActivityAmount amount) => new($"{AssetCaption(amount.Asset, amount.Name, s)} {Signed(amount.Change!.Value)}", amount.Asset);
+        var unknown = UnknownGil(row); var right = at.X + width; var column = columns.Source; var icon = IconWidth(width); var pictures = icon > 0;
         if (ShownGil(row) is { } change && change != 0)
         {
             var amount = Signed(change); right -= Wide(amount);
             Word(new(right, at.Y), amount, GilColor(row, change)); right -= f * .8f;
         }
-        var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += timeWidth;
+        right = DrawPlace(where, columns, at.X + width, at.Y, right);
+        var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += columns.Time;
         var source = only is null ? RecordName(row) : ItemName(row, only);
-        // The only record of a stay is not inside a row with the name of the duty, so it carries that name itself.
-        if (!inside && FoldsRuns(s.Filter) && RunOf(row) is not null && places.Display(row.Place) is { Length: > 0 } duty)
+        if (StayName(s, row, inside) is { Length: > 0 } duty)
         {
-            var name = Fit(duty, right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += Wide(name) + f * .8f;
-            if (right - x > f * 3) Word(new(x, at.Y), FitItems([source, .. others.Select(Text)], right - x, "  "), LedgerColors.Muted);
+            if (pictures) { Mark(new(x, at.Y), LedgerSymbols.Duty); x += icon; }
+            var name = Fit(duty, column > 0 ? Math.Min(column, right - x) : right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += (column > 0 ? column : Wide(name)) + f * .8f;
+            if (right - x <= f * 3) return;
+            if (pictures) DrawItems(new(x, at.Y), [new(source), .. others.Select(Text)], right - x, LedgerColors.Muted, true);
+            else Word(new(x, at.Y), FitItems([source, .. others.Select(amount => Text(amount).Text)], right - x, "  "), LedgerColors.Muted);
             return;
         }
-        var kind = Fit(source, right - x); Word(new(x, at.Y), kind, unknown ? LedgerColors.Muted : LedgerColors.Text); x += Wide(kind) + f * .8f;
+        if (pictures) { Mark(new(x, at.Y), only is null ? RecordMark(row) : ItemMark(row, only)); x += icon; }
+        // Only a name with items after it has to stay in its column.
+        var held = column > 0 && others.Length > 0; var kind = Fit(source, held ? Math.Min(column, right - x) : right - x); Word(new(x, at.Y), kind, unknown ? LedgerColors.Muted : LedgerColors.Text); x += (held ? column : Wide(kind)) + f * .8f;
         if (others.Length == 0 || right - x <= f * 3) return;
-        string[] used = OneStep(row) is null ? [] : [.. others.Where(amount => amount.Change < 0).Select(Text)], came = [.. others.Where(amount => amount.Change > 0).Select(Text)];
+        ItemText[] used = OneStep(row) is null ? [] : [.. others.Where(amount => amount.Change < 0).Select(Text)], came = [.. others.Where(amount => amount.Change > 0).Select(Text)];
         // What was taken apart, and then what came out of it.
         if (used.Length > 0 && came.Length > 0)
         {
-            if (right - x < f * 9) { Word(new(x, at.Y), FitItems(came, right - x), LedgerColors.Text); return; }
-            var before = FitItems(used, Math.Max(f * 3, (right - x) * .5f)); Word(new(x, at.Y), before, LedgerColors.Muted); x += Wide(before) + f * .5f;
+            if (right - x < f * 9) { DrawItems(new(x, at.Y), came, right - x, LedgerColors.Text, pictures); return; }
+            // Both sides share the line equally, unless what came needs less. Its pictures go before those of the first item.
+            float Rest(float picture) => came.Sum(item => Wide(item.Text) + picture) + (came.Length - 1) * f * .8f + Wide(">") + f * 1.2f;
+            var half = Math.Max(Math.Max(f * 3, (right - x) * .5f), right - x - Rest(icon)); if (used.Sum(item => Wide(item.Text) + icon) + (used.Length - 1) * f * .8f > half) half = Math.Max(half, right - x - Rest(0));
+            x += DrawItems(new(x, at.Y), used, half, LedgerColors.Muted, pictures) + f * .5f;
             Word(new(x, at.Y), ">", LedgerColors.Muted); x += Wide(">") + f * .5f;
-            Word(new(x, at.Y), FitItems(came, right - x), LedgerColors.Text);
+            DrawItems(new(x, at.Y), came, right - x, LedgerColors.Text, pictures);
             return;
         }
-        Word(new(x, at.Y), FitItems([.. others.Select(Text)], right - x), LedgerColors.Muted);
+        DrawItems(new(x, at.Y), [.. others.Select(Text)], right - x, LedgerColors.Muted, pictures);
     }
 
     // Detail -------------------------------------------------------------------------------------------
 
-    private void DrawRecordDetail(LedgerBrowserState s, LedgerActivity? row, Vector2 size)
+    private void DrawRecordDetail(LedgerBrowserState s, LedgerActivity row, Vector2 size, bool beside)
     {
         var f = ImGui.GetFontSize();
         ImGui.PushStyleColor(ImGuiCol.ChildBg, LedgerColors.Panel); ImGui.PushStyleColor(ImGuiCol.Border, LedgerColors.Border);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(MathF.Round(f * .8f), MathF.Round(f * .7f)));
         // Another record starts at its top.
-        var visible = ImGui.BeginChild("RecordDetail" + (row?.RootCommit ?? 0), size, true);
+        var visible = ImGui.BeginChild("RecordDetail" + row.RootCommit, size, true);
         ImGui.PopStyleVar(); ImGui.PopStyleColor(2);
         try
         {
             if (!visible) return;
-            if (row is null) { ImGui.PushStyleColor(ImGuiCol.Text, LedgerColors.Muted); ViewParagraph(T(TextKey.RecordChoose)); ImGui.PopStyleColor(); return; }
-            ViewParagraph(RecordName(row));
+            var close = beside ? DrawDetailClose("RecordClose", () => selectedActivity = 0) : 0;
+            MarkedTitle(RecordName(row), RecordMark(row), close);
             if (ShownGil(row) is { } gil && gil != 0)
             {
                 var amount = Signed(gil); var scale = Math.Min(1.6f, ImGui.GetContentRegionAvail().X / Math.Max(1, Wide(amount))); var at = ImGui.GetCursorScreenPos();
@@ -475,11 +564,13 @@ internal sealed partial class MainWindow
             if (UnknownGil(row)) DetailNote(root?.Flows.Any(flow => flow.Evidence.EndsWith(CharacterInventoryProjector.CrossingEvidence, StringComparison.Ordinal)) == true ? TextKey.RecordCrossing : TextKey.HomeUnknownNotice);
             else if (OwnMove(row)) DetailNote(TextKey.RetainerMoveNote);
             else if (row.BoughtArrival) DetailNote(TextKey.MarketItemNote);
-            else if (row.TradedElsewhere) DetailNote(TextKey.TradeItemNote);
+            else if (row.TradedElsewhere) DetailNote(row.TradedAs == FlowCause.ItemExchange ? TextKey.TradeItemNote : TextKey.OpenedItemNote);
+            else if (Opened(row) is { } way) DetailNote(way == FlowCause.ItemOpened ? TextKey.OpenedNote : way == FlowCause.ItemAppraised ? TextKey.AppraisedNote : TextKey.MapNote);
             else if (evidence.Records.Any(record => record.RecordedEvidence is ShopTrade)) DetailNote(TextKey.TradeNote);
             else if (evidence.Records.Any(record => record.RecordedEvidence is ItemLearned)) DetailNote(TextKey.LearnedNote);
             else if (row.Storage is not null) DetailNote(TextKey.StorageNote);
-            else if (row.Causes.Contains(FlowCause.DutyLoot)) DetailNote(TextKey.DutyLootNote);
+            else if (row.Causes.Contains(FlowCause.DutyLoot)) DetailNote(row.Place is { Duty: > 0 } ? TextKey.DutyLootNote : TextKey.FieldLootNote);
+            else if (row.Causes.Contains(FlowCause.EnemyDrop)) DetailNote(TextKey.EnemyDropNote);
             else if (row.Causes.Contains(FlowCause.DutyFinish)) DetailNote(TextKey.DutyFinishNote);
             else if (row.Cause == FlowCause.MarketSale) DetailNote(TextKey.MarketSaleNote);
             else if (row.Cause == FlowCause.MarketSaleAway) DetailNote(TextKey.MarketAwayNote);
@@ -488,6 +579,7 @@ internal sealed partial class MainWindow
             else if (row.Cause == FlowCause.SaddlebagItem) DetailNote(TextKey.SaddlebagNote);
             else if (row.Causes.Contains(FlowCause.QuestGil)) DetailNote(TextKey.QuestNote);
             else if (row.Cause is FlowCause.CompanyChestPut or FlowCause.CompanyChestTaken) DetailNote(TextKey.CompanyChestNote);
+            else if (row.Cause is FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken) DetailNote(TextKey.CompanyItemNote);
             else if (row.Cause == FlowCause.Teleport) DetailNote(TextKey.TeleportNote);
             else if (row.Cause == FlowCause.Repair) DetailNote(TextKey.RepairNote);
             else if (row.Cause == FlowCause.GilObtained) DetailNote(TextKey.GilObtainedNote);
@@ -502,6 +594,19 @@ internal sealed partial class MainWindow
         finally { ImGui.EndChild(); }
     }
 
+    // Gives the list its whole width back. A small window has a button above the detail instead.
+    // Returns the width that the title has to leave free.
+    private float DrawDetailClose(string id, Action close)
+    {
+        var f = ImGui.GetFontSize(); var start = ImGui.GetCursorScreenPos(); var full = ImGui.GetContentRegionAvail().X;
+        var at = start + new Vector2(full - f * 1.4f, -f * .2f); var draw = ImGui.GetWindowDrawList();
+        if (HomeArea(id, at, new(f * 1.4f))) homeRequest = _ => close();
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.RecordClose));
+        var middle = at + new Vector2(f * .7f); var r = f * .28f; var thick = MathF.Max(1.5f, f * .1f);
+        draw.AddLine(middle - new Vector2(r), middle + new Vector2(r), Paint(LedgerColors.Muted), thick); draw.AddLine(middle + new Vector2(-r, r), middle + new Vector2(r, -r), Paint(LedgerColors.Muted), thick);
+        ImGui.SetCursorScreenPos(start); return f * 1.6f;
+    }
+
     private static void Fact(string label, string value)
     {
         var f = ImGui.GetFontSize(); ImGui.TextDisabled(label);
@@ -512,14 +617,16 @@ internal sealed partial class MainWindow
     private void DetailNote(TextKey note)
     { ImGui.PushStyleColor(ImGuiCol.Text, LedgerColors.Muted); ViewParagraph(T(note)); ImGui.PopStyleColor(); }
 
-    private static void AmountLine(string label, long amount, Vector4 color, string id = "", Action? open = null, string after = "")
+    private void AmountLine(string label, long amount, Vector4 color, string id = "", Action? open = null, string after = "", AssetKey? asset = null, FlowCause? cause = null)
     {
         var f = ImGui.GetFontSize(); var width = ImGui.GetContentRegionAvail().X; var at = ImGui.GetCursorScreenPos(); var size = new Vector2(width, MathF.Round(f * 1.5f));
         if (open is not null && HomeArea(id, at, size)) open();
         var value = Signed(amount); var right = at.X + width - Wide(value); var y = at.Y + f * .25f;
         Word(new(right, y), value, color); right -= f * .6f;
         if (after.Length > 0 && right - Wide(after) - at.X > f * 7) { right -= Wide(after); Word(new(right, y), after, LedgerColors.Muted); right -= f * .6f; }
-        Word(new(at.X, y), Fit(label, right - at.X), LedgerColors.Text);
+        var icon = asset is null && cause is null || right - at.X - Wide(label) < f * IconRoom ? 0 : MathF.Round(f * IconRoom);
+        if (icon > 0) { if (asset is { } shown) Picture(new(at.X, y), shown); else Mark(new(at.X, y), LedgerSymbols.Of(cause)); }
+        Word(new(at.X + icon, y), Fit(label, right - at.X - icon), LedgerColors.Text);
         EndPanel(at, size);
     }
 
@@ -538,7 +645,7 @@ internal sealed partial class MainWindow
         }
         if (parts.Count < 2) return;
         ImGui.Spacing(); ImGui.Separator(); ImGui.TextDisabled(T(TextKey.RecordParts));
-        foreach (var (cause, amount) in parts.OrderByDescending(part => Math.Abs(part.Value))) AmountLine(Cause(cause), amount, amount > 0 ? LedgerColors.Income : LedgerColors.Expense);
+        foreach (var (cause, amount) in parts.OrderByDescending(part => Math.Abs(part.Value))) AmountLine(Cause(cause), amount, amount > 0 ? LedgerColors.Income : LedgerColors.Expense, cause: cause);
     }
 
     private void DrawRecordItems(LedgerBrowserState s, LedgerActivity row, CaptureEnvelope? root)
@@ -554,7 +661,7 @@ internal sealed partial class MainWindow
             if (halves && i > 0 && item.Change > 0 && items[i - 1].Change < 0) { ImGui.Spacing(); ImGui.TextDisabled(T(TextKey.StepReceived)); }
             var values = root?.Updates.SelectMany(update => update.Values).Where(value => value.Asset == item.Asset && value.Before is not null).ToArray() ?? [];
             var after = values.Length == 1 ? $"{values[0].Before:N0} > {values[0].After:N0}" : "";
-            AmountLine(AssetCaption(item.Asset, item.Name, s), item.Change!.Value, LedgerColors.Text, "RecordItem" + i, () => ShowRecords(next => new HistoryFilter(next.Filter.Range).ForAsset(item.Asset, item.IsCurrency ?? false)), after);
+            AmountLine(AssetCaption(item.Asset, item.Name, s), item.Change!.Value, LedgerColors.Text, "RecordItem" + i, () => ShowRecords(next => new HistoryFilter(next.Filter.Range).ForAsset(item.Asset, item.IsCurrency ?? false)), after, item.Asset);
             if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.RecordItemHistory));
         }
         if (items.Length > 40) ImGui.TextDisabled(string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreItems), items.Length - 40));

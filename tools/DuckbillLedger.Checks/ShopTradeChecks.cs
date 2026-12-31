@@ -29,7 +29,7 @@ internal static class ShopTradeChecks
         check(book is { Costs: [{ Asset.Id: 48, Count: 950 }], Received: [{ Asset.Id: 52581, Count: 1 }] } && weapon is { Costs.Length: 2, Received.Length: 2 }, "A line of a shop is not read.");
         // Costs that are named in another way, gil, unknown tomestones and collectables are not guessed.
         ShopOffer? Odd(uint id, uint count, byte type, ushort rating = 0) => ShopOffers.Read(1, [(4551, 1, false)], [new(id, count, type, rating)], Tomestones);
-        check(Odd(2, 5, 3) is null && Odd(5060, 1, 1) is null && Odd(3, 5, 2) is null && Odd(1, 500, 0) is null && Odd(5060, 1, 0, 400) is null && Odd(5060, 0, 0) is null && Odd(4551, 1, 0) is null && Odd(5060, 1, 0) is not null, "A cost was guessed.");
+        check(Odd(9, 5, 3) is null && Odd(0, 5, 3) is null && Odd(5060, 1, 1) is null && Odd(3, 5, 2) is null && Odd(1, 500, 0) is null && Odd(5060, 1, 0, 400) is null && Odd(5060, 0, 0) is null && Odd(4551, 1, 0) is null && Odd(5060, 1, 0) is not null, "A cost was guessed.");
         var offers = ShopOffers.Index([book, book with { Shop = 9 }, potions, weapon, plain]); check(offers[Book].Length == 1 && offers[Sword].Length == 2, "The same exchange is kept twice.");
 
         ImmutableArray<ShopTrade> Look(CaptureEnvelope[] own, Action<ShopTradeTracker>? told = null, long at = 7000) { var tracker = new ShopTradeTracker(Second); foreach (var record in own) tracker.Changed(record); told?.Invoke(tracker); return tracker.Take(at, offers, Next); }

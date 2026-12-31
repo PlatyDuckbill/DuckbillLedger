@@ -29,6 +29,8 @@ public static class CharacterCaptureScope
         var expected = Containers.Select(c => new LedgerDomain("character", character.ContentId, c))
             .Where(d => selected is null || d == selected.Value).ToHashSet();
         var stored = dashboard.Coverage.Where(c => selected is null || c.Domain == selected.Value).ToDictionary(c => c.Domain);
+        // Most characters never have most of these currencies, so one counts only after it was seen.
+        expected.UnionWith(stored.Keys.Where(d => d.Kind == "character" && d.OwnerId == character.ContentId && CharacterCurrencyProjector.TryWallet(d.Container, out _)));
         var rows = expected.Union(stored.Keys).ToHashSet();
         // A valid explicit filter outside the current registry must still say never observed;
         // absence in this snapshot cannot become a known empty location.

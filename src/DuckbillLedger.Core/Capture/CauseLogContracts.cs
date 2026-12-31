@@ -18,7 +18,8 @@ public sealed record CauseLog(ObservationId Id, Guid Receipt, uint LogId, CauseA
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CapturePlace? Place = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Loot = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Finish = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] uint Quest = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] uint Quest = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Drop = false);
 public readonly record struct CauseLogBinding(int Item = 0, int? Quantity = null, int? Gil = null,
     int? CounterItem = null, int? CounterQuantity = null, bool WalletOnly = false, int QuantityOffset = 0, bool EventItem = false);
 
@@ -111,6 +112,29 @@ public static class CauseLogContracts
         [5268] = "E591F8154A6BE93EC40C36EB29AC69295016C1C24A277BF83D0AF2C32E2208D2",
         [5751] = "E9C8799DFE76AE67ECAFFB691FB39511635290C6A223FD47B168E498C2B721C6",
         [11598] = "7E734AF1DF8A0B44595889BB8416C5204EF586834B86B65E9BC888CA09E54E98",
+        // What a person found in an item, and the key item that a map became. The last one is read as ItemOpened.
+        [7431] = "B0FE9AB4AD0A4D3B74D05AB2B70B9B3366CEDB11540FDC7343D570CA0829A327",
+        [7433] = "5F864C381D09BDCFA631C12F2404140518DD843E8D82A7D07BFD03D167A5019B",
+        [ItemOpened.DecipherMessage] = "6C218B4BE41E47FC8D2C72E7141F55A7B790117677C2330D113FA43091E7DD06",
+        // Items with a named reason: the company chest, fishing, lotteries, the bonus of a server, and items that were used up.
+        [1238] = "57A3688C08D81CE6CC5CDF6F2DACCF863696854F012DD25A8E518A65F2702F69",
+        [1415] = "4D5CCC29B54444798C3E5848CF58488DFE406A3F405A6CCCC80902EFA18DC8C4",
+        [1416] = "28716AB03B48AD16FE6FE889E9B648416A41BB7EB2331FE8F0C54E4D3EC7C887",
+        [1851] = "701F58AF3698BC313C8ED72C46B9F7913C6D3C57D30D0C156539280B227B9414",
+        [1852] = "A69D39488065E3644DFB4B7D36C8ECDEEFFBAA0F1C8385FDEC0C9893F12A5515",
+        [1854] = "7584799DE33908CE06887AC9A8E779EB196D206128C14FA80FF28C80B45BDC61",
+        [1855] = "DC49E4C9F9A23667FF27DD3D6D986B3FC67B55FBFF0C1309F0C7ABA26AAA7766",
+        [1948] = "B7C5A315623A61081C57A2977B85F240DA43E6725C547A1693DBACF0C96339B8",
+        [3512] = "0C69604FF039F1379134904BC66924C23A9FBC1D9AE5DE577690B5C20C8877E3",
+        [3559] = "474ED47D321F1CC5C3E4E2284E63AF8F51E12316584F7198983599D18759EF74",
+        [3576] = "E5F9666B0BE297A7CFE361356AC47C4ACE6566F3427CA947BB28475BC1EA85AA",
+        [3577] = "BB17EDA702E4AF3D2340E25F252256DB19DAF4D4226C0017FD536B2B80555A87",
+        [3988] = "02129D615559C66B07742589E719588618CD97D11CF5A97303477BAF91AA35CE",
+        [4591] = "321D904E6DABF6EAF021FDA4B8F6FFE3F3DF245678872C4893D2C5A25C95B1AC",
+        [5841] = "33DCC4C36B994CB96A6817465665B59C58FB70E641E122739A317386A50DFF13",
+        [9489] = "33DCC4C36B994CB96A6817465665B59C58FB70E641E122739A317386A50DFF13",
+        [10800] = "8A388641A1DAA729EDA8B054786D652ECE67B006AC55C58A9D5223AA6A8A05BA",
+        [11255] = "3DC55768D84DB85A14B9A24A5D0B21289898EBE08AA3B2EF302ACC5A25013492",
         // Sales pay a retainer. They are read as MarketSale and never matched with the wallet.
         [MarketSales.Several] = "25DBFEFAF5C363794DD185F62CDF1E337C2F3B03C11BED4B98F276DCA94946C8",
         [MarketSales.One] = "D76F1F1D0DDD00DD4B47AB9564F65E68476E364F641AEE593BC8E6E6DF2236BC",
@@ -123,32 +147,40 @@ public static class CauseLogContracts
     {
         2246 => FlowCause.RouletteBonus, 2244 => FlowCause.AdventurerBonus, 2163 => FlowCause.FirstTimeBonus,
         1258 or 1605 or 1798 => FlowCause.GilObtained,
-        535 => FlowCause.ItemUse, 750 or 751 or 1049 or 1050 or 1232 or 1233 => FlowCause.ItemObtained,
+        535 or 1238 or 4591 or 5841 or 9489 or 11255 => FlowCause.ItemUse, 750 or 751 or 1049 or 1050 or 1232 or 1233 => FlowCause.ItemObtained,
         1688 => FlowCause.NpcSale, 1687 or 1689 => FlowCause.NpcPurchase, 720 => FlowCause.ItemDiscard,
         1156 or 1157 or 1158 or 1159 => FlowCause.CraftResult, 4321 => FlowCause.DesynthesisInput,
         3553 => FlowCause.ReductionInput, 1200 or 5921 => FlowCause.MateriaExtraction,
         4322 or 4323 => FlowCause.DesynthesisResult, 3554 or 3555 => FlowCause.ReductionResult,
-        27 or 28 or 675 => FlowCause.MailReceived, 673 => FlowCause.MailSent, 1417 => FlowCause.ServerBonus, 1853 => FlowCause.CompanyChestPut, 1856 => FlowCause.CompanyChestTaken,
+        27 or 28 or 675 => FlowCause.MailReceived, 673 => FlowCause.MailSent, 1415 or 1416 or 1417 => FlowCause.ServerBonus, 1853 => FlowCause.CompanyChestPut, 1856 => FlowCause.CompanyChestTaken,
         4590 or 6080 => FlowCause.GilSpent, 6043 => FlowCause.MannequinPurchase, 7993 => FlowCause.Donation, 10106 => FlowCause.RepairReward, 10922 or 10923 => FlowCause.Received,
-        1215 or 1946 or 4298 or 11580 => FlowCause.ItemExchange,
+        1851 or 1852 => FlowCause.CompanyItemPut, 1854 or 1855 => FlowCause.CompanyItemTaken, 3512 or 3559 or 3576 or 3577 => FlowCause.FishCaught, 3988 or 10800 => FlowCause.PrizeWon,
+        1215 or 1946 or 1948 or 4298 or 11580 => FlowCause.ItemExchange,
         1201 => FlowCause.MateriaMeld, 1202 => FlowCause.MateriaLoss, 10508 => FlowCause.DyeUse,
         1283 or 4334 or 7972 or 10920 or 10921 => FlowCause.ItemHandedOver,
-        734 or 735 => FlowCause.MarketPurchase, _ => FlowCause.Unspecified,
+        734 or 735 => FlowCause.MarketPurchase, 7431 or 7433 => FlowCause.ItemAppraised, _ => FlowCause.Unspecified,
     };
+
+    /// <summary>The message says why the item came. It wins over a second message that only says that the same item came.</summary>
+    public static bool NamesArrival(uint id) => Cause(id) is FlowCause.ItemAppraised or FlowCause.ServerBonus or FlowCause.CompanyItemTaken or FlowCause.FishCaught or FlowCause.PrizeWon;
+
+    /// <summary>Received by gathering. Such an item is not from a coffer or an enemy that happens to be near.</summary>
+    public static bool Gathered(uint id) => id is 1049 or 1050;
 
     /// <summary>A generic gil notification received inside a duty is kept as its own source. It says
     /// where the gil arrived, not that it was a clear reward. Records without a place stay generic.</summary>
     public static FlowCause Cause(CauseLog log) => Cause(log.LogId) is var cause && cause == FlowCause.GilObtained &&
         log.Place is { Duty: > 0 } ? FlowCause.DutyGil : cause == FlowCause.GilObtained && log.Quest > 0 ? FlowCause.QuestGil : cause == FlowCause.ItemObtained && log.Loot ? FlowCause.DutyLoot :
-        cause == FlowCause.ItemObtained && log.Finish ? FlowCause.DutyFinish : cause;
+        cause == FlowCause.ItemObtained && log.Finish ? FlowCause.DutyFinish : cause == FlowCause.ItemObtained && log.Drop ? FlowCause.EnemyDrop : cause;
 
     public static CauseLogBinding Binding(uint id) => id switch
     {
         2163 or 2244 or 2246 => new(Quantity: 1, WalletOnly: true),
         1258 or 1605 or 1798 => new(Quantity: 0, WalletOnly: true),
-        734 or 751 or 1050 or 1233 or 720 or 1157 or 1159 or 27 or 4323 or 3555 => new(Quantity: 1),
+        734 or 751 or 1050 or 1233 or 720 or 1157 or 1159 or 27 or 4323 or 3555 or 7433 or 1416 or 1852 or 1855 or 3988 or 10800 or 5841 or 9489 or 11255 => new(Quantity: 1),
+        3559 or 3577 => new(Quantity: 3),
         1687 or 1688 or 1689 or 6043 or 7993 => new(Quantity: 1, Gil: 2), 28 or 673 or 675 or 1417 or 1853 or 1856 or 4590 or 6080 or 10106 or 10923 => new(Quantity: 0, WalletOnly: true),
-        1215 => new(CounterItem: 1, CounterQuantity: 2), 1946 => new(Quantity: 1, CounterItem: 2, CounterQuantity: 3),
+        1215 => new(CounterItem: 1, CounterQuantity: 2), 1946 or 1948 => new(Quantity: 1, CounterItem: 2, CounterQuantity: 3),
         4298 => new(Item: 1, Quantity: 2, CounterItem: 0), 11580 => new(Quantity: 1, CounterItem: 2),
         1201 => new(Item: 1, Quantity: 2, QuantityOffset: 1), 1202 => new(Item: 1, Quantity: 2), 10508 => new(Item: 2),
         4334 or 10920 or 10922 => new(Quantity: 1), 10921 => new(Quantity: 0, WalletOnly: true), 7972 => new(EventItem: true), _ => new(),
@@ -156,6 +188,8 @@ public static class CauseLogContracts
     public static bool TryQuantity(uint id, int raw, out int quantity)
     {
         quantity = 0; var offset = Binding(id).QuantityOffset;
+        // The prize messages show a count from two on. Below that the text says one.
+        if (raw == 0 && Cause(id) == FlowCause.PrizeWon) raw = 1;
         if (Cause(id) == FlowCause.Unspecified || raw < 0 || raw > int.MaxValue - offset) return false;
         quantity = raw + offset; return quantity > 0;
     }
@@ -172,16 +206,17 @@ public static class CauseLogContracts
         (asset.Namespace == AssetNamespace.EventItem ? source == CharacterKeyItemsProjector.Source && domain.Container == 2004 :
             asset.Namespace == AssetNamespace.Item && (source == CharacterInventoryProjector.Source &&
                 (asset.Id == 1 ? domain.Container == 2000 : domain.Container is >= 0 and <= 3 || asset.Id is >= 2 and <= 19 && domain.Container == 2001) ||
-                source == CharacterCurrencyProjector.Source && cause is FlowCause.CurrencyObtained or FlowCause.ItemExchange && ItemNotice.IsWallet(asset) && domain.Container == CharacterCurrencyProjector.WalletContainer(asset.Id) ||
-                source == CharacterArmouryProjector.Source && cause is FlowCause.ItemExchange or FlowCause.DesynthesisInput or FlowCause.MarketListing or FlowCause.DutyLoot or FlowCause.DutyFinish or FlowCause.RetainerItem or FlowCause.SaddlebagItem && asset.Id > 19 &&
+                source == CharacterCurrencyProjector.Source && cause is FlowCause.CurrencyObtained or FlowCause.ItemExchange or FlowCause.ItemOpened && ItemNotice.IsWallet(asset) && domain.Container == CharacterCurrencyProjector.WalletContainer(asset.Id) ||
+                source == CharacterArmouryProjector.Source && cause is FlowCause.ItemExchange or FlowCause.DesynthesisInput or FlowCause.MarketListing or FlowCause.DutyLoot or FlowCause.DutyFinish or FlowCause.RetainerItem or FlowCause.SaddlebagItem or FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.EnemyDrop or FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken or FlowCause.PrizeWon or FlowCause.ServerBonus && asset.Id > 19 &&
                 !asset.IsCollectable && CharacterArmouryProjector.Containers.Contains(domain.Container)));
-    public static int Direction(FlowCause cause) => cause is FlowCause.ItemUse or FlowCause.NpcSale or FlowCause.ItemDiscard or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.MateriaLoss or FlowCause.DyeUse or FlowCause.ItemHandedOver or FlowCause.CompanyChestPut or FlowCause.Donation or FlowCause.GilSpent or FlowCause.MailSent ? -1 : 1;
-    public static FlowKind Kind(FlowCause cause, bool outflow) => cause is FlowCause.CraftResult or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.MateriaExtraction or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.DyeUse or FlowCause.DesynthesisResult or FlowCause.ReductionResult
+    public static int Direction(FlowCause cause) => cause is FlowCause.ItemUse or FlowCause.NpcSale or FlowCause.ItemDiscard or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.MateriaLoss or FlowCause.DyeUse or FlowCause.ItemHandedOver or FlowCause.CompanyChestPut or FlowCause.CompanyItemPut or FlowCause.Donation or FlowCause.GilSpent or FlowCause.MailSent ? -1 : 1;
+    public static FlowKind Kind(FlowCause cause, bool outflow) => cause is FlowCause.CraftResult or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.MateriaExtraction or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.DyeUse or FlowCause.DesynthesisResult or FlowCause.ReductionResult or FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.MapDeciphered
         ? FlowKind.Conversion : outflow ? FlowKind.Expenditure : FlowKind.Acquisition;
 
     public static bool IsValid(CauseLog log) => log is not null && log.Id.IsValid && log.Id.Source == LogSource &&
         log.Receipt != Guid.Empty && log.MonotonicTicks >= 0 && log.Place is not { IsValid: false } && Enum.IsDefined(log.Actor) && log.Actor != CauseActor.Other &&
-        (!log.Loot && !log.Finish || log.Loot != log.Finish && Cause(log.LogId) == FlowCause.ItemObtained && log.Place is { Duty: > 0 }) &&
+        (!log.Loot && !log.Finish && !log.Drop || (log.Loot ? 1 : 0) + (log.Finish ? 1 : 0) + (log.Drop ? 1 : 0) == 1 && Cause(log.LogId) == FlowCause.ItemObtained &&
+            log.Place is { } where && (where.Duty > 0 ? !log.Drop : !log.Finish && !Gathered(log.LogId))) &&
         (log.Quest == 0 || log.Quest > QuestGil.FirstQuest && Cause(log.LogId) == FlowCause.GilObtained && log.Place is not { Duty: > 0 }) &&
         log.Asset.IsValid && log.Asset.Namespace == (Binding(log.LogId).EventItem ? AssetNamespace.EventItem : AssetNamespace.Item) &&
         (!Binding(log.LogId).EventItem || !log.Asset.IsHq && !log.Asset.IsCollectable) && log.Asset.IsCollectable == (Cause(log.LogId) == FlowCause.ReductionInput) &&
@@ -200,13 +235,14 @@ public static class CauseLogContracts
             // earned in the duty. Actor Unknown is allowed, Other never is.
             FlowCause.RouletteBonus or FlowCause.AdventurerBonus or FlowCause.FirstTimeBonus or FlowCause.GilObtained =>
                 log.Asset == new AssetKey(AssetNamespace.Item, 1) && log.Gil == 0,
-            FlowCause.ItemUse => log.Actor == CauseActor.Local && log.Quantity == 1 && log.Gil == 0,
-            FlowCause.ItemObtained => log.Actor == CauseActor.Local && log.Gil == 0,
+            // Only the first of these messages names who used the item. The others are personal.
+            FlowCause.ItemUse => (log.LogId != 535 || log.Actor == CauseActor.Local) && log.Gil == 0,
+            FlowCause.ItemObtained or FlowCause.FishCaught => log.Actor == CauseActor.Local && log.Gil == 0,
             FlowCause.NpcSale or FlowCause.NpcPurchase or FlowCause.MarketPurchase or FlowCause.Donation or FlowCause.MannequinPurchase => log.Gil > 0,
-            FlowCause.ServerBonus or FlowCause.CompanyChestPut or FlowCause.CompanyChestTaken or FlowCause.RepairReward or FlowCause.GilSpent or FlowCause.MailSent =>
+            FlowCause.CompanyChestPut or FlowCause.CompanyChestTaken or FlowCause.RepairReward or FlowCause.GilSpent or FlowCause.MailSent =>
                 log.Asset == new AssetKey(AssetNamespace.Item, 1) && log.Gil == 0,
-            FlowCause.Received => log.Gil == 0 && Binding(log.LogId).WalletOnly == (log.Asset == new AssetKey(AssetNamespace.Item, 1)),
-            FlowCause.ItemDiscard => log.Gil == 0,
+            FlowCause.Received or FlowCause.ServerBonus => log.Gil == 0 && Binding(log.LogId).WalletOnly == (log.Asset == new AssetKey(AssetNamespace.Item, 1)),
+            FlowCause.ItemDiscard or FlowCause.ItemAppraised or FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken or FlowCause.PrizeWon => log.Gil == 0,
             FlowCause.CraftResult => log.Gil == 0 && (log.LogId is 1158 or 1159 || log.Actor == CauseActor.Local),
             FlowCause.DesynthesisInput => log.Actor == CauseActor.Local && log.Gil == 0,
             // Result messages have no actor/input/completion parameter. They prove only

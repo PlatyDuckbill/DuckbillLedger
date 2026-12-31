@@ -203,7 +203,7 @@ internal static partial class LedgerWriter
         {
             if (!leg.QuantityVerified || !seen.Add((leg.Domain, leg.Asset)) || leg.QuantityObservation != flow.QuantityObservation || leg.CauseObservation != flow.CauseObservation ||
                 leg.ReceiptId != flow.ReceiptId || leg.Cause != flow.Cause ||
-                flow.Cause != FlowCause.ItemUse && leg.Confidence == Confidence.Confirmed) return false;
+                (flow.Cause != FlowCause.ItemUse || cause.LogId != 535) && leg.Confidence == Confidence.Confirmed) return false;
             var primary = leg.Asset == cause.Asset;
             if (!primary && leg.Asset != secondary) return false;
             var expectedDirection = primary ? direction : -direction;

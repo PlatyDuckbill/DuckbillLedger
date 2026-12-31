@@ -49,13 +49,13 @@ internal sealed partial class MainWindow
         ImGui.BeginDisabled(preferencesReadOnly);
         try
         {
-            GameThemeChrome.SectionLabel(T(TextKey.SettingsRecording));
+            Section(Symbol.Record, TextKey.SettingsRecording);
             var automatic = preferences.AutomaticRecording;
             if (ImGui.Checkbox(T(TextKey.AutomaticRecording) + "###AutomaticRecording", ref automatic))
                 SavePreferences(preferences with { AutomaticRecording = automatic });
             Explain(TextKey.AutomaticRecordingNotice);
 
-            GameThemeChrome.SectionLabel(T(TextKey.SettingsScreen));
+            Section(Symbol.Screen, TextKey.SettingsScreen);
             var retainers = preferences.IncludeRetainers;
             if (ImGui.Checkbox(T(TextKey.IncludeRetainers) + "###IncludeRetainers", ref retainers))
                 SavePreferences(preferences with { IncludeRetainers = retainers });
@@ -89,7 +89,7 @@ internal sealed partial class MainWindow
         }
         finally { ImGui.EndDisabled(); }
 
-        GameThemeChrome.SectionLabel(T(TextKey.SettingsData));
+        Section(Symbol.Data, TextKey.SettingsData);
         if (s.Path is null) ViewParagraph(T(TextKey.SettingsDataClosed));
         else DrawData(s);
 
@@ -112,7 +112,7 @@ internal sealed partial class MainWindow
     // The version and the one thing to send when something looks wrong. Nothing leaves the PC by itself.
     private void DrawHelp(LedgerBrowserState s)
     {
-        GameThemeChrome.SectionLabel(T(TextKey.SettingsHelp));
+        Section(Symbol.Help, TextKey.SettingsHelp);
         ImGui.TextUnformatted(string.Format(CultureInfo.CurrentCulture, T(TextKey.HelpVersion), typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"));
         ViewParagraph(T(TextKey.HelpUnknown));
         ViewParagraph(T(TextKey.HelpReport));

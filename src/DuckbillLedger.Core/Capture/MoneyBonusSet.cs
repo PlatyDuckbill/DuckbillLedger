@@ -18,7 +18,7 @@ public static class MoneyBonusSet
         log.Actor == CauseActor.Local && CauseLogContracts.IsValid(log);
 
     public static bool IsMember(CauseLog log) => IsLocalBonus(log) ||
-        CauseLogContracts.Cause(log.LogId) is FlowCause.GilObtained or FlowCause.ServerBonus && CauseLogContracts.IsValid(log);
+        log.Asset == Gil && CauseLogContracts.Cause(log.LogId) is FlowCause.GilObtained or FlowCause.ServerBonus && CauseLogContracts.IsValid(log);
 
     public static bool IsSet(string version) => version is Version or MixedVersion;
     public static string VersionFor(IEnumerable<CauseLog> logs) => logs.All(IsLocalBonus) ? Version : MixedVersion;

@@ -187,6 +187,8 @@ internal sealed partial class MainWindow
         if (Wide(value) <= width) return value;
         var length = value.Length;
         while (length > 1 && Wide(value[..length] + "...") > width) length--;
+        // A number that lost its last digits looks like another number, so a cut never ends in one.
+        if (value[..length].TrimEnd() is [.., (>= '0' and <= '9') or ',']) length = value[..length].TrimEnd("0123456789,.+- ".ToCharArray()).Length;
         return length <= 1 ? "" : value[..length].TrimEnd() + "...";
     }
     private static string Signed(long value) => value.ToString("+#,0;-#,0;0", CultureInfo.CurrentCulture);
@@ -211,16 +213,17 @@ internal sealed partial class MainWindow
 
     private static void EndPanel(Vector2 at, Vector2 size) { ImGui.SetCursorScreenPos(at); ImGui.Dummy(size); }
 
-    private bool HomeTitle(Vector2 at, float width, string title, string? link = null, string id = "")
+    private bool HomeTitle(Vector2 at, float width, string title, string? link = null, string id = "", (Symbol Symbol, Vector4 Color) mark = default)
     {
-        var f = ImGui.GetFontSize(); var clicked = false; var room = width - f * 1.6f;
+        var f = ImGui.GetFontSize(); var clicked = false; var icon = mark.Symbol == Symbol.None ? 0 : IconWidth(width); var room = width - f * 1.6f - icon;
         if (link is not null)
         {
             var length = Wide(link + " >"); room -= length + f;
             clicked = HomeArea(id, at + new Vector2(width - length - f * 1.2f, f * .3f), new(length + f * .8f, f * 1.5f));
             Word(at + new Vector2(width - length - f * .8f, f * .55f), link + " >", LedgerColors.Accent);
         }
-        Word(at + new Vector2(f * .8f, f * .55f), Fit(title, room), LedgerColors.Text);
+        if (icon > 0) Mark(at + new Vector2(f * .8f, f * .55f), mark);
+        Word(at + new Vector2(f * .8f + icon, f * .55f), Fit(title, room), LedgerColors.Text);
         return clicked;
     }
 
@@ -246,8 +249,8 @@ internal sealed partial class MainWindow
         var retainers = money.LastBalance is null ? RetainerBook.Empty : Retainers(s);
         var balance = (money.LastBalance + retainers.Gil)?.ToString("N0", CultureInfo.CurrentCulture) ?? T(TextKey.HomeBalanceNone);
         var net = money.ClassifiedNet(true);
-        (string Label, string Value, Vector4 Color)[] cells = [(T(TextKey.HomeIncome), money.Income(true).ToString("N0", CultureInfo.CurrentCulture), LedgerColors.Income),
-            (T(TextKey.HomeExpense), money.Expense(true).ToString("N0", CultureInfo.CurrentCulture), LedgerColors.Expense), (T(TextKey.HomeNet), Signed(net), LedgerColors.Text)];
+        (string Label, string Value, Vector4 Color, Symbol Symbol)[] cells = [(T(TextKey.HomeIncome), money.Income(true).ToString("N0", CultureInfo.CurrentCulture), LedgerColors.Income, Symbol.Plus),
+            (T(TextKey.HomeExpense), money.Expense(true).ToString("N0", CultureInfo.CurrentCulture), LedgerColors.Expense, Symbol.Minus), (T(TextKey.HomeNet), Signed(net), LedgerColors.Text, Symbol.Balance)];
         var left = wide ? full * .38f : pad; var each = (full - left - (wide ? 0 : pad)) / 3;
         var size = Math.Min(1.35f, cells.Min(cell => each * .92f / Math.Max(1, Wide(cell.Value))));
         var rows = !wide && size < .95f;
@@ -270,22 +273,26 @@ internal sealed partial class MainWindow
         }
         else if (unseen && Wide(title + " · " + T(TextKey.HomeNoRetainers)) <= (wide ? left - f * 1.6f : full) - pad * 2) title += " · " + T(TextKey.HomeNoRetainers);
         Word(at + new Vector2(pad, pad * .8f), title, LedgerColors.Muted);
-        Word(at + new Vector2(pad, pad + f * 1.1f), balance, known ? LedgerColors.Text : LedgerColors.Muted, Math.Min(1.75f, ((wide ? left - f * 1.6f : full) - pad * 2) / Math.Max(1, Wide(balance))));
+        var coin = Roomy(full) ? MathF.Round(f * 2.1f) : 0; if (coin > 0) Picture(at + new Vector2(pad, pad + f * 1.15f), GilItem, 1.35f);
+        Word(at + new Vector2(pad + coin, pad + f * 1.1f), balance, known ? LedgerColors.Text : LedgerColors.Muted, Math.Min(1.75f, ((wide ? left - f * 1.6f : full) - pad * 2 - coin) / Math.Max(1, Wide(balance))));
         if (wide) draw.AddLine(at + new Vector2(left - f * 1.2f, pad), at + new Vector2(left - f * 1.2f, height - pad), line);
         else draw.AddLine(at + new Vector2(pad, f * 3.75f), at + new Vector2(full - pad, f * 3.75f), line);
+        var icon = cells.Max(cell => Wide(cell.Label)) + f * (IconRoom + .3f) <= (rows ? full * .4f : each) ? MathF.Round(f * IconRoom) : 0;
         for (var i = 0; i < cells.Length; i++)
         {
-            var (label, value, color) = cells[i];
+            var (label, value, color, symbol) = cells[i];
             if (rows)
             {
                 var y = f * (4.2f + 1.5f * i);
                 Total(i, at + new Vector2(pad * .5f, y - f * .2f), new(full - pad, f * 1.4f));
-                Word(at + new Vector2(pad, y), label, LedgerColors.Muted); Word(at + new Vector2(full - pad - Wide(value), y), value, color);
+                if (icon > 0) Mark(at + new Vector2(pad, y), symbol, color);
+                Word(at + new Vector2(pad + icon, y), label, LedgerColors.Muted); Word(at + new Vector2(full - pad - Wide(value), y), value, color);
                 continue;
             }
             var x = left + each * i; var top = wide ? pad * .8f : f * 4.1f;
             Total(i, at + new Vector2(x - f * .4f, top - f * .2f), new(each - f * .2f, f * 3.1f));
-            Word(at + new Vector2(x, top), label, LedgerColors.Muted); Word(at + new Vector2(x, top + f * 1.35f), value, color, size);
+            if (icon > 0) Mark(at + new Vector2(x, top), symbol, color);
+            Word(at + new Vector2(x + icon, top), label, LedgerColors.Muted); Word(at + new Vector2(x, top + f * 1.35f), value, color, size);
         }
         EndPanel(at, new(full, height));
 
@@ -305,26 +312,31 @@ internal sealed partial class MainWindow
         var unknown = money.UnresolvedIn != 0 || money.UnresolvedOut != 0;
         if (!unknown && money.OpenGaps == 0) return;
         var f = ImGui.GetFontSize(); var full = ImGui.GetContentRegionAvail().X; var pad = f * .8f;
-        var parts = new List<(string Text, Vector4 Color)>(3);
+        var parts = new List<(string Text, Vector4 Color, Symbol Symbol)>(3); var icon = IconWidth(full);
         if (unknown)
         {
-            parts.Add((T(TextKey.HomeUnknown), LedgerColors.Text));
-            parts.Add((string.Join("   ", new[] { money.UnresolvedIn, -money.UnresolvedOut }.Where(v => v != 0).Select(Signed)), LedgerColors.Muted));
+            parts.Add((T(TextKey.HomeUnknown), LedgerColors.Text, Symbol.Unknown));
+            parts.Add((string.Join("   ", new[] { money.UnresolvedIn, -money.UnresolvedOut }.Where(v => v != 0).Select(Signed)), LedgerColors.Muted, Symbol.None));
         }
-        if (money.OpenGaps > 0) parts.Add((string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeGaps), money.OpenGaps), LedgerColors.Muted));
+        if (money.OpenGaps > 0) parts.Add((string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeGaps), money.OpenGaps), LedgerColors.Muted, Symbol.Warning));
+        float Icon(int part) => parts[part].Symbol == Symbol.None ? 0 : icon;
         var more = full > f * 34 ? T(TextKey.HomeOpenHistory) + " >" : ">";
         var room = full - pad * 2 - Wide(more) - f; var x = 0f; var y = 0; var places = new Vector2[parts.Count];
         for (var i = 0; i < parts.Count; i++)
         {
-            if (i > 0 && x + Wide(parts[i].Text) > room) { x = 0; y++; }
-            places[i] = new(x, y); x += Wide(parts[i].Text) + f * .9f;
+            if (i > 0 && x + Icon(i) + Wide(parts[i].Text) > room) { x = 0; y++; }
+            places[i] = new(x, y); x += Icon(i) + Wide(parts[i].Text) + f * .9f;
         }
         var height = f * (1.9f + 1.4f * y); var at = ImGui.GetCursorScreenPos(); var draw = ImGui.GetWindowDrawList();
         draw.AddRectFilled(at, at + new Vector2(full, height), Paint(LedgerColors.Accent with { W = .09f }), 3);
         if (HomeArea("HomeUnknown", at, new(full, height))) HomeOpen(m => m.UnresolvedIn != 0 || m.UnresolvedOut != 0 ? m.UnresolvedHistory() : m.Records().Gaps);
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(string.Join("\n", (string[])[.. unknown ? [T(TextKey.HomeUnknownNotice)] : (string[])[], .. money.OpenGaps > 0 ? [T(TextKey.HomeGapNotice)] : (string[])[]]));
         draw.AddRectFilled(at, at + new Vector2(3, height), Paint(LedgerColors.Accent), 1);
-        for (var i = 0; i < parts.Count; i++) Word(at + new Vector2(pad + places[i].X, f * (.45f + 1.4f * places[i].Y)), Fit(parts[i].Text, room), parts[i].Color);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var from = at + new Vector2(pad + places[i].X, f * (.45f + 1.4f * places[i].Y)); if (Icon(i) > 0) Mark(from, parts[i].Symbol, LedgerColors.Accent);
+            Word(from + new Vector2(Icon(i), 0), Fit(parts[i].Text, room - Icon(i)), parts[i].Color);
+        }
         Word(at + new Vector2(full - Wide(more) - pad, (height - f) / 2), more, LedgerColors.Accent);
         EndPanel(at, new(full, height));
     }
@@ -364,18 +376,18 @@ internal sealed partial class MainWindow
     private bool Tight(List<HomeSource> rows, float width)
     {
         var f = ImGui.GetFontSize(); var sign = rows.Any(row => row.Row.Group is not null) ? f * 1.1f : 0;
-        return rows.Any(row => Wide(Source(row.Row.Cause, row.Row.Group)) + Wide(Num(row.Gil)) + (row.Member ? f * .7f : 0) > width - sign - f * 5);
+        return rows.Any(row => Wide(Source(row.Row.Cause, row.Row.Group)) + Wide(Num(row.Gil)) + (row.Member ? f * .7f : 0) > width - sign - IconWidth(width) - f * 5);
     }
 
     private void DrawHomeSourcePanel(MoneyFlowSnapshot money, List<HomeSource> rows, int more, bool income, Vector2 size)
     {
         var f = ImGui.GetFontSize(); var pad = f * .8f; var side = income ? "Income" : "Expense"; var at = HomePanel(size); var draw = ImGui.GetWindowDrawList();
         if (HomeTitle(at, size.X, T(income ? TextKey.HomeTopIncome : TextKey.HomeTopExpense),
-            more > 0 ? string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreSources), more) : null, "HomeMore" + side)) { sourcesByExpense = !income; GoTo("Sources"); }
+            more > 0 ? string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeMoreSources), more) : null, "HomeMore" + side, income ? (Symbol.Plus, LedgerColors.Income) : (Symbol.Minus, LedgerColors.Expense))) { sourcesByExpense = !income; GoTo("Sources"); }
         if (rows.Count == 0) Word(at + new Vector2(pad, f * 2.2f), Fit(T(income ? TextKey.HomeNoIncome : TextKey.HomeNoExpense), size.X - pad * 2), LedgerColors.Muted);
         var total = income ? money.Income(true) : money.Expense(true); var y = at.Y + f * 2.1f;
         // Names start at the same edge, with or without the sign that opens a group.
-        var sign = rows.Any(row => row.Row.Group is not null) ? f * 1.1f : 0; var below = Tight(rows, size.X) ? f * 1.25f : 0;
+        var sign = rows.Any(row => row.Row.Group is not null) ? f * 1.1f : 0; var below = Tight(rows, size.X) ? f * 1.25f : 0; var icon = IconWidth(size.X);
         foreach (var (row, gil, member) in rows)
         {
             var height = f * (member ? 1.5f : 1.75f) + below; var id = side + (row.Group is { } own ? own.ToString() : row.Cause.ToString());
@@ -394,6 +406,7 @@ internal sealed partial class MainWindow
             var percent = share is > 0 and < .01f ? "<1%" : share.ToString("0%", CultureInfo.InvariantCulture);
             var amount = gil.ToString("N0", CultureInfo.CurrentCulture); var x = at.X + pad + sign + (member ? f * .7f : 0);
             var amountX = right - f * 2.9f - Wide(amount); var color = member ? LedgerColors.Muted : LedgerColors.Text;
+            if (icon > 0) { Mark(new(x, y), LedgerSymbols.Of(row.Cause, row.Group)); x += icon; }
             Word(new(x, y), Fit(Source(row.Cause, row.Group), below > 0 ? right - x : amountX - x - f * .5f), color); Word(new(amountX, y + below), amount, color);
             Word(new(right - Wide(percent), y + below), percent, LedgerColors.Muted);
             if (!member)
@@ -416,7 +429,7 @@ internal sealed partial class MainWindow
         var period = days <= 62 ? StatisticsPeriod.Day : days <= 400 ? StatisticsPeriod.Week : StatisticsPeriod.Month;
         var trend = LoadTrend(s, money, period);
         var f = ImGui.GetFontSize(); var size = new Vector2(ImGui.GetContentRegionAvail().X, f * 9.6f); var at = HomePanel(size); var draw = ImGui.GetWindowDrawList();
-        if (HomeTitle(at, size.X, T(period switch { StatisticsPeriod.Day => TextKey.HomeChartDay, StatisticsPeriod.Week => TextKey.HomeChartWeek, _ => TextKey.HomeChartMonth }), T(TextKey.HomeChartMore), "HomeChartMore")) GoTo("Sources");
+        if (HomeTitle(at, size.X, T(period switch { StatisticsPeriod.Day => TextKey.HomeChartDay, StatisticsPeriod.Week => TextKey.HomeChartWeek, _ => TextKey.HomeChartMonth }), T(TextKey.HomeChartMore), "HomeChartMore", (Symbol.Line, LedgerColors.Muted))) GoTo("Sources");
         if (trend is null)
         {
             Word(at + new Vector2(f * .8f, f * 2.2f), T(s.Busy || !ReferenceEquals(browser.State, s) ? TextKey.HomeLoading : TextKey.ViewNotLoaded), LedgerColors.Muted);
@@ -515,11 +528,12 @@ internal sealed partial class MainWindow
         // Many job changes in a row can fill the first part. The next part is then read as well.
         if (rows.Length < 4 && !s.Busy && s.Error is null && homeRequest is null && s.ActivitiesPage?.Next is not null && s.Activities.Length < LedgerBrowser.MaximumHistoryRows && ReferenceEquals(browser.State, s)) browser.NextActivities();
         var size = new Vector2(full, f * (rows.Length == 0 ? 4 : 2.4f + Step * rows.Length)); var at = HomePanel(size);
-        if (HomeTitle(at, full, T(TextKey.HomeRecent), T(TextKey.HomeAll), "HomeAll")) GoTo("History");
+        if (HomeTitle(at, full, T(TextKey.HomeRecent), T(TextKey.HomeAll), "HomeAll", (Symbol.Clock, LedgerColors.Muted))) GoTo("History");
         if (rows.Length == 0) Word(at + new Vector2(pad, f * 2.2f), Fit(T(TextKey.HomeNoRecent), full - pad * 2), LedgerColors.Muted);
         // An older day takes the room of the name in the narrowest window. Its date is then enough, and the history has the time.
         var tight = full < f * 22; var today = DateTime.Now.Date;
         var times = rows.Select(entry => tight && Local(entry.Row.ObservedAt).Date is var day && day != today ? HomeDay(day, day.Year != today.Year) : HomeTime(entry.Row.ObservedAt)).ToArray(); var timeWidth = times.Length == 0 ? 0 : times.Max(Wide) + f;
+        RecordLine[] lines = [.. rows.Select(entry => new RecordLine(entry.Row, default, entry.Run))]; var columns = Columns(s, lines, full - pad * 2, 0, timeWidth);
         for (var i = 0; i < rows.Length; i++)
         {
             var (row, run) = rows[i]; var y = at.Y + f * (2.1f + Step * i);
@@ -530,8 +544,8 @@ internal sealed partial class MainWindow
                     if (run is not null) { rawHistory = advancedHistory = false; selectedActivity = 0; findRun = KeyOf(run); openRuns.Add(KeyOf(run)); findSelected = true; GoTo("History"); return; }
                     rawHistory = advancedHistory = false; findSelected = true; selectedActivity = row.RootCommit; browser.ExpandActivity(row.RootCommit); GoTo("History");
                 };
-            if (run is not null) DrawRun(s, run, false, new(at.X + pad, y), full - pad * 2, times[i], timeWidth);
-            else DrawChange(s, row, new(at.X + pad, y), full - pad * 2, times[i], timeWidth);
+            if (run is not null) DrawRun(s, run, null, new(at.X + pad, y), full - pad * 2, times[i], columns);
+            else DrawChange(s, row, new(at.X + pad, y), full - pad * 2, times[i], columns, LinePlace(s, lines[i]));
         }
         EndPanel(at, size);
     }

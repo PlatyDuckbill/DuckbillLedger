@@ -563,6 +563,8 @@ if (args.Length == 1 && args[0] == "--historical-balances")
     ("LiveViewScenarios", () => LiveViewScenarios.RunAsync(root, Check)),
     ("RetainerReceiveScenarios", () => RetainerReceiveScenarios.RunAsync(Check)),
 ];
+// One scenario alone, while it is being written. The whole program still runs all of them.
+if (args.Length == 2 && args[0] == "--scenario") { await scenarios.Single(row => row.Item1 == args[1]).Item2(); Console.WriteLine($"{args[1]}: {passed} checks in {timer.Elapsed.TotalSeconds:0.0}s"); return; }
 if (args.Length == 4 && args[0] == "--group")
 {
     root = args[3]; var group = int.Parse(args[1]); var groups = int.Parse(args[2]); var times = new List<string>();

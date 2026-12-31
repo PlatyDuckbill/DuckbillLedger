@@ -130,5 +130,38 @@ internal static class CurrencyScenarios
         var backupReader = new LedgerReader(Path.Combine(backup.Directory, "ledger.db"), Character, LedgerPurpose.Character);
         check(manifest.LastCommit == writer.Status.LastCommit && (await backupReader.DashboardAsync(All)).Holdings.Single(h => h.Asset.Id == 20).Quantity == 75,
             "Validated backup lost supported currency wallet.");
+        await KeptAsync(Path.Combine(root, "kept"), check);
+    }
+
+    // Two logins. The second one can read only one of the two currencies, and that one was spent in between.
+    private static async Task KeptAsync(string root, Action<bool, string> check)
+    {
+        const uint silver = 45043, scrip = 41784; var path = Path.Combine(root, "ledger.db"); var second = System.Diagnostics.Stopwatch.Frequency; AssetKey Item(uint id) => new(AssetNamespace.Item, id);
+        ImmutableArray<CurrencyReading> Of(params (uint Id, long Quantity)[] values) => [.. values.Select(value => new CurrencyReading(value.Id, value.Quantity))];
+        var session = new LedgerSession(Guid.NewGuid(), Character);
+        await using (var writer = await LedgerWorkspace.OpenAsync(path, session, LedgerPurpose.Character))
+        {
+            check(writer.StoredDomains.Count == 0, "A new ledger already has wallets.");
+            var kept = new CharacterCurrencyProjector(second); kept.Begin(session, writer.StoredDomains); var matcher = new CharacterCauseMatcher(second); matcher.Begin(session);
+            void Save(IEnumerable<CaptureEnvelope> records) { foreach (var record in records) check(writer.TryEnqueue(record) == AdmissionResult.Accepted, "A currency record was refused."); }
+            kept.Kept.Project(Of((silver, 120), (scrip, 500)), At, 0); Save(kept.Kept.Project(Of((silver, 120), (scrip, 500)), At.AddSeconds(5), 5 * second));
+            var gain = kept.Kept.Project(Of((silver, 120), (scrip, 640)), At.AddSeconds(6), 6 * second); Save(gain); matcher.AddQuantity(gain[0]);
+            var notice = new ItemNotice(new(session.Id, CauseLogContracts.LogSource, 1), Guid.NewGuid(), FlowCause.CurrencyObtained, Item(scrip), false, [new(657, 140)], null, 0, gain[0].Id.ToString(), gain[0].ObservedAt, gain[0].MonotonicTicks);
+            Save([notice.Original(Character)]); check(matcher.AddMove(notice), "The message about a currency was refused."); var named = matcher.Advance(12 * second); check(named.Length == 1, "The message about a currency found no record."); Save(named);
+            // Leaving the content and a loading screen write nothing.
+            kept.Kept.Pause(); Save(kept.Kept.Project(Of((scrip, 640)), At.AddSeconds(8), 8 * second)); await writer.FlushAsync();
+        }
+        var reader = new LedgerReader(path, Character, LedgerPurpose.Character); var view = await reader.DashboardAsync(All);
+        check(view.Holdings.Single(h => h.Asset.Id == silver).Quantity == 120 && view.Holdings.Single(h => h.Asset.Id == scrip).Quantity == 640 && view.UnconfirmedFlows == 1 && view.UnverifiedUpdates == 0, "Currencies are not saved: " + view.UnconfirmedFlows);
+        var history = await reader.ActivitiesAsync(All); check(history.Items.Count(item => item.Causes.Contains(FlowCause.CurrencyObtained)) == 1, "The reason of a currency is not saved.");
+        var next = new LedgerSession(Guid.NewGuid(), Character);
+        await using (var writer = await LedgerWorkspace.OpenAsync(path, next, LedgerPurpose.Character))
+        {
+            check(writer.StoredDomains.Count == 2, "The saved wallets are not known at the next login."); view = await reader.DashboardAsync(All); var shown = LedgerViews.Holdings(view);
+            check(shown.Single(h => h.Asset.Id == silver) is { KnownQuantity: 120 } && shown.Single(h => h.Asset.Id == scrip) is { KnownQuantity: 640 } && view.Holdings.All(LedgerViews.LastSeen), "The last seen amounts are gone after a login.");
+            var kept = new CharacterCurrencyProjector(second); kept.Begin(next, writer.StoredDomains); kept.Kept.Project(Of((scrip, 0)), At.AddSeconds(20), 0);
+            foreach (var record in kept.Kept.Project(Of((scrip, 0)), At.AddSeconds(25), 5 * second)) writer.TryEnqueue(record); await writer.FlushAsync(); view = await reader.DashboardAsync(All);
+            check(view.Holdings.Single(h => h.Asset.Id == scrip) is { Quantity: 0, Coverage: DomainCoverage.LastKnown } && view.Holdings.Single(h => h.Asset.Id == silver) is { Quantity: 120, Coverage: DomainCoverage.Gap } && view.UnconfirmedFlows == 1, "A currency that was spent unseen keeps its old amount or became an expense.");
+        }
     }
 }

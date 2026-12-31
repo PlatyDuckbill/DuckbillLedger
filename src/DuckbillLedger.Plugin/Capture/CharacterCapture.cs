@@ -16,10 +16,10 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace DuckbillLedger.Plugin.Capture;
 
-internal sealed class CaptureServices(IGameInventory inventory, IChatGui chat, IDutyState duty, IObjectTable objects, IAetheryteList aetherytes, IUnlockState unlocks)
+internal sealed class CaptureServices(IGameInventory inventory, IChatGui chat, IDutyState duty, IObjectTable objects, IAetheryteList aetherytes, IUnlockState unlocks, IPartyList party)
 {
     public IGameInventory Inventory { get; } = inventory; public IChatGui Chat { get; } = chat; public IDutyState Duty { get; } = duty;
-    public IObjectTable Objects { get; } = objects; public IAetheryteList Aetherytes { get; } = aetherytes; public IUnlockState Unlocks { get; } = unlocks;
+    public IObjectTable Objects { get; } = objects; public IAetheryteList Aetherytes { get; } = aetherytes; public IUnlockState Unlocks { get; } = unlocks; public IPartyList Party { get; } = party;
 }
 
 /// <summary>Starts only on request: by the user, or at login while automatic recording is on. Inventory events only invalidate a view; the diagnostic ring is unrelated.
@@ -65,6 +65,8 @@ internal sealed class CharacterCapture : IDisposable
     private readonly QuestGil quests = new(Stopwatch.Frequency);
     private readonly ShopTradeTracker trades = new(Stopwatch.Frequency);
     private readonly ItemLearnedTracker learned = new(Stopwatch.Frequency);
+    private readonly ItemOpenedTracker opened = new(Stopwatch.Frequency);
+    private readonly EnemyDrops enemies = new(Stopwatch.Frequency);
     private readonly Dictionary<uint, bool> teaches = [];
     private readonly GameShopOffers shops;
     private readonly TeleportTracker teleports = new(Stopwatch.Frequency);
@@ -77,15 +79,18 @@ internal sealed class CharacterCapture : IDisposable
     private readonly CharacterCausePipeline causes;
     private readonly GameCauseContracts contracts;
     private readonly object gate = new();
+    private readonly RecordingRetry retry = new(Stopwatch.Frequency);
     private CaptureServices? services;
     private int requested, restart, dirty = 1;
     private bool active, initialized, disposed;
     private long reads, rejected, lastRead;
+    private bool changedLast, keptErrorLogged;
+    private KeptReading? keptRead;
     private long saleSequence, logSequence, ignoredLogs, lostCauseCallbacks, lastLostCauseCallbacks;
     private uint territory;
     private string? error;
-    private bool causeErrorLogged, placeErrorLogged, cofferErrorLogged, storeErrorLogged, tradeErrorLogged, learnedErrorLogged;
-    private long completed, lastCoffers;
+    private bool causeErrorLogged, placeErrorLogged, cofferErrorLogged, storeErrorLogged, tradeErrorLogged, learnedErrorLogged, openedErrorLogged, enemyErrorLogged;
+    private long completed, lastCoffers, lastEnemies;
     private ReadbackDiagnostics? readback;
 
     public CharacterCapture(IDalamudPluginInterface plugin, IFramework framework, IPlayerState player,
@@ -118,13 +123,13 @@ internal sealed class CharacterCapture : IDisposable
     public void Request(bool enabled)
     {
         // A new start is a new attempt. An earlier failure must not keep the status at "problem".
-        if (enabled) lock (gate) error = null;
+        lock (gate) { retry.Reset(); if (enabled) error = null; }
         Volatile.Write(ref requested, enabled ? 1 : 0);
     }
     /// <summary>Ends the recording that has a problem and begins again. What was saved stays.</summary>
     public void Restart()
     {
-        lock (gate) error = null;
+        lock (gate) { retry.Reset(); error = null; }
         Volatile.Write(ref restart, 1); Volatile.Write(ref requested, 1);
     }
     public EquipmentReadbackContract? EquipmentNames => equipmentContracts.Snapshot;
@@ -139,7 +144,7 @@ internal sealed class CharacterCapture : IDisposable
             projector.NeedsGil, projector.NeedsCrystals, projector.NeedsEquipped, keyItems.NeedsView, armoury.ObservedContainers, currencies.ObservedWallets,
             currencyContracts.Valid.Count, reads, rejected, error, recorder.Status, contracts.Valid.Count, contracts.Ready,
             causes.Status, ignoredLogs, Interlocked.Read(ref lostCauseCallbacks), retainerEvidence.Snapshot, receive.Status, readback, holdings.Current,
-            new(teleports.Casts, teleports.Arrivals, teleports.Found, repairs.Totals, repairs.Notices, repairs.Found, listings.Changes, listings.Found, repairs.Steps, loot.Steps) { Moves = (retainerItems.Changes, retainerItems.Found, saddlebag.Changes, saddlebag.Found), Currencies = (currencyNotices.Messages, currencyNotices.Found), Quests = (quests.Quests, quests.Named), Trades = (shops.Offers.Count, trades.Found, learned.Found) }); }
+            new(teleports.Casts, teleports.Arrivals, teleports.Found, repairs.Totals, repairs.Notices, repairs.Found, listings.Changes, listings.Found, repairs.Steps, loot.Steps) { Restarts = retry.Failures, Moves = (retainerItems.Changes, retainerItems.Found, saddlebag.Changes, saddlebag.Found), Currencies = (currencyNotices.Messages, currencyNotices.Found), Quests = (quests.Quests, quests.Named), Trades = (shops.Offers.Count, trades.Found, learned.Found), Opened = (shops.Opened.Count, opened.Left, opened.Found), Field = (loot.FieldCoffers, enemies.Kills, loot.FieldItems), Kept = (currencyContracts.Kept.Count, currencies.Kept.Seen, currencies.Kept.Recorded, currencies.Kept.Held), KeptFrom = (keptRead?.Stored ?? 0, keptRead?.Counted ?? 0, keptRead?.Shown ?? 0, keptRead?.Differ ?? 0, currencies.Kept.SeenOf(KeptCurrencyContracts.Cosmic), currencies.Kept.SeenOf(KeptCurrencyContracts.Crescent)) }); }
     }
 
     private void Changed(IReadOnlyCollection<InventoryEventArgs> _) => Interlocked.Exchange(ref dirty, 1);
@@ -175,12 +180,13 @@ internal sealed class CharacterCapture : IDisposable
         FollowDuty(Stopwatch.GetTimestamp(), true);
         readback = null; equipmentRetry.Reset();
         receive.Stop();
-        retainerEvidence.Reset(); holdings.Reset(); retainerGil.Reset(); listings.Reset(); retainerItems.Reset(); saddlebag.Reset(); currencyNotices.Reset(); quests.Reset(); trades.Reset(); learned.Reset(); repairs.Reset(); if (!sameWallet) teleports.Reset();
+        retainerEvidence.Reset(); holdings.Reset(); retainerGil.Reset(); listings.Reset(); retainerItems.Reset(); saddlebag.Reset(); currencyNotices.Reset(); quests.Reset(); trades.Reset(); learned.Reset(); opened.Reset(); enemies.Reset(); repairs.Reset(); if (!sameWallet) teleports.Reset();
         causes.Invalidate();
         cabinetReader.Reset(); lastCabinetRead = 0;
         dresserReader.Reset(); lastDresserRead = 0;
         foreach (var domain in equipment.InvalidateDomains()) recorder.ReportEquipmentGap(projector.Session, reason, domain.Container);
         var domains = projector.Invalidate(sameWallet).AddRange(armoury.Invalidate()).AddRange(currencies.Invalidate()).AddRange(keyItems.Invalidate()).AddRange(cabinet.Invalidate()).AddRange(dresser.Invalidate());
+        if (sameWallet) currencies.Kept.Pause(); else currencies.Kept.Forget();
         if (domains.Length > 0) recorder.ReportGap(projector.Session, domains, reason);
         Interlocked.Exchange(ref dirty, 1);
     }
@@ -198,6 +204,7 @@ internal sealed class CharacterCapture : IDisposable
                 {
                     StopView(); return;
                 }
+                if (!retry.MayRun(Stopwatch.GetTimestamp())) return;
                 if (!active)
                 {
                     markInventoryUse();
@@ -227,7 +234,7 @@ internal sealed class CharacterCapture : IDisposable
                 if (state.Phase == RecordingPhase.Faulted) throw new IOException(state.Error ?? "Recording workspace failed to open.");
                 if (state.Phase != RecordingPhase.Ready) return;
                 if (projector.Session != state.Session)
-                { projector.Begin(state.Session); armoury.Begin(state.Session); currencies.Begin(state.Session); keyItems.Begin(state.Session); equipment.Begin(state.Session); cabinet.Begin(state.Session); cabinetReader.Reset(); lastCabinetRead = 0; cabinetErrorLogged = false; dresser.Begin(state.Session); dresserReader.Reset(); lastDresserRead = 0; dresserErrorLogged = false; causes.Begin(state.Session); visit.Reset(); loot.Reset(); retainerEvidence.Reset(); retainerErrorLogged = false; lastRetainerRead = 0; logSequence = saleSequence = 0; causeErrorLogged = false; territory = client.TerritoryType; Interlocked.Exchange(ref dirty, 1); }
+                { projector.Begin(state.Session); armoury.Begin(state.Session); currencies.Begin(state.Session, recorder.StoredDomains); keyItems.Begin(state.Session); equipment.Begin(state.Session); cabinet.Begin(state.Session); cabinetReader.Reset(); lastCabinetRead = 0; cabinetErrorLogged = false; dresser.Begin(state.Session); dresserReader.Reset(); lastDresserRead = 0; dresserErrorLogged = false; causes.Begin(state.Session); visit.Reset(); loot.Reset(); retainerEvidence.Reset(); retainerErrorLogged = false; lastRetainerRead = 0; logSequence = saleSequence = 0; causeErrorLogged = false; territory = client.TerritoryType; Interlocked.Exchange(ref dirty, 1); }
                 if (territory != client.TerritoryType)
                 { LoseView("territory changed", SameWallet); territory = client.TerritoryType; }
                 if (state.Path is { } ledger) holdings.Open(ledger);
@@ -240,7 +247,8 @@ internal sealed class CharacterCapture : IDisposable
                 FollowRetainerGil(character, now); FollowListings(character, now); FollowTeleport(now); FollowRepairs(character, now); FollowDuty(now); FollowTrades(character, now);
                 // Bounded retry when incomplete, plus a one-second reconciliation read in case the
                 // inventory event source misses a wallet update. Neither is a receipt/freshness proof.
-                if (Volatile.Read(ref dirty) == 0 && Stopwatch.GetElapsedTime(lastRead, now).TotalSeconds < 1)
+                // Some currencies change without an inventory event, a moment after the item that was bought with them.
+                if (Volatile.Read(ref dirty) == 0 && Stopwatch.GetElapsedTime(lastRead, now).TotalMilliseconds < (changedLast ? 300 : 1000))
                 { return; }
                 if (Stopwatch.GetElapsedTime(lastRead, now).TotalMilliseconds < 100)
                 { return; }
@@ -259,18 +267,18 @@ internal sealed class CharacterCapture : IDisposable
                 var keyResult = keyItems.Project(frame.KeyItems, observedAt, now);
                 var gaps = result.Gaps.AddRange(armouryResult.Gaps).AddRange(currencyResult.Gaps).AddRange(keyResult.Gaps);
                 if (gaps.Length > 0) { causes.Invalidate(); recorder.ReportGap(state.Session, gaps, "current-character view unavailable"); }
-                var extraObservations = armouryResult.Observations.AddRange(currencyResult.Observations);
+                var extraObservations = armouryResult.Observations.AddRange(currencyResult.Observations).AddRange(ReadKept(frame, observedAt, now));
                 if (keyResult.Observation is { } keyObservation) extraObservations = extraObservations.Add(keyObservation);
                 // Read every time, so that leaving a duty is seen even when nothing changed.
                 var here = Place();
                 var observations = (result.Observation is { } body ? extraObservations.Insert(0, body) : extraObservations).Select(value => At(value, here)).ToArray();
-                var admissionFailed = false;
+                var admissionFailed = false; changedLast = observations.Length > 0;
                 foreach (var observation in observations)
                 {
                     if (recorder.TryEnqueue(observation) != AdmissionResult.Accepted)
                     { rejected++; admissionFailed = true; LoseView("capture admission rejected; rebaseline required"); break; }
                     if (!CauseQuantityMatch.Forward(observation)) continue;
-                    causes.AddQuantity(observation); loot.Changed(now); listings.Changed(observation); currencyNotices.Changed(observation); repairs.Paid(observation); trades.Changed(observation); learned.Changed(observation);
+                    causes.AddQuantity(observation); loot.Changed(now); listings.Changed(observation); currencyNotices.Changed(observation); repairs.Paid(observation); trades.Changed(observation); learned.Changed(observation); opened.Changed(observation);
                     if (teleports.Paid(observation)) Explain(GilPayment.Of(observation, FlowCause.Teleport, new(state.Session.Id, CauseLogContracts.LogSource, ++logSequence)), character);
                 }
                 if (!admissionFailed)
@@ -325,12 +333,32 @@ internal sealed class CharacterCapture : IDisposable
             }
             catch (Exception ex)
             {
-                error = ex.Message; log.Error(ex, "DuckbillLedger: character capture stopped");
-                Volatile.Write(ref requested, 0); StopView();
+                // The player asked for recording, so it begins again by itself. Every place is read anew then.
+                error = ex.Message; retry.Failed(Stopwatch.GetTimestamp()); log.Error(ex, "DuckbillLedger: character capture stopped; it begins again by itself");
+                try { StopView(); } catch (Exception exception) { log.Error(exception, "DuckbillLedger: character capture did not end cleanly"); }
             }
         }
     }
 
+
+    // Currencies outside the currency container. A failure here stops only them.
+    private System.Collections.Immutable.ImmutableArray<CaptureEnvelope> ReadKept(CharacterInventoryFrame frame, DateTimeOffset observedAt, long now)
+    {
+        if (!currencyContracts.Ready) return [];
+        try
+        {
+            keptRead = WalletReader.Read(currencyContracts.Kept); var values = keptRead.Values;
+            // An item that lies in the bags is recorded there and not a second time.
+            values = frame.Bags is not { } bags ? [] : values.RemoveAll(value => bags.Any(bag => bag.Slots.Any(slot => slot.Asset.Namespace == AssetNamespace.Item && slot.Asset.Id == value.ItemId)));
+            return currencies.Kept.Project(values, observedAt, now);
+        }
+        catch (Exception exception)
+        {
+            currencies.Kept.Forget();
+            if (!keptErrorLogged) { keptErrorLogged = true; log.Warning(exception, "DuckbillLedger: other currencies unavailable; other recording continues"); }
+            return [];
+        }
+    }
 
     // Last known state beside the ledger. It never becomes a quantity record, income or expense.
     private void FollowRetainers(CharacterKey character, CharacterRecordingStatus state)
@@ -380,6 +408,7 @@ internal sealed class CharacterCapture : IDisposable
     private void Explain(IReadEvidence? evidence, CharacterKey character)
     {
         if (evidence?.IsValid() != true) return;
+        if (evidence is not ItemOpened) opened.Told(evidence.Explains, evidence is ItemNotice notice ? notice.Cause : FlowCause.Unspecified, evidence.MonotonicTicks);
         if (recorder.TryEnqueue(evidence.Original(character)) == AdmissionResult.Accepted) causes.AddMove(evidence);
         else { rejected++; causes.Invalidate(); }
     }
@@ -432,6 +461,12 @@ internal sealed class CharacterCapture : IDisposable
         }
         try { foreach (var use in learned.Take(now, Known, Next)) Explain(use, character); }
         catch (Exception exception) { LoseLearned(exception); }
+        try { foreach (var side in opened.Take(now, shops.Opened, Next)) Explain(side, character); }
+        catch (Exception exception)
+        {
+            opened.Reset();
+            if (!openedErrorLogged) { openedErrorLogged = true; log.Error(exception, "DuckbillLedger: opened items skipped; other recording continues"); }
+        }
     }
 
     // Public managed state of the character. The items are few, because most of what is carried teaches nothing.
@@ -511,16 +546,17 @@ internal sealed class CharacterCapture : IDisposable
 
     private void StopView()
     {
-        if (active)
+        try
         {
-            LoseView("recording stopped");
+            if (!active) return;
+            // Whatever fails below, the game does not call an ended recording again.
+            active = false;
             services!.Inventory.InventoryChangedRaw -= Changed;
             services.Chat.LogMessage -= LogMessage;
             services.Duty.DutyCompleted -= Completed;
-            active = false;
+            LoseView("recording stopped");
         }
-        recorder.Select(null);
-        receive.Stop();
+        finally { recorder.Select(null); receive.Stop(); }
     }
 
     private void LogMessage(ILogMessage message)
@@ -545,6 +581,11 @@ internal sealed class CharacterCapture : IDisposable
             {
                 if (message.TryGetIntParameter(0, out var quest) && quest > 0) quests.Completed((uint)quest, contracts.QuestReward((uint)quest), Stopwatch.GetTimestamp()); else ignoredLogs++;
                 return;
+            }
+            if (id == ItemOpened.DecipherMessage)
+            {
+                if (TryReadCauseItem(message, 0, null, out var map) && TryReadKeyItem(message, 1, out var key)) opened.Deciphered(map, key, Stopwatch.GetTimestamp()); else ignoredLogs++;
+                Interlocked.Exchange(ref dirty, 1); return;
             }
             var actor = Actor(message.SourceEntity);
             if (ReadCurrency(message, id, actor)) return;
@@ -572,13 +613,13 @@ internal sealed class CharacterCapture : IDisposable
                 counter = counterValue; counterQuantity = 1;
                 if (binding.CounterQuantity is { } counterQtyIndex && !message.TryGetIntParameter(counterQtyIndex, out counterQuantity)) { ignoredLogs++; return; }
             }
-            Explained(asset, id); if (counter is { } exchanged) Explained(exchanged, id);
+            Explained(asset, id, qty); if (counter is { } exchanged) Explained(exchanged, id);
             var place = Place();
             var evidence = new CauseLog(new(projector.Session.Id, CauseLogContracts.LogSource, ++logSequence), Guid.NewGuid(),
                 id, actor, asset, qty, gil, DateTimeOffset.UtcNow, Stopwatch.GetTimestamp(), counter, counterQuantity,
                 CauseLogContracts.Cause(id) == FlowCause.CraftResult ? contracts.Recipes.GetValueOrDefault(asset.Id) : null, meldLosses, place);
             // Whether it came from a coffer, or with the completion, can be known only a moment later.
-            if (CauseLogContracts.Cause(id) == FlowCause.ItemObtained && place is { Duty: > 0 }) { logSequence--; loot.Hold(evidence); Interlocked.Exchange(ref dirty, 1); return; }
+            if (CauseLogContracts.Cause(id) == FlowCause.ItemObtained && place is not null) { logSequence--; loot.Hold(evidence, Occupied); Interlocked.Exchange(ref dirty, 1); return; }
             // The message that names the quest can come after the gil.
             if (CauseLogContracts.Cause(evidence) == FlowCause.GilObtained) { logSequence--; quests.Hold(evidence); Interlocked.Exchange(ref dirty, 1); return; }
             KeepLog(evidence);
@@ -592,11 +633,16 @@ internal sealed class CharacterCapture : IDisposable
     }
 
     // What the game tells itself is not looked up in the price tables.
-    private void Explained(AssetKey asset, uint id)
+    private void Explained(AssetKey asset, uint id, long count = 0)
     {
+        if (CauseLogContracts.Cause(id) == FlowCause.ItemAppraised) opened.Appraised(asset, count, Stopwatch.GetTimestamp()); else opened.Told(asset, CauseLogContracts.Cause(id), Stopwatch.GetTimestamp());
         var now = Stopwatch.GetTimestamp(); var obtained = CauseLogContracts.Cause(id) == FlowCause.ItemObtained;
         trades.Told(asset, obtained, now); if (!obtained) learned.Told(asset, now);
     }
+
+    // Talking, gathering, crafting and trading give items of their own.
+    private bool Occupied => conditions[ConditionFlag.OccupiedInEvent] || conditions[ConditionFlag.OccupiedInQuestEvent] || conditions[ConditionFlag.OccupiedInCutSceneEvent] || conditions[ConditionFlag.OccupiedSummoningBell] ||
+        conditions[ConditionFlag.TradeOpen] || conditions[ConditionFlag.Crafting] || conditions[ConditionFlag.Gathering] || conditions[ConditionFlag.Fishing];
 
     // A currency is not in the bags, so its messages are kept until its own record comes. False: a message about something else.
     private bool ReadCurrency(ILogMessage message, uint id, CauseActor actor)
@@ -623,7 +669,7 @@ internal sealed class CharacterCapture : IDisposable
         if (asset is not { } currency || !ItemNotice.IsWallet(currency)) return only;
         if (actor == CauseActor.Other || !only && actor != CauseActor.Local) return true;
         if (binding.Count >= 0 && !message.TryGetIntParameter(binding.Count, out amount)) { ignoredLogs++; return true; }
-        trades.Told(currency, true, now); currencyNotices.Obtained(id, currency, amount, now); Interlocked.Exchange(ref dirty, 1); return true;
+        trades.Told(currency, true, now); opened.Told(currency, FlowCause.CurrencyObtained, now); currencyNotices.Obtained(id, currency, amount, now); Interlocked.Exchange(ref dirty, 1); return true;
     }
 
     // The callback wrapper is gone by now. Persist only the numeric, identity-free evidence.
@@ -646,15 +692,33 @@ internal sealed class CharacterCapture : IDisposable
         {
             if (Interlocked.Exchange(ref completed, 0) is > 0 and var ticks) loot.Finished(ticks);
             if (!leaving) loot.Here(Place(), services!.Duty.IsDutyStarted, now);
-            if (!leaving && loot.Inside && (loot.Waiting || lastCoffers == 0 || Stopwatch.GetElapsedTime(lastCoffers, now).TotalMilliseconds >= 250))
+            if (!leaving && (loot.Waiting || lastCoffers == 0 || Stopwatch.GetElapsedTime(lastCoffers, now).TotalMilliseconds >= 250))
             { lastCoffers = now; loot.Coffers(CofferReader.Read(services!.Objects), now); }
         }
         catch (Exception exception)
         {
             if (!cofferErrorLogged) { cofferErrorLogged = true; log.Error(exception, "DuckbillLedger: coffers unavailable; other recording continues"); }
         }
-        foreach (var message in loot.Release(now, leaving).Concat(quests.Release(now, leaving)))
+        FollowEnemies(now, leaving);
+        foreach (var message in loot.Release(now, leaving, enemies.Near).Concat(quests.Release(now, leaving)))
             KeepLog(message with { Id = message.Id with { Sequence = message.Id.Session == projector.Session.Id ? ++logSequence : message.Id.Sequence } });
+    }
+
+    // Only outside duties, where nothing else says why an item came. On a mount nothing is fought.
+    private void FollowEnemies(long now, bool leaving)
+    {
+        if (leaving) return;
+        try
+        {
+            if (loot.Inside || client.IsPvP) { enemies.Reset(); return; }
+            if (!loot.Waiting && (conditions[ConditionFlag.Mounted] || lastEnemies != 0 && Stopwatch.GetElapsedTime(lastEnemies, now).TotalMilliseconds < 250)) return;
+            lastEnemies = now; enemies.Seen(EnemyReader.Read(services!.Objects, services.Party), now);
+        }
+        catch (Exception exception)
+        {
+            enemies.Reset();
+            if (!enemyErrorLogged) { enemyErrorLogged = true; log.Error(exception, "DuckbillLedger: enemies unavailable; other recording continues"); }
+        }
     }
 
     // Town, item, count, listed price, received gil. The message for one item has no count, but keeps the place of it.
@@ -685,6 +749,15 @@ internal sealed class CharacterCapture : IDisposable
         return true;
     }
 
+    // This message says itself that it is a key item, so its number can also be the plain row.
+    private static bool TryReadKeyItem(ILogMessage message, int index, out AssetKey asset)
+    {
+        asset = default;
+        if (!message.TryGetIntParameter(index, out var raw) || raw <= 0) return false;
+        var id = (uint)raw; if (id < 2_000_000) id += 2_000_000;
+        asset = new(AssetNamespace.EventItem, id); return asset.IsValid;
+    }
+
     private CauseActor Actor(ILogMessageEntity? entity)
     {
         if (entity is null || !entity.IsPlayer) return CauseActor.Unknown;
@@ -700,7 +773,9 @@ internal sealed class CharacterCapture : IDisposable
         {
             if (disposed) return;
             disposed = true; Volatile.Write(ref requested, 0);
-            framework.Update -= Tick; StopView();
+            framework.Update -= Tick;
+            // The ledger file below is closed in any case.
+            try { StopView(); } catch (Exception exception) { log.Error(exception, "DuckbillLedger: character capture did not end cleanly"); }
         }
         // The owned drain holds only immutable records and SQLite resources, no game services.
         _ = recorder.DisposeAsync();

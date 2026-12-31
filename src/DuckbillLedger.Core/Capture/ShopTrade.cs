@@ -19,8 +19,8 @@ public sealed record ShopOffer(uint Shop, ImmutableArray<TradePart> Costs, Immut
 /// <summary>The price tables of the shops that take something else than gil, by the first item that they give.</summary>
 public static class ShopOffers
 {
-    /// <summary>How the game data names a cost: the item itself, or the number of a tomestone. Other ways are not read, so their shops stay unknown.</summary>
-    public const byte ItemCost = 0, TomestoneCost = 2;
+    /// <summary>How the game data names a cost: the item itself, or the number of a tomestone or of a special currency. Other ways are not read, so their shops stay unknown.</summary>
+    public const byte ItemCost = 0, TomestoneCost = 2, SpecialCost = 3;
     public readonly record struct Cost(uint Id, uint Count, byte Type, ushort Collectability);
 
     /// <param name="tomestones">The item of each tomestone number that is in use now.</param>
@@ -30,8 +30,8 @@ public static class ShopOffers
         foreach (var cost in costs)
         {
             if (cost.Count == 0) continue;
-            if (cost.Collectability != 0 || cost.Type is not (ItemCost or TomestoneCost)) return null;
-            var item = cost.Type == ItemCost ? cost.Id : tomestones.GetValueOrDefault(cost.Id);
+            if (cost.Collectability != 0 || cost.Type is not (ItemCost or TomestoneCost or SpecialCost)) return null;
+            var item = cost.Type == ItemCost ? cost.Id : cost.Type == SpecialCost ? KeptCurrencyContracts.SpecialItem(cost.Id) : tomestones.GetValueOrDefault(cost.Id);
             if (item <= 1) return null;
             paid.Add(new(new(AssetNamespace.Item, item), cost.Count));
         }
@@ -50,8 +50,9 @@ public static class ShopOffers
 /// <summary>One side of an exchange at a shop. The game does not say what was paid, but the wallet, the bags and the price table agree exactly:
 /// everything the shop takes left, and everything it gives arrived, within one second.</summary>
 public sealed record ShopTrade(ObservationId Id, Guid Receipt, ShopOffer Offer, long Units, ImmutableArray<TradeSide> Sides, AssetKey Asset, string Quantity,
-    DateTimeOffset ObservedAt, long MonotonicTicks) : IReadEvidence
+    DateTimeOffset ObservedAt, long MonotonicTicks) : ISidedEvidence
 {
+    FlowCause ISidedEvidence.Cause => FlowCause.ItemExchange;
     public const string Contract = "shop-trade/v1", Version = "quantity-shop-trade/v1";
     public const long MaximumUnits = 9999;
     AssetKey IReadEvidence.Explains => Asset;
