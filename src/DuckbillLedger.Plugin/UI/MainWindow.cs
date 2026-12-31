@@ -212,6 +212,7 @@ internal sealed partial class MainWindow : Window
         ShowPage("Sources", s, () => DrawAnalysis(s, DrawSources));
         ShowPage("Compare", s, () => DrawAnalysis(s, DrawComparedPeriods, comparison: true));
         ShowPage("Balance", s, () => DrawAnalysis(s, DrawBalance, balance: true));
+        ShowPage("Places", s, () => DrawAnalysis(s, DrawPlaces));
         ShowPage("Items", s, () => DrawAnalysis(s, DrawItemChanges));
         ShowPage("Owned", s, () => DrawOwned(s));
         ShowPage("Money", s, () => { DrawAnalysisMenu(); ImGui.Spacing(); if (Button(TextKey.RecordsSimple, "MoneySimple")) GoTo("Sources"); DrawPageTools(s, period: false); DrawDashboard(s); });

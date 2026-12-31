@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
     }
 
     private TextKey ReturnLabel => moneyOrigin switch
-    { "Money" or "Sources" or "Compare" or "Balance" or "Items" => TextKey.ReturnMoney, "Owned" => TextKey.ReturnOwned, _ => TextKey.ReturnDashboard };
+    { "Money" or "Sources" or "Places" or "Compare" or "Balance" or "Items" => TextKey.ReturnMoney, "Owned" => TextKey.ReturnOwned, _ => TextKey.ReturnDashboard };
 
     private bool DrawHistoryReturn(LedgerBrowserState s)
     {

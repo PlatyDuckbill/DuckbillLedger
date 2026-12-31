@@ -13,7 +13,7 @@ internal sealed partial class MainWindow
 {
     private string lastHoldings = "Owned", lastAnalysis = "Sources";
 
-    private string Menu => page switch { "Owned" or "Assets" or "Locations" => "Holdings", "Sources" or "Compare" or "Balance" or "Items" or "Money" => "Statistics", _ => page };
+    private string Menu => page switch { "Owned" or "Assets" or "Locations" => "Holdings", "Sources" or "Places" or "Compare" or "Balance" or "Items" or "Money" => "Statistics", _ => page };
 
     private void OpenMenu(string menu) => GoTo(menu switch { "Holdings" => lastHoldings, "Statistics" => lastAnalysis, _ => menu });
 
@@ -107,6 +107,7 @@ internal sealed partial class MainWindow
         lastAnalysis = page;
         // The advanced views belong to the page they were opened from.
         if (Choice(T(TextKey.AnalysisSources), "AnalysisSources", page is "Sources" or "Money", first: true)) GoTo("Sources");
+        if (Choice(T(TextKey.AnalysisPlaces), "AnalysisPlaces", page == "Places")) GoTo("Places");
         if (Choice(T(TextKey.AnalysisCompare), "AnalysisCompare", page == "Compare")) GoTo("Compare");
         if (Choice(T(TextKey.AnalysisBalance), "AnalysisBalance", page == "Balance")) GoTo("Balance");
         if (Choice(T(TextKey.AnalysisItems), "AnalysisItems", page is "Items" or "Statistics")) GoTo("Items");

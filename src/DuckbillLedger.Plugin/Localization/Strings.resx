@@ -796,6 +796,13 @@
   <data name="AnalysisSources" xml:space="preserve"><value>Sources</value></data>
   <data name="AnalysisCompare" xml:space="preserve"><value>Compare</value></data>
   <data name="AnalysisBalance" xml:space="preserve"><value>Balance</value></data>
+  <data name="AnalysisPlaces" xml:space="preserve"><value>Places</value></data>
+  <data name="PlacesTotal" xml:space="preserve"><value>Income by place</value></data>
+  <data name="PlacesNotice" xml:space="preserve"><value>Divided by where you were when the gil arrived. The sum is the income of this period.</value></data>
+  <data name="PlacesUnknown" xml:space="preserve"><value>Unknown place</value></data>
+  <data name="PlacesUnknownNotice" xml:space="preserve"><value>Sales that a retainer received, or records that were saved without a place.</value></data>
+  <data name="PlacesUnnamed" xml:space="preserve"><value>Place without a name</value></data>
+  <data name="PlacesPick" xml:space="preserve"><value>Press to show the sources of this place.</value></data>
   <data name="AnalysisShare" xml:space="preserve"><value>Share</value></data>
   <data name="AnalysisDay" xml:space="preserve"><value>Day</value></data>
   <data name="AnalysisWeek" xml:space="preserve"><value>Week</value></data>

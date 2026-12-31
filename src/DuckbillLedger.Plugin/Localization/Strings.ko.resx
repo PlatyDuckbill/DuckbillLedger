@@ -796,6 +796,13 @@
   <data name="AnalysisSources" xml:space="preserve"><value>출처</value></data>
   <data name="AnalysisCompare" xml:space="preserve"><value>기간 비교</value></data>
   <data name="AnalysisBalance" xml:space="preserve"><value>길 잔고</value></data>
+  <data name="AnalysisPlaces" xml:space="preserve"><value>장소</value></data>
+  <data name="PlacesTotal" xml:space="preserve"><value>장소별 수입 합계</value></data>
+  <data name="PlacesNotice" xml:space="preserve"><value>길을 받을 때 있던 곳으로 나눕니다. 합계는 이 기간의 수입과 같습니다.</value></data>
+  <data name="PlacesUnknown" xml:space="preserve"><value>장소를 알 수 없음</value></data>
+  <data name="PlacesUnknownNotice" xml:space="preserve"><value>집사가 받은 판매 대금이나 장소를 저장하지 않은 기록입니다.</value></data>
+  <data name="PlacesUnnamed" xml:space="preserve"><value>이름을 찾지 못한 장소</value></data>
+  <data name="PlacesPick" xml:space="preserve"><value>누르면 이곳에서 번 출처가 나옵니다.</value></data>
   <data name="AnalysisShare" xml:space="preserve"><value>비중</value></data>
   <data name="AnalysisDay" xml:space="preserve"><value>일</value></data>
   <data name="AnalysisWeek" xml:space="preserve"><value>주</value></data>

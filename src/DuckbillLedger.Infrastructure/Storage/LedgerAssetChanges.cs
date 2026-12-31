@@ -81,11 +81,12 @@ public sealed partial class LedgerBrowser
     private async Task<LedgerBrowserState> WithShownViewsAsync(LedgerBrowserState next, LedgerBrowserState shown, CancellationToken token)
     {
         if (shown.MoneyTrend is { } chart) next = await WithMoneyTrendAsync(next, chart.Period, token).ConfigureAwait(false);
-        if (next.Dashboard is not { } view || shown.AssetChanges is null && shown.HistoricalBalances is null) return next;
+        if (next.Dashboard is not { } view || shown.AssetChanges is null && shown.MoneyPlaces is null && shown.HistoricalBalances is null) return next;
         var started = timeProvider.GetTimestamp();
         try
         {
             if (shown.AssetChanges is not null) next = await WithAssetChangesAsync(next, token).ConfigureAwait(false);
+            if (shown.MoneyPlaces is not null) next = await WithMoneyPlacesAsync(next, token).ConfigureAwait(false);
             if (shown.HistoricalBalances is { NewerWindowEnds.IsEmpty: true } balances)
                 next = next with { HistoricalBalances = await Reader(next).HistoricalBalancesAsync(next.Filter.Range, balances.Asset, balances.Domain, balances.Period,
                     timeProvider.LocalTimeZone, fence: view.Fence, dataset: view.Dataset, revision: view.Revision, cancellationToken: token).ConfigureAwait(false) };

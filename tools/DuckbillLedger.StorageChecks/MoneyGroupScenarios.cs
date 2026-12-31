@@ -22,7 +22,7 @@ internal static class MoneyGroupScenarios
             [new(wallet, 1, baseline, true, [new(gil, "Gil", true, baseline ? null : before, after)])],
             baseline ? [] : [new(wallet, gil, "Gil", true, FlowKind.Unknown, Math.Abs(after - before), Confidence.Unclassified, true, "synthetic", after < before)], Place: place);
         Save(Wallet(0, balance, true, null));
-        void Receive(CapturePlace place, params (uint Id, long Amount)[] parts)
+        void Receive(CapturePlace? place, params (uint Id, long Amount)[] parts)
         {
             second += 30; var total = parts.Sum(p => p.Amount);
             foreach (var (id, amount) in parts)
@@ -70,6 +70,20 @@ internal static class MoneyGroupScenarios
         check(browser.State.Filter == new HistoryFilter(range) && browser.State.MoneyFlow!.Income(true) == money.Income(true), "Returning changed the page behind the group.");
         browser.Refresh(new(new HistoryRange(range.FromUtc.AddDays(-9), range.FromUtc.AddDays(-8)))); await browser.PendingOperation;
         check(browser.State.MoneyFlow!.Group(group) is null && !browser.TryOpenRelatedHistory(browser.State, browser.State.MoneyFlow.History(group), HistoryOrigin.Dashboard), "A group without records can be opened.");
+
+        // The same income by place. Another area of one duty is that duty; no saved place, and what a retainer received, stay unknown.
+        var before = await reader.MoneyPlacesAsync(range, money.Fence);
+        check(before.Matches(money) && before.Income == money.Income(true) && before.Rows.Length == 2 && before.Rows[0] is { Place: { Duty: 4 }, Income: 18040 } first && first.GroupedSources() is [{ Group: MoneySourceGroup.Duty }] && first.Sources.Length == 3 &&
+            before.Rows[1] is { Place: { Territory: 132, Duty: 0 }, Income: 700 }, "Income by place is wrong.");
+        Receive(duty with { Territory = 1037 }, (1258, 60)); Receive(new(1036), (1258, 5)); Receive(null, (1258, 90));
+        Save(MarketSales.Build(new MarketSale(MarketSales.Several, 3, new(AssetNamespace.Item, 4551), 5, 60_000, 57_000), character, new(session.Id, MarketSales.Source, 1), start.AddSeconds(second + 5), Mono(second + 6)));
+        await writer.FlushAsync(); var later = await reader.MoneyFlowAsync(range); var places = await reader.MoneyPlacesAsync(range); MoneyPlaceRow At(uint territory, uint dutyId) => places.Rows.Single(r => r.Place is { } p && p.Duty == dutyId && (dutyId > 0 || p.Territory == territory));
+        check(places.Matches(later) && places.Income == later.Income(true) && later.Income(true) == 18740 + 60 + 5 + 90 + 57_000 && places.Rows.Length == 4 && At(0, 4).Income == 18100 && At(1036, 0).Income == 5 && At(132, 0).Income == 700, "A duty with two areas, or an area with the same number, was counted wrongly.");
+        check(places.Rows[^1] is { Place: null, Income: 57_090 } unknown && unknown.Sources.Length == 2 && unknown.Sources[0].Cause is FlowCause.MarketSale && !places.Matches(money), "Income without a place was hidden or put somewhere.");
+        var old = await reader.MoneyPlacesAsync(range, money.Fence); check(old.Rows.Length == 2 && old.Income == 18740 && (await reader.MoneyPlacesAsync(new(start.AddHours(-2), start.AddHours(-1)))).Rows.Length == 0, "Later records, or another period, are in the places.");
+        var refused = false; try { await reader.MoneyPlacesAsync(range, places.Fence, Guid.NewGuid()); } catch (InvalidOperationException) { refused = true; } check(refused, "Places of another ledger were read.");
+        browser.Refresh(new(range)); await browser.PendingOperation; check(browser.State.MoneyPlaces is null && browser.TryLoadMoneyPlaces(browser.State), "The places were not asked for."); await browser.PendingOperation;
+        check(browser.State.Error is null && browser.State.MoneyPlaces is { } shown && shown.Matches(browser.State.MoneyFlow!) && shown.Income == later.Income(true), "The page has other places."); browser.Refresh(new(range)); await browser.PendingOperation; check(browser.State.MoneyPlaces is null, "Old places stayed after a new reading.");
         await browser.StopAsync();
         Console.WriteLine("Duty income as one source passed.");
     }

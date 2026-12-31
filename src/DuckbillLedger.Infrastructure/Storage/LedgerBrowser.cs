@@ -28,6 +28,7 @@ public sealed record LedgerBrowserState(string? Path, CharacterKey Character, Le
     public OriginalLookup? WalletOriginal { get; init; }
     public MoneyComparison? PeriodComparison { get; init; }
     public AssetChangePage? AssetChanges { get; init; }
+    public MoneyPlacePage? MoneyPlaces { get; init; }
     /// <summary>Saved beside this ledger file. A backup in another folder has none.</summary>
     public RetainerBook Retainers { get; init; } = RetainerBook.Empty;
     public UnresolvedGilReview? UnresolvedReview { get; init; }
@@ -787,7 +788,7 @@ public sealed partial class LedgerBrowser
         return s with { Retainers = retainers, Dashboard = dashboard, Page = page, Rows = page.Items, Detail = null, NearbyCauseLogs = null, OriginalLookup = null, Restore = null, Result = null, BackupProgress = null, CsvProgress = null,
             Backups = backups, Artifact = artifact, HistoryReturn = null,
             ActivitiesPage = activities, Activities = activities?.Items ?? [], ActivityDetail = null, AssetTotals = totals, ViewError = viewError, CaptureScope = scope, MoneyFlow = money,
-            RawHistoryOffset = 0, ActivityHistoryOffset = 0, Statistics = null, UserAnnotations = null, QuantityStatistics = null, UserLinks = null, LinkDraft = null, AnnotationComparison = null, HistoricalBalances = null, AssetChanges = null, BalanceOriginal = null, WalletBalances = null, WalletOriginal = null, PeriodComparison = null, UnresolvedReview = null, SourceReview = null, ReviewOriginal = null, FlowTrend = null, Equipment = null, MoneyTrend = null };
+            RawHistoryOffset = 0, ActivityHistoryOffset = 0, Statistics = null, UserAnnotations = null, QuantityStatistics = null, UserLinks = null, LinkDraft = null, AnnotationComparison = null, HistoricalBalances = null, AssetChanges = null, MoneyPlaces = null, BalanceOriginal = null, WalletBalances = null, WalletOriginal = null, PeriodComparison = null, UnresolvedReview = null, SourceReview = null, ReviewOriginal = null, FlowTrend = null, Equipment = null, MoneyTrend = null };
     }
 
     private void Start(Func<LedgerBrowserState, CancellationToken, Task<LedgerBrowserState>> action, bool isRestoreOperation = false,
@@ -881,7 +882,7 @@ public sealed partial class LedgerBrowser
     {
         Dashboard = null, Page = null, Rows = [], Detail = null, NearbyCauseLogs = null, OriginalLookup = null, Restore = null, MoneyFlow = null, MoneyTrend = null, HistoryReturn = null,
         ActivitiesPage = null, Activities = [], ActivityDetail = null, AssetTotals = [],
-        ViewError = null, LiveSession = null, CaptureScope = null, RawHistoryOffset = 0, ActivityHistoryOffset = 0, Statistics = null, UserAnnotations = null, CsvProgress = null, QuantityStatistics = null, UserLinks = null, LinkDraft = null, AnnotationComparison = null, HistoricalBalances = null, AssetChanges = null, BalanceOriginal = null, WalletBalances = null, WalletOriginal = null, PeriodComparison = null, UnresolvedReview = null, SourceReview = null, ReviewOriginal = null, FlowTrend = null, Equipment = null,
+        ViewError = null, LiveSession = null, CaptureScope = null, RawHistoryOffset = 0, ActivityHistoryOffset = 0, Statistics = null, UserAnnotations = null, CsvProgress = null, QuantityStatistics = null, UserLinks = null, LinkDraft = null, AnnotationComparison = null, HistoricalBalances = null, AssetChanges = null, MoneyPlaces = null, BalanceOriginal = null, WalletBalances = null, WalletOriginal = null, PeriodComparison = null, UnresolvedReview = null, SourceReview = null, ReviewOriginal = null, FlowTrend = null, Equipment = null,
     };
 
     public async Task StopAsync()
