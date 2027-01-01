@@ -67,27 +67,33 @@ internal sealed partial class MainWindow
             }
             // The detail always shows every place, also when the list shows one.
             var chosen = ownedKey.Length == 0 ? null : all.FirstOrDefault(holding => HoldingKey(holding) == ownedKey);
-            var wide = ImGui.GetContentRegionAvail().X >= f * 54;
-            if (!wide && chosen is not null)
+            var wide = ImGui.GetContentRegionAvail().X >= f * 54; var finds = ownedCurrencies && ownedKey == FindsKey;
+            if (finds || !wide && chosen is not null)
             {
                 if (Button(TextKey.RecordsBack, "OwnedBack")) { ownedKey = ""; return; }
-                DrawOwnedDetail(s, chosen, new(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2)), false);
+                var whole = new Vector2(ImGui.GetContentRegionAvail().X, Math.Max(f * 8, ImGui.GetContentRegionAvail().Y - 2));
+                if (chosen is null) DrawLostFinds(Bozja(s), whole); else DrawOwnedDetail(s, chosen, whole, false);
                 return;
             }
-            if (SearchBox("OwnedSearch", ref assetSearch, first: true)) assets.Search(assetSearch);
-            DrawOwnedPlaces();
-            DrawAdvancedLink("Assets", TextKey.OwnedAdvancedNotice);
-            if (s.CaptureScope is { } scope && scope.Domains.Count(domain => domain.Supported && domain.Observation != ScopeObservation.LastKnown && !(domain.Observation == ScopeObservation.Gap && LedgerViews.IsKept(domain.Domain))) is > 0 and var missing)
+            DrawOwnedKinds();
+            if (!ownedCurrencies)
+            {
+                if (SearchBox("OwnedSearch", ref assetSearch)) assets.Search(assetSearch);
+                DrawOwnedPlaces();
+                DrawAdvancedLink("Assets", TextKey.OwnedAdvancedNotice);
+            }
+            if (!ownedCurrencies && ScopeNow(s) is { } scope && scope.Domains.Count(domain => domain.Supported && domain.NeedsReview) is > 0 and var missing)
             {
                 var note = string.Format(CultureInfo.CurrentCulture, T(TextKey.OwnedUnchecked), missing);
                 PlaceNext(Wide(note) + ImGui.GetStyle().FramePadding.X * 2);
                 if (GameThemeChrome.Button(note + "###OwnedUnchecked")) { scopeAttentionOnly = true; GoTo("Locations"); }
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.OwnedUncheckedNotice));
             }
-            var room = ImGui.GetContentRegionAvail(); var height = Math.Max(f * 8, room.Y - 2); var gap = ImGui.GetStyle().ItemSpacing.X;
-            // The list has the whole width until an item is chosen.
-            var list = chosen is not null ? MathF.Floor((room.X - gap) * .5f) : room.X;
-            DrawOwnedList(s, found, new(list, height), chosen is null);
+            // In the smallest window the controls take most of the page. A taller list would hide its own last line below the window.
+            var room = ImGui.GetContentRegionAvail(); var height = Math.Max(f * 6, room.Y - 2); var gap = ImGui.GetStyle().ItemSpacing.X;
+            // The list has the whole width until an item is chosen. The cards of the currencies use what the detail does not need.
+            var list = chosen is null ? room.X : ownedCurrencies ? room.X - gap - MathF.Round(Math.Clamp(room.X * .36f, f * 23, f * 32)) : MathF.Floor((room.X - gap) * .5f);
+            if (ownedCurrencies) DrawCurrencies(s, all, new(list, height)); else DrawOwnedList(s, found, new(list, height), chosen is null);
             if (chosen is not null) { ImGui.SameLine(0, gap); DrawOwnedDetail(s, chosen, new(room.X - list - gap, height), true); }
         }
         finally { ImGui.EndDisabled(); ImGui.PopStyleVar(); }

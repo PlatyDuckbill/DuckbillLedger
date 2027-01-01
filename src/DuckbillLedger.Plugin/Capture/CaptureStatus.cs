@@ -12,7 +12,7 @@ internal sealed record RetainerReceiveStatus(bool Requested, bool Active, int Ho
 internal sealed record CaptureStatus(bool Requested, bool Active, bool NeedsBags, bool NeedsGil, bool NeedsCrystals, bool NeedsEquipped, bool NeedsKeyItems,
     int ObservedArmouryContainers, int ObservedCurrencies, int ValidCurrencyContracts, long Reads, long Rejected, string? Error, CharacterRecordingStatus Recording,
     int ValidContracts, bool ContractsReady, CausePipelineStatus Causes, long IgnoredLogs, long LostCauseCallbacks,
-    RetainerEvidenceSnapshot Retainers, RetainerReceiveStatus Receiving, ReadbackDiagnostics? Readback, SavedRetainers? Holdings = null, ExplainedCounts Explained = default)
+    RetainerEvidenceSnapshot Retainers, RetainerReceiveStatus Receiving, ReadbackDiagnostics? Readback, SavedRetainers? Holdings = null, ExplainedCounts Explained = default, SavedBozja? Bozja = null)
 {
     /// <summary>The recording stopped by itself and begins again after a wait.</summary>
     public bool Restarting => Requested && !Active && Error is not null;

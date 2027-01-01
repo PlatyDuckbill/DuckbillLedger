@@ -118,6 +118,7 @@ ItemNoticeChecks.Run(Check);
 GilSourceChecks.Run(Check);
 NamedItemChecks.Run(Check);
 KeptCurrencyChecks.Run(Check);
+BozjaChecks.Run(Check); RehearsalChecks.Run(Check);
 RecordingRetryChecks.Run(Check);
 ShopTradeChecks.Run(Check);
 ItemOpenedChecks.Run(Check);

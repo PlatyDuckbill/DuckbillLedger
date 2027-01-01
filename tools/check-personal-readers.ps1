@@ -50,6 +50,10 @@ $ledgerSdkRows = foreach ($ledgerRuntime in @('XIVLauncherKR','XIVLauncher')) {
         Require (@($ledgerCrescent.Fields | Where-Object { $_.IsPublic -and $_.Name -eq 'StateLoaded' -and $_.FieldType.FullName -eq 'System.Boolean' }).Count -eq 1 -and (($ledgerCrescentState.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'Silver','Gold' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name } | Sort-Object) -join ',') -eq 'Gold UInt16,Silver UInt16') 'The currencies of Occult Crescent changed.'
         $ledgerHud = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentWKSHud').NestedTypes | Where-Object Name -eq 'HudInfo'
         Require ((($ledgerHud.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'State','CosmoCredits','CosmoCreditsMax','ZoneCredits','ZoneCreditsMax','ZoneCreditsItemId' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name + ' ' + $_.Offset }) -join ',') -eq 'State Byte 0,CosmoCredits Int32 8,CosmoCreditsMax Int32 12,ZoneCredits Int32 20,ZoneCreditsMax Int32 24,ZoneCreditsItemId Int32 28') 'The display of cosmic exploration changed.'
+        $ledgerBozja = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.PublicContentBozja'); $ledgerBozjaState = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.BozjaState')
+        Require ((($ledgerBozja.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'State','StateInitialized' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'State BozjaState,StateInitialized Boolean' -and (($ledgerBozjaState.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'CurrentExperience','NeededExperience' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'CurrentExperience UInt32,NeededExperience UInt32') 'The Bozja state changed.'
+        $ledgerLost = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.UI.Agent.MycItem'); $ledgerLostBox = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMycItemBox')
+        Require ((($ledgerLost.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'ActionId','Count' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'ActionId Int32,Count Int32' -and @($ledgerLostBox.Fields | Where-Object { $_.IsPublic -and $_.Name -eq 'ItemBoxData' -and $_.FieldType.Name -eq 'MycItemBoxData*' }).Count -eq 1) 'The lists of the lost actions changed.'
         $ledgerEnemy = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.Character.BattleChara')
         Require ((($ledgerEnemy.Fields | Where-Object IsPublic | Where-Object Name -in 'CombatTagType','CombatTaggerId' | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'CombatTagType Byte,CombatTaggerId GameObjectId') 'Who fought an enemy is read in another way.'
         $ledgerLoaded = $ledgerCabinet.Methods | Where-Object Name -eq 'IsCabinetLoaded'
@@ -60,7 +64,7 @@ $ledgerSdkRows = foreach ($ledgerRuntime in @('XIVLauncherKR','XIVLauncher')) {
 }
 $ledgerPlugin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly([IO.Path]::GetFullPath($PluginPath))
 try {
-    $ledgerReaders = foreach ($ledgerName in @('CharacterCabinetReader','CharacterDresserReader','RetainerHoldingsReader','MarketPurchaseReader','RepairListReader','CofferReader','SaddlebagReader','EnemyReader','WalletReader')) {
+    $ledgerReaders = foreach ($ledgerName in @('CharacterCabinetReader','CharacterDresserReader','RetainerHoldingsReader','MarketPurchaseReader','RepairListReader','CofferReader','SaddlebagReader','EnemyReader','WalletReader','BozjaReader')) {
         $ledgerType = $ledgerPlugin.MainModule.GetType("DuckbillLedger.Plugin.Capture.$ledgerName")
         Require ($null -ne $ledgerType) "Missing personal reader $ledgerName"
         Require (@($ledgerType.Fields | Where-Object { $_.FieldType.IsPointer -or $_.FieldType.FullName -match 'FFXIVClientStructs|Dalamud\.' -and $_.FieldType.FullName -ne 'Dalamud.Plugin.Services.IGameGui' }).Count -eq 0) "Native/SDK state retained on $ledgerName"
@@ -77,6 +81,14 @@ try {
             'FFXIVClientStructs.FFXIV.Client.Game.InventoryManager::Instance'
         ) } elseif ($ledgerName -eq 'CofferReader') { @(
             'FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure::get_LootableItemIds'
+        ) } elseif ($ledgerName -eq 'BozjaReader') { @(
+            'FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.PublicContentBozja::GetInstance',
+            'FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.BozjaState::get_HolsterActions',
+            'FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMycItemBox::Instance',
+            'FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMycItemBox::IsAgentActive',
+            'FFXIVClientStructs.FFXIV.Client.UI.Agent.MycItemBoxData::get_ItemCaches',
+            'FFXIVClientStructs.FFXIV.Client.UI.Agent.MycItemBoxData::get_ItemHolsters',
+            'FFXIVClientStructs.FFXIV.Client.UI.Agent.MycItemCategory::get_Items'
         ) } elseif ($ledgerName -eq 'WalletReader') { @(
             'FFXIVClientStructs.FFXIV.Client.Game.CurrencyManager::Instance',
             'FFXIVClientStructs.FFXIV.Client.Game.CurrencyManager::HasItem',

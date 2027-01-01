@@ -172,6 +172,7 @@ if (args.Length == 1 && args[0] == "--money-index")
 if (args.Length == 1 && args[0] == "--retainer-file")
 {
     await RetainerFileScenarios.RunAsync(root, Check);
+    await BozjaFileScenarios.RunAsync(root, Check);
     Console.WriteLine($"Retainer file checks: {passed}; artifacts: {root}"); return;
 }
 if (args.Length == 1 && args[0] == "--retainer-moves")
@@ -512,6 +513,7 @@ if (args.Length == 1 && args[0] == "--historical-balances")
     ("MoneyIndexScenarios", () => MoneyIndexScenarios.RunAsync(root, Check)),
     ("AreaAndMoveScenarios", () => AreaAndMoveScenarios.RunAsync(root, Check)),
     ("RetainerFileScenarios", () => RetainerFileScenarios.RunAsync(root, Check)),
+    ("BozjaFileScenarios", () => BozjaFileScenarios.RunAsync(root, Check)),
     ("RetainerMoveScenarios", () => RetainerMoveScenarios.RunAsync(root, Check)),
     ("MarketScenarios", () => MarketScenarios.RunAsync(root, Check)),
     ("ExplainedCostScenarios", () => ExplainedCostScenarios.RunAsync(root, Check)),

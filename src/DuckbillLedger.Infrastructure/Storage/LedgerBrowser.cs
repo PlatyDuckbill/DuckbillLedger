@@ -31,6 +31,7 @@ public sealed record LedgerBrowserState(string? Path, CharacterKey Character, Le
     public MoneyPlacePage? MoneyPlaces { get; init; }
     /// <summary>Saved beside this ledger file. A backup in another folder has none.</summary>
     public RetainerBook Retainers { get; init; } = RetainerBook.Empty;
+    public BozjaNotes Bozja { get; init; } = BozjaNotes.Empty;
     public UnresolvedGilReview? UnresolvedReview { get; init; }
     public SourceGilReview? SourceReview { get; init; }
     public IGilReview? GilReview => (IGilReview?)SourceReview ?? UnresolvedReview;
@@ -782,10 +783,14 @@ public sealed partial class LedgerBrowser
         if (s.Purpose == LedgerPurpose.Character)
             try { retainers = RetainerBookFile.Read(reader.DatabasePath); }
             catch (Exception exception) { try { reportError?.Invoke(exception); } catch { } }
+        var bozja = BozjaNotes.Empty;
+        if (s.Purpose == LedgerPurpose.Character)
+            try { bozja = BozjaNotesFile.Read(reader.DatabasePath); }
+            catch (Exception exception) { try { reportError?.Invoke(exception); } catch { } }
         var backups = !resetDataActions && s.Backups is { } catalog && catalog.Character == s.Character && catalog.Purpose == s.Purpose && catalog.Dataset == dashboard.Dataset &&
             SamePath(catalog.DatabasePath, reader.DatabasePath) ? catalog : null;
         var artifact = !resetDataActions && s.Artifact?.Dataset == dashboard.Dataset ? s.Artifact : null;
-        return s with { Retainers = retainers, Dashboard = dashboard, Page = page, Rows = page.Items, Detail = null, NearbyCauseLogs = null, OriginalLookup = null, Restore = null, Result = null, BackupProgress = null, CsvProgress = null,
+        return s with { Retainers = retainers, Bozja = bozja, Dashboard = dashboard, Page = page, Rows = page.Items, Detail = null, NearbyCauseLogs = null, OriginalLookup = null, Restore = null, Result = null, BackupProgress = null, CsvProgress = null,
             Backups = backups, Artifact = artifact, HistoryReturn = null,
             ActivitiesPage = activities, Activities = activities?.Items ?? [], ActivityDetail = null, AssetTotals = totals, ViewError = viewError, CaptureScope = scope, MoneyFlow = money,
             RawHistoryOffset = 0, ActivityHistoryOffset = 0, Statistics = null, UserAnnotations = null, QuantityStatistics = null, UserLinks = null, LinkDraft = null, AnnotationComparison = null, HistoricalBalances = null, AssetChanges = null, MoneyPlaces = null, BalanceOriginal = null, WalletBalances = null, WalletOriginal = null, PeriodComparison = null, UnresolvedReview = null, SourceReview = null, ReviewOriginal = null, FlowTrend = null, Equipment = null, MoneyTrend = null };

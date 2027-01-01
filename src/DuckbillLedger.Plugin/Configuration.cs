@@ -21,13 +21,17 @@ internal sealed class Configuration : IPluginConfiguration
     public bool CombineSources { get; set; } = Defaults.CombineSources;
     public bool IncludeRetainers { get; set; } = Defaults.IncludeRetainers;
     public bool ShowOriginals { get; set; } = Defaults.ShowOriginals;
+    public string CurrencyOrder { get; set; } = Defaults.CurrencyOrder;
+    public string HiddenCurrencies { get; set; } = Defaults.HiddenCurrencies;
+    public string HiddenCurrencyItems { get; set; } = Defaults.HiddenCurrencyItems;
 
     [JsonIgnore] public bool HasSupportedVersion => Version == CurrentVersion;
-    [JsonIgnore] public Preferences Preferences => new(Language, DefaultHistoryMonths, AutomaticRecording, LightTheme, Brightness, Depth, Transparency, HomePeriod, CombineSources, IncludeRetainers, ShowOriginals);
+    [JsonIgnore] public Preferences Preferences => new(Language, DefaultHistoryMonths, AutomaticRecording, LightTheme, Brightness, Depth, Transparency, HomePeriod, CombineSources, IncludeRetainers, ShowOriginals, CurrencyOrder, HiddenCurrencies, HiddenCurrencyItems);
 
     public static Configuration From(Preferences value) => new()
     {
         Language = value.Language, DefaultHistoryMonths = value.DefaultHistoryMonths, AutomaticRecording = value.AutomaticRecording,
         LightTheme = value.LightTheme, Brightness = value.Brightness, Depth = value.Depth, Transparency = value.Transparency, HomePeriod = value.HomePeriod, CombineSources = value.CombineSources, IncludeRetainers = value.IncludeRetainers, ShowOriginals = value.ShowOriginals,
+        CurrencyOrder = value.CurrencyOrder, HiddenCurrencies = value.HiddenCurrencies, HiddenCurrencyItems = value.HiddenCurrencyItems,
     };
 }

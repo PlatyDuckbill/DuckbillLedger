@@ -630,9 +630,9 @@ internal sealed partial class MainWindow : Window
 
     private void DrawCaptureScope(LedgerBrowserState s, bool locationTab)
     {
-        if (s.CaptureScope is not { } scope) return;
+        if (ScopeNow(s) is not { } scope) return;
         if (scope.Supported > 0)
-            ImGui.TextWrapped($"{T(TextKey.ScopeSupported)} · {T(TextKey.LastKnown)} {scope.LastKnown}/{scope.Supported} · {T(TextKey.NeverObserved)} {scope.NeverObserved} · {T(TextKey.CoverageGap)} {scope.Gaps} · {T(TextKey.Unverified)} {scope.Unverified}");
+            ImGui.TextWrapped($"{T(TextKey.ScopeSupported)} · {T(TextKey.LastKnown)} {scope.LastKnown}/{scope.Supported} · {T(TextKey.NeverObserved)} {scope.NeverObserved} · {T(TextKey.CoverageGap)} {scope.Gaps - scope.LastSeen} · {T(TextKey.Unverified)} {scope.Unverified}{ScopeAbsent(scope)}");
         else ImGui.TextWrapped(T(TextKey.ScopeOutsideRegistry));
         if (!GameThemeChrome.Disclosure(T(TextKey.ScopeTitle) + (locationTab ? "###ScopeLocations" : "###ScopeDashboard"),
             locationTab ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None)) return;
@@ -643,25 +643,27 @@ internal sealed partial class MainWindow : Window
         var displayed = 0;
         foreach (var row in scope.Domains)
         {
-            if (scopeAttentionOnly && row.Observation == ScopeObservation.LastKnown) continue;
+            if (scopeAttentionOnly && !row.NeedsReview) continue;
             displayed++;
-            var label = row.Observation switch
+            var label = row.LastSeen ? TextKey.ScopeLastSeen : row.Observation switch
             {
                 ScopeObservation.LastKnown => TextKey.LastKnown,
                 ScopeObservation.Gap => TextKey.CoverageGap,
                 ScopeObservation.Unverified => TextKey.Unverified,
+                ScopeObservation.NotInGame => TextKey.ScopeNotInGame,
                 _ => TextKey.NeverObserved,
             };
             var title = Location(row.Domain, s) + " · " + T(label) + (row.Supported ? "" : " · " + T(TextKey.ScopeOutsideRegistry));
             if (!ImGui.TreeNodeEx(title + "###ScopeDomain" + row.Domain, ImGuiTreeNodeFlags.None)) continue;
             try
             {
+                if (row.LastSeen) ImGui.TextWrapped(T(TextKey.ScopeLastSeenNotice));
                 if (row.Stored is { } stored)
                 {
                     ImGui.TextUnformatted($"{T(TextKey.ViewCommit)} #{stored.Commit}");
                     if (!string.IsNullOrWhiteSpace(stored.Reason)) ImGui.TextWrapped(stored.Reason);
                 }
-                else ImGui.TextWrapped(T(TextKey.NeverObservedNotice));
+                else ImGui.TextWrapped(T(row.Observation == ScopeObservation.NotInGame ? TextKey.ScopeNotInGameNotice : TextKey.NeverObservedNotice));
                 // A domain can have flow/log evidence without a saved quantity snapshot.
                 if (GameThemeChrome.SmallButton(T(TextKey.RelatedHistory) + "###ScopeRelated" + row.Domain))
                     OpenRelatedHistory(s, s.Filter.ForLocation(row.Domain.ToString()));

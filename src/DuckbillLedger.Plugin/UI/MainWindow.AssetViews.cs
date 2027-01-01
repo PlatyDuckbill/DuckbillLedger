@@ -119,21 +119,39 @@ internal sealed partial class MainWindow
         finally{EndViewPanel();}
     }
 
+    private CharacterCaptureScopeSnapshot? liveScope,liveScopeOf;
+    private System.Collections.Immutable.ImmutableArray<uint> liveScopeAbsent=[];
+
+    // The same object is returned until something changes, because the column widths follow it.
+    private CharacterCaptureScopeSnapshot? ScopeNow(LedgerBrowserState s)
+    {
+        if(s.CaptureScope is not { } scope)return null;
+        var status=capture.Status;
+        var live=status.Recording.Phase==RecordingPhase.Ready&&status.Recording.Path==s.Path;
+        var absent=CharacterCaptureScope.AbsentWallets(live?status.Readback:null);
+        if(!ReferenceEquals(liveScopeOf,scope)||!liveScopeAbsent.SequenceEqual(absent))
+        {liveScopeOf=scope;liveScopeAbsent=absent;liveScope=CharacterCaptureScope.WithAbsentWallets(scope,s.Character,absent);}
+        return liveScope;
+    }
+
+    private string ScopeAbsent(CharacterCaptureScopeSnapshot scope)=>(scope.LastSeen>0?$" · {T(TextKey.ScopeLastSeen)} {scope.LastSeen}":"")+(scope.NotInGame>0?$" · {T(TextKey.ScopeNotInGame)} {scope.NotInGame}":"");
+
     private void DrawCoverageView(LedgerBrowserState s)
     {
         if (DrawAssetRefresh(s)) s=s with{Busy=true};
         ViewHelp(TextKey.ScopeNotice);
         if(s.Dashboard is not { } dashboard)return;
-        if(s.CaptureScope is { Supported: >0 } scope)
-            ImGui.TextWrapped($"{T(TextKey.ScopeSupported)} {scope.Supported} · {T(TextKey.LastKnown)} {scope.LastKnown} · {T(TextKey.CoverageGap)} {scope.Gaps} · {T(TextKey.NeverObserved)} {scope.NeverObserved} · {T(TextKey.Unverified)} {scope.Unverified}");
+        var current=ScopeNow(s);
+        if(current is { Supported: >0 } scope)
+            ImGui.TextWrapped($"{T(TextKey.ScopeSupported)} {scope.Supported} · {T(TextKey.LastKnown)} {scope.LastKnown} · {T(TextKey.CoverageGap)} {scope.Gaps-scope.LastSeen} · {T(TextKey.NeverObserved)} {scope.NeverObserved} · {T(TextKey.Unverified)} {scope.Unverified}{ScopeAbsent(scope)}");
         else ImGui.TextWrapped(T(TextKey.ScopeOutsideRegistry));
-        IEnumerable<CaptureScopeDomain> domains=s.CaptureScope is { } registered?registered.Domains:
+        IEnumerable<CaptureScopeDomain> domains=current is { } registered?registered.Domains:
             dashboard.Coverage.Select(c=>new CaptureScopeDomain(c.Domain,false,c.Coverage switch{DomainCoverage.LastKnown=>ScopeObservation.LastKnown,DomainCoverage.Gap=>ScopeObservation.Gap,_=>ScopeObservation.Unverified},c));
         ImGui.Checkbox(T(TextKey.ScopeAttentionOnly)+"###LocationsAttention",ref scopeAttentionOnly);
-        var rows=domains.Where(r=>!scopeAttentionOnly||r.Observation!=ScopeObservation.LastKnown).ToArray();
+        var rows=domains.Where(r=>!scopeAttentionOnly||r.NeedsReview).ToArray();
         string LocationName(CaptureScopeDomain row) => Location(row.Domain,s)+(row.Supported?"":" · "+T(TextKey.ScopeOutsideRegistry));
-        TextKey ObservationLabel(CaptureScopeDomain row) => row.Observation switch{ScopeObservation.LastKnown=>TextKey.LastKnown,ScopeObservation.Gap=>TextKey.CoverageGap,ScopeObservation.Unverified=>TextKey.Unverified,_=>TextKey.NeverObserved};
-        var widths=ViewWidths(scopeAttentionOnly?"LocationsAttention":"Locations",(object?)s.CaptureScope??dashboard,()=>new[]
+        TextKey ObservationLabel(CaptureScopeDomain row) => row.LastSeen?TextKey.ScopeLastSeen:row.Observation switch{ScopeObservation.LastKnown=>TextKey.LastKnown,ScopeObservation.Gap=>TextKey.CoverageGap,ScopeObservation.Unverified=>TextKey.Unverified,ScopeObservation.NotInGame=>TextKey.ScopeNotInGame,_=>TextKey.NeverObserved};
+        var widths=ViewWidths(scopeAttentionOnly?"LocationsAttention":"Locations",(object?)current??dashboard,()=>new[]
         {
             // The empty-list message uses the first column, so keep its room.
             rows.Length==0?ViewColumn(TextKey.RelatedHistory,9):ViewFit(TextKey.RelatedHistory,9,[T(TextKey.RelatedHistory)],button:true),
@@ -158,8 +176,8 @@ internal sealed partial class MainWindow
                     try{if(Button(TextKey.RelatedHistory,"LocationHistory"))history=row.Domain;}finally{ImGui.EndDisabled();}
                     var location=LocationName(row);
                     ImGui.TableNextColumn();ImGui.TextUnformatted(location);
-                    if(ImGui.IsItemHovered())ImGui.SetTooltip(location+"\n"+(row.Stored is { } saved?$"{T(TextKey.ViewCommit)} #{saved.Commit}\n{saved.Reason}":T(TextKey.NeverObservedNotice)));
-                    ImGui.TableNextColumn();ViewQuality(T(ObservationLabel(row)),row.Observation!=ScopeObservation.LastKnown);
+                    if(ImGui.IsItemHovered())ImGui.SetTooltip(location+"\n"+(row.LastSeen?T(TextKey.ScopeLastSeenNotice)+"\n":"")+(row.Stored is { } saved?$"{T(TextKey.ViewCommit)} #{saved.Commit}\n{saved.Reason}":T(row.Observation==ScopeObservation.NotInGame?TextKey.ScopeNotInGameNotice:TextKey.NeverObservedNotice)));
+                    ImGui.TableNextColumn();ViewQuality(T(ObservationLabel(row)),row.NeedsReview);
                     ImGui.TableNextColumn();ImGui.TextUnformatted(row.Stored is { } stored?$"#{stored.Commit}":T(TextKey.Unknown));
                 }
                 finally{ImGui.PopID();}

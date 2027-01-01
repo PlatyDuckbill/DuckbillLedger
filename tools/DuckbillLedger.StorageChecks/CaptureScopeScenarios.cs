@@ -42,6 +42,32 @@ internal static class CaptureScopeScenarios
         check(scope.Domains.Single(d => d.Domain == Domain(2004)).Observation == ScopeObservation.NeverObserved &&
             (await reader.HistoryAsync(all with { Domain = Domain(2004).ToString() })).Items.Length == 1,
             "Flow-only evidence was confused with a stored quantity snapshot.");
+        // A currency without a row in the loaded wallet is named apart. Other reasons stay unobserved.
+        ReadbackDiagnostics Wallets(params (uint Id, ReadbackIssue Issue)[] rows) => new(ReadbackIssue.NotLoaded, [.. rows.Select(r => new CurrencyReadStatus(r.Id, r.Issue))]);
+        LedgerDomain Wallet(uint id) => Domain(CharacterCurrencyProjector.WalletContainer(id));
+        var absent = CharacterCaptureScope.AbsentWallets(Wallets((20, ReadbackIssue.MissingPhysicalRow), (21, ReadbackIssue.Accepted), (22, ReadbackIssue.GetterMismatch), (47, ReadbackIssue.MissingPhysicalRow), (49, ReadbackIssue.NotLoaded)));
+        check(absent.SequenceEqual(new uint[] { 20, 47 }), "A failed or mismatched currency read was taken for an absent row.");
+        check(CharacterCaptureScope.AbsentWallets(null).IsEmpty && CharacterCaptureScope.AbsentWallets(new(ReadbackIssue.Accepted, default)).IsEmpty &&
+            CharacterCaptureScope.AbsentWallets(Wallets((20, ReadbackIssue.MissingPhysicalRow), (47, ReadbackIssue.MissingPhysicalRow))).IsEmpty, "A wallet in which nothing was read proved that a currency is absent.");
+        var named = CharacterCaptureScope.WithAbsentWallets(scope, character, absent);
+        check(named is { Supported: 32, LastKnown: 1, NeverObserved: 27, NotInGame: 2, Gaps: 1, Unverified: 1, AdditionalRecorded: 1 } && scope is { NeverObserved: 29, NotInGame: 0 } && named.Domains.Length == scope.Domains.Length,
+            "Naming absent currencies changed the other counts or the saved scope.");
+        check(new uint[] { 20, 47 }.All(id => named.Domains.Single(d => d.Domain == Wallet(id)) is { Observation: ScopeObservation.NotInGame, NeedsReview: false, Stored: null }) &&
+            new uint[] { 21, 22, 49 }.All(id => named.Domains.Single(d => d.Domain == Wallet(id)) is { Observation: ScopeObservation.NeverObserved, NeedsReview: true }) &&
+            named.Domains.Single(d => d.Domain == Domain(2004)) is { Observation: ScopeObservation.NeverObserved, NeedsReview: false } && named.Domains.Single(d => d.Domain == Domain(0)).NeedsReview,
+            "A gap or an unread currency left the review list, or unread key items are in it.");
+        check(ReferenceEquals(CharacterCaptureScope.WithAbsentWallets(named, character, absent), named) && ReferenceEquals(CharacterCaptureScope.WithAbsentWallets(scope, character, []), scope) &&
+            ReferenceEquals(CharacterCaptureScope.WithAbsentWallets(scope, new(GameRegion.Korea, 9560), absent), scope), "An unchanged scope was counted twice or another character's currency was named.");
+        var storedWallet = scope with { Domains = [.. scope.Domains.Select(d => d.Domain == Wallet(20) ? d with { Observation = ScopeObservation.Gap } : d)] };
+        check(CharacterCaptureScope.WithAbsentWallets(storedWallet, character, absent).Domains.Single(d => d.Domain == Wallet(20)) is { Observation: ScopeObservation.Gap, NeedsReview: true }, "A currency seen before lost its gap.");
+        // The dresser and the armoire are seen only when the player opens them. Leaving the area is not a loss.
+        CaptureScopeDomain Gap(int container, string reason) => new(Domain(container), true, ScopeObservation.Gap, new(Domain(container), DomainCoverage.Gap, reason, 7));
+        check(new[] { CharacterDresserProjector.Container, CharacterCabinetProjector.Container, CharacterCurrencyProjector.WalletContainer(45043) }.All(c => Gap(c, "territory changed") is { LastSeen: true, NeedsReview: false }) &&
+            new[] { 0, 2000, 2001, 2004, 1000, CharacterCurrencyProjector.WalletContainer(20) }.All(c => Gap(c, "territory changed") is { LastSeen: false, NeedsReview: true }), "A place that is always readable was taken for one that must be opened, or the reverse.");
+        check(Gap(CharacterDresserProjector.Container, "player dresser readback failed") is { LastSeen: false, NeedsReview: true } && Gap(CharacterDresserProjector.Container, "dresser admission rejected; complete baseline required").NeedsReview &&
+            new CaptureScopeDomain(Domain(CharacterDresserProjector.Container), true, ScopeObservation.NeverObserved, null) is { LastSeen: false, NeedsReview: true }, "A failed read or a dresser never opened is hidden.");
+        var opened = scope with { Domains = [.. scope.Domains.Select(d => d.Domain.Container == CharacterDresserProjector.Container ? Gap(d.Domain.Container, "territory changed") : d)] };
+        check(opened.LastSeen == 1 && scope.LastSeen == 0, "The number of last seen places is wrong.");
         var onlyGil = CharacterCaptureScope.Build(character, saved, Domain(2000).ToString());
         check(onlyGil is { LocationFiltered: true, Supported: 1, LastKnown: 1, NeverObserved: 0 } && onlyGil.Domains.Length == 1,
             "Location filtering invented missing states for excluded domains.");

@@ -256,6 +256,10 @@
   <data name="ScopeAttentionOnly" xml:space="preserve"><value>Only locations needing review</value></data>
   <data name="ScopeAttentionNotice" xml:space="preserve"><value>Show only unobserved, gap or unverified locations. Saved quantities and ledger filters are unchanged.</value></data>
   <data name="NoScopeAttention" xml:space="preserve"><value>No locations need review in this view. This does not establish coverage of unsupported storage.</value></data>
+  <data name="ScopeNotInGame" xml:space="preserve"><value>No quantity slot in the game</value></data>
+  <data name="ScopeNotInGameNotice" xml:space="preserve"><value>The game has no quantity slot for this currency on this character now. This can happen with the seals of a Grand Company never joined, or a tomestone no longer in use. It is not recorded as zero, and recording begins when the slot appears.</value></data>
+  <data name="ScopeLastSeen" xml:space="preserve"><value>Last seen quantity</value></data>
+  <data name="ScopeLastSeenNotice" xml:space="preserve"><value>The game tells this quantity only in its area or after the storage is opened. Nothing was lost, and it is updated the next time it is seen there.</value></data>
   <data name="UserAnnotation" xml:space="preserve"><value>User classification and note</value></data>
   <data name="UserAnnotationNotice" xml:space="preserve"><value>This is your interpretation. Original quantities, automatic evidence and confirmed totals are unchanged. Each save preserves earlier revisions. Save no classification and an empty note to record a clear.</value></data>
   <data name="UserClassification" xml:space="preserve"><value>User classification</value></data>
@@ -965,6 +969,45 @@
   <data name="WelcomeSavedOpen" xml:space="preserve"><value>View</value></data>
   <data name="RestoreLoses" xml:space="preserve"><value>Restoring removes {1:N0} records since {0}. Your current records are kept in a separate file.</value></data>
   <data name="RestoreLosesNone" xml:space="preserve"><value>Restoring removes no records. Your current records are kept in a separate file.</value></data>
+  <data name="OwnedShowAll" xml:space="preserve"><value>All</value></data>
+  <data name="CurrencyChoose" xml:space="preserve"><value>Press a currency to see how its amount changed.</value></data>
+  <data name="CurrencyNone" xml:space="preserve"><value>Nothing recorded yet</value></data>
+  <data name="CurrencyNoneNotice" xml:space="preserve"><value>This was not read yet, so it may or may not be 0. It appears when you enter the area while you have some.</value></data>
+  <data name="CurrencyNever" xml:space="preserve"><value>You were never seen with any, so this is shown as 0.</value></data>
+  <data name="CurrencyRecorded" xml:space="preserve"><value>Last recorded {0}</value></data>
+  <data name="CurrencyRecordedNotice" xml:space="preserve"><value>When an amount was last recorded. It is updated when a change is seen.</value></data>
+  <data name="CurrencyCrescent" xml:space="preserve"><value>Occult Crescent</value></data>
+  <data name="CurrencyBozja" xml:space="preserve"><value>Bozja</value></data>
+  <data name="CurrencyCosmic" xml:space="preserve"><value>Cosmic Exploration</value></data>
+  <data name="CurrencyIsland" xml:space="preserve"><value>Island Sanctuary</value></data>
+  <data name="CurrencyCommon" xml:space="preserve"><value>Gil, tomestones and seals</value></data>
+  <data name="CurrencyScrips" xml:space="preserve"><value>Crafting and gathering</value></data>
+  <data name="CurrencyHunts" xml:space="preserve"><value>Hunts and FATEs</value></data>
+  <data name="CurrencyPvp" xml:space="preserve"><value>PvP</value></data>
+  <data name="CurrencyGoldSaucer" xml:space="preserve"><value>Gold Saucer</value></data>
+  <data name="CurrencyVariant" xml:space="preserve"><value>Variant dungeons</value></data>
+  <data name="CurrencyTribes" xml:space="preserve"><value>Tribes</value></data>
+  <data name="CurrencyOther" xml:space="preserve"><value>Others</value></data>
+  <data name="CurrencyEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="CurrencyEditDone" xml:space="preserve"><value>Done</value></data>
+  <data name="CurrencyEditReset" xml:space="preserve"><value>Use defaults</value></data>
+  <data name="CurrencyEditNotice" xml:space="preserve"><value>Only what is checked is shown. Pull a title or use its arrows to change the order. Hidden currencies are still recorded.</value></data>
+  <data name="CurrencyUp" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="CurrencyDown" xml:space="preserve"><value>Move later</value></data>
+  <data name="CurrencyAllHidden" xml:space="preserve"><value>Everything is hidden. Use Edit to show it again.</value></data>
+  <data name="Mettle" xml:space="preserve"><value>Mettle</value></data>
+  <data name="MettleNeeded" xml:space="preserve"><value>Mettle needed for the next rank: {0:N0}</value></data>
+  <data name="MettleNone" xml:space="preserve"><value>Not read yet. It appears when you enter Bozja.</value></data>
+  <data name="LostFinds" xml:space="preserve"><value>Lost actions</value></data>
+  <data name="LostFindsOpen" xml:space="preserve"><value>Press to see how many you have of each.</value></data>
+  <data name="LostFindsNone" xml:space="preserve"><value>The cache appears when you open the Lost Finds Cache in Bozja. The holster appears when you enter Bozja.</value></data>
+  <data name="LostFindsSeen" xml:space="preserve"><value>Seen {0}</value></data>
+  <data name="LostFindsStored" xml:space="preserve"><value>Cache</value></data>
+  <data name="LostFindsCarried" xml:space="preserve"><value>Holster</value></data>
+  <data name="CurrencyPull" xml:space="preserve"><value>Pull it to the place of another group to change the order.</value></data>
+  <data name="CurrencyOpen" xml:space="preserve"><value>View</value></data>
+  <data name="LostFindsUnread" xml:space="preserve"><value>not read yet</value></data>
+  <data name="LostFindsEmpty" xml:space="preserve"><value>You have no lost actions.</value></data>
 </root>
 
 

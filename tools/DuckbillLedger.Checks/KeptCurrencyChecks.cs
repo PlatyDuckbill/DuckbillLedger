@@ -13,6 +13,9 @@ internal static class KeptCurrencyChecks
 
     public static void Run(Action<bool, string> check)
     {
+        var grouped = CurrencyGroups.All.SelectMany(group => group.Items).ToArray();
+        check(grouped.Length == grouped.Distinct().Count() && grouped.ToHashSet().SetEquals(KeptCurrencyContracts.All.Concat(CharacterCurrencyContracts.All.Select(item => item.ItemId)).Append(1u)), "A recorded currency is in no group of the currency page, or in two.");
+        check(CurrencyGroups.All.Select(group => group.Kind).SequenceEqual(Enum.GetValues<CurrencyGroupKind>()) && CurrencyGroups.All[0].Items[0] == 1 && CurrencyGroups.All.SkipWhile(group => !group.Place).TakeWhile(group => group.Place).Count() == 4 && CurrencyGroups.All.Count(group => group.Place) == 4 && CurrencyGroups.All[^1].Kind == CurrencyGroupKind.Tribes && CurrencyGroups.All.Single(group => group.Items.Contains(39885u)).Kind == CurrencyGroupKind.Variant, "Gil is not first, the contents are not together, or a dungeon coin is with the tribes.");
         check(KeptCurrencyContracts.All.Distinct().Count() == KeptCurrencyContracts.All.Length && KeptCurrencyContracts.All.All(id => !CharacterCurrencyContracts.IsSupported(id) && ItemNotice.IsWallet(new(AssetNamespace.Item, id)) &&
             CharacterCurrencyProjector.TryWallet(CharacterCurrencyProjector.WalletContainer(id), out var same) && same == id) && KeptCurrencyContracts.Cosmic.Concat(KeptCurrencyContracts.Crescent).Concat(KeptCurrencyContracts.Special).All(KeptCurrencyContracts.IsSupported), "A currency has no wallet of its own.");
         // The ledger refuses more than 128 places, and the other places need their room.

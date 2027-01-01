@@ -51,7 +51,10 @@ public sealed record AssetHoldingTotal(AssetKey Asset, string Name, bool IsCurre
 public static class LedgerViews
 {
     /// <summary>A currency that can be read only at some places. Elsewhere its last seen amount is still shown, and named as such.</summary>
-    public static bool LastSeen(Holding holding) => holding.Coverage == DomainCoverage.Gap && IsKept(holding.Domain);
+    public static bool LastSeen(Holding holding) => holding.Coverage == DomainCoverage.Gap && IsSeenAtPlace(holding.Domain);
+    /// <summary>The game tells these only inside their content, or after the player opens the place.</summary>
+    public static bool IsSeenAtPlace(LedgerDomain domain) => IsKept(domain) || domain.Kind == "character" &&
+        domain.Container is Capture.CharacterCabinetProjector.Container or Capture.CharacterDresserProjector.Container;
     public static bool IsKept(LedgerDomain domain) => domain.Kind == "character" && Capture.CharacterCurrencyProjector.TryWallet(domain.Container, out var id) && Capture.KeptCurrencyContracts.IsSupported(id);
 
     public static ImmutableArray<AssetHoldingTotal> Holdings(DashboardSnapshot dashboard)
