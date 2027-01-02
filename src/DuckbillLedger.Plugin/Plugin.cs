@@ -29,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PlaceNames places;
     private readonly ObservationProbe probe;
     private readonly DiagnosticsWindow diagnostics;
+    private readonly UpdatesWindow updates;
     private readonly ServerBar serverBar;
     private readonly CommandInfo commandInfo;
     private readonly bool readOnlyConfiguration;
@@ -50,6 +51,8 @@ public sealed class Plugin : IDalamudPlugin
         var recovered = !config.Preferences.IsValid;
         var preferences = config.Preferences.Normalized();
         text.SetLanguage(preferences.Language);
+        // Someone who installs the plugin now has no older version to compare with.
+        var firstInstall = loaded is null && !(Directory.Exists(pluginInterface.ConfigDirectory.FullName) && Directory.EnumerateFileSystemEntries(pluginInterface.ConfigDirectory.FullName).Any());
 
         probe = new(pluginInterface, framework, player, log);
         diagnostics = new(text, probe);
@@ -65,7 +68,9 @@ public sealed class Plugin : IDalamudPlugin
         names = new(gameNames.Lookup, exception => operationLog.Error(exception, "DuckbillLedger: item name lookup failed"));
         places = new(gameNames.Place, exception => operationLog.Error(exception, "DuckbillLedger: place name lookup failed"));
         main = new(text, preferences, readOnlyConfiguration, recovered, SavePreferences, OpenDiagnostics, browser, capture, names, places, new GameIcons(data, textures), pluginInterface.ConfigDirectory.FullName);
+        updates = new(text, main.MarkUpdatesSeen); main.ShowUpdates = OpenUpdates;
         automaticRecording = preferences.AutomaticRecording;
+        if (firstInstall) main.MarkUpdatesSeen();
         commandInfo = new CommandInfo(OnCommand) { HelpMessage = text.Get(TextKey.CommandHelp) };
 
         try
@@ -82,6 +87,7 @@ public sealed class Plugin : IDalamudPlugin
             if (!shortCommandRegistered) log.Warning("DuckbillLedger: alias {Command} is already registered; use {Primary}", ShortCommand, Command);
             windows.AddWindow(main);
             windows.AddWindow(diagnostics);
+            windows.AddWindow(updates);
             pluginInterface.UiBuilder.Draw += Draw;
             pluginInterface.UiBuilder.OpenMainUi += OpenMain;
             pluginInterface.UiBuilder.OpenConfigUi += OpenSettings;
@@ -98,6 +104,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (disposed) return;
         if (arguments.Trim().Equals("config", StringComparison.OrdinalIgnoreCase)) main.OpenSettings();
+        else if (arguments.Trim().Equals("changelog", StringComparison.OrdinalIgnoreCase)) OpenUpdates();
         else if (arguments.Trim().Equals("probe", StringComparison.OrdinalIgnoreCase)) OpenDiagnostics();
         else main.IsOpen = !main.IsOpen;
     }
@@ -105,6 +112,7 @@ public sealed class Plugin : IDalamudPlugin
     private void ToggleMain() { if (!disposed) main.IsOpen = !main.IsOpen; }
     private void OpenMain() { if (!disposed) main.IsOpen = true; }
     private void OpenSettings() { if (!disposed) main.OpenSettings(); }
+    private void OpenUpdates() { if (!disposed) updates.IsOpen = true; }
     private void OpenDiagnostics() { if (!disposed) diagnostics.IsOpen = true; }
     private void Draw()
     {

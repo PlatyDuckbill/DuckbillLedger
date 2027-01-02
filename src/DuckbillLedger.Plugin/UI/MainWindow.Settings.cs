@@ -16,6 +16,15 @@ internal sealed partial class MainWindow
     private bool preferencesRecovered, preferencesFailed, openAdvanced, openSource;
     private int monthsDraft;
     private double statusCopiedAt = double.MinValue;
+    private bool updatesSeen;
+    public Action? ShowUpdates { get; set; }
+    public bool UpdatesUnread => !updatesSeen && ReleaseHistory.IsNew(preferences.SeenVersion);
+    /// <summary>A failed save asks again after the next start, not in this one.</summary>
+    public void MarkUpdatesSeen()
+    {
+        if (!UpdatesUnread) return;
+        updatesSeen = true; SavePreferences(preferences with { SeenVersion = ReleaseHistory.Current.ToString() });
+    }
 
     /// <summary>Colours for every window of this plugin, including a slider that is still being dragged.</summary>
     public GameThemeScope BeginTheme()
@@ -45,6 +54,8 @@ internal sealed partial class MainWindow
         if (preferencesReadOnly) GameThemeChrome.Note(T(TextKey.UnsupportedConfiguration));
         else if (preferencesRecovered) GameThemeChrome.Note(T(TextKey.RecoveredPreferences));
         if (preferencesFailed) GameThemeChrome.Note(T(TextKey.SaveFailed));
+
+        if (GameThemeChrome.SettingsHeader(string.Format(CultureInfo.CurrentCulture, T(TextKey.HelpVersion), ReleaseHistory.Current.ToString(3)), T(UpdatesUnread ? TextKey.UpdatesNew : TextKey.UpdatesOpen))) ShowUpdates?.Invoke();
 
         ImGui.BeginDisabled(preferencesReadOnly);
         try
@@ -113,11 +124,10 @@ internal sealed partial class MainWindow
         try { ViewParagraph(T(notice)); } finally { ImGui.PopStyleColor(); ImGui.Unindent(inset); }
     }
 
-    // The version and the one thing to send when something looks wrong. Nothing leaves the PC by itself.
+    // The one thing to send when something looks wrong. Nothing leaves the PC by itself.
     private void DrawHelp(LedgerBrowserState s)
     {
         Section(Symbol.Help, TextKey.SettingsHelp);
-        ImGui.TextUnformatted(string.Format(CultureInfo.CurrentCulture, T(TextKey.HelpVersion), typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"));
         ViewParagraph(T(TextKey.HelpUnknown));
         ViewParagraph(T(TextKey.HelpReport));
         if (Button(TextKey.CopySupportStatus, "CopySupportStatus")) { CopySupportStatus(s); statusCopiedAt = ImGui.GetTime(); }

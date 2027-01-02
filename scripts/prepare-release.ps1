@@ -45,6 +45,11 @@ try {
 if ($ledgerNeeds -gt $OldestDalamud) { throw "This build needs Dalamud $ledgerNeeds. Build it against $OldestDalamud (docs/BETA-RELEASE.md)." }
 if (-not (Get-Content -LiteralPath (Join-Path $ledgerRoot 'CHANGELOG.md') -Raw).Contains("## $ledgerVersion ")) {
     throw "CHANGELOG.md has no entry for $ledgerVersion." }
+# The window inside the plugin must start with this version, under the same title and with its day.
+$ledgerNote = @(Get-Content -LiteralPath (Join-Path $ledgerRoot 'src/DuckbillLedger.Plugin/ReleaseHistory.json') -Raw | ConvertFrom-Json)[0]
+if ($ledgerNote.Version -cne $ledgerVersion -or -not $ledgerNote.Date) { throw "ReleaseHistory.json must start with $ledgerVersion and its date." }
+if (-not (Get-Content -LiteralPath (Join-Path $ledgerRoot 'CHANGELOG.md') -Raw).Contains("## $ledgerVersion · $($ledgerNote.TitleKorean)")) {
+    throw "CHANGELOG.md and ReleaseHistory.json have different titles for $ledgerVersion." }
 
 # The build PC's folder and user name must not be published. The main DLL keeps its source list compressed.
 $ledgerPrivate = @($env:USERNAME, $ledgerRoot, $ledgerRoot.Replace('\','/')) | Where-Object { $_ }

@@ -99,6 +99,7 @@ internal sealed partial class MainWindow : Window
     }
     public override void OnOpen()
     {
+        if (UpdatesUnread) ShowUpdates?.Invoke();
         if (!refreshAnnotationOnOpen) return;
         refreshAnnotationOnOpen = false;
         var state = browser.State;

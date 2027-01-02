@@ -1,0 +1,132 @@
+[
+  {
+    "Version": "0.6.3.0",
+    "Date": "2027-01-02",
+    "TitleKorean": "업데이트 내역 창",
+    "TitleEnglish": "Update history",
+    "Korean": [
+      "설정의 '업데이트 내역 보기'나 /dbld changelog로 버전마다 달라진 점을 봅니다.",
+      "새 버전을 설치한 뒤 창을 처음 열면 달라진 점이 한 번 나옵니다."
+    ],
+    "English": [
+      "See what changed in each version from 'View updates' in the settings, or with /dbld changelog.",
+      "The changes appear once when you first open the window after an update."
+    ],
+    "OtherKorean": [],
+    "OtherEnglish": []
+  },
+  {
+    "Version": "0.6.2.0",
+    "Date": "2027-01-02",
+    "TitleKorean": "서버 정보 바, 이번 접속, 더 많은 이름",
+    "TitleEnglish": "Server info bar, this session and more names",
+    "Korean": [
+      "게임의 서버 정보 바에서 오늘 번 길과 쓴 길의 차이를 봅니다. 누르면 창이 열리고, 설정에서 바꾸거나 끌 수 있습니다.",
+      "기간에서 '이번 접속'을 고르면 접속한 뒤로 오간 길만 봅니다.",
+      "내역의 '이동 숨기기'로 집사나 가방, 장터로 자리만 옮긴 것을 목록에서 뺍니다.",
+      "세 번 이상 연달아 나온 같은 일은 한 줄로 접히고, 누르면 하나씩 나옵니다.",
+      "음식과 잡화 사용, 카드 판매, 복권, MGP 교환, NPC에게 낸 요금에 이름이 붙습니다."
+    ],
+    "English": [
+      "See today's gil earned minus gil spent in the game's server info bar. Click it to open the window; change it or turn it off in the settings.",
+      "Choose 'This session' as the period to see only the gil since you logged in.",
+      "Use 'Hide moves' in the history to leave out what only changed places, such as retainers, bags and market listings.",
+      "The same thing three or more times in a row is one line. Click it to see each one.",
+      "Food and other items you use, card sales, lotteries, MGP exchanges and fees paid to NPCs now have names."
+    ],
+    "OtherKorean": [
+      "분석의 길 잔고에 집사의 길을 더했습니다. 지난 날짜의 집사 길은 추정이며, '내 길만'으로 바꿀 수 있습니다.",
+      "플러그인을 켜거나 접속한 직후에 쓰는 메모리를 줄였습니다.",
+      "새 이름은 새로 쌓이는 기록부터 붙습니다."
+    ],
+    "OtherEnglish": [
+      "The gil balance in the analysis now includes your retainers. Their gil on past days is an estimate, and you can switch to your own gil only.",
+      "Less memory is used right after the plugin starts or you log in.",
+      "New names apply to new records only."
+    ]
+  },
+  {
+    "Version": "0.5.7.0",
+    "Date": "2027-01-02",
+    "TitleKorean": "화폐 화면, 확인 필요 표시 정리",
+    "TitleEnglish": "Currency page",
+    "Korean": [
+      "보유의 '화폐'에서 석판, 지역 화폐, 제작·채집 화폐 등을 쓰는 곳별로 모아 봅니다.",
+      "화폐 화면의 '편집'에서 볼 화폐를 고르고 묶음의 순서를 바꿉니다.",
+      "보즈야의 전과와 로스트 스킬 개수를 봅니다."
+    ],
+    "English": [
+      "See tomestones, area currencies, scrips and more grouped by where you use them, under 'Currencies' in the holdings.",
+      "Choose which currencies to show and reorder the groups with 'Edit'.",
+      "See your Bozjan mettle and how many lost actions you have."
+    ],
+    "OtherKorean": [
+      "환상의 옷장과 추억의 보관함은 닫은 뒤에도 마지막으로 본 수량을 보여 줍니다.",
+      "게임에 수량 칸이 없는 화폐는 확인이 필요한 곳으로 세지 않습니다.",
+      "플러그인을 켜거나 접속한 직후 게임이 잠깐 멈칫하던 것을 줄였습니다."
+    ],
+    "OtherEnglish": [
+      "The glamour dresser and the armoire keep showing the amounts last seen after you close them.",
+      "Currencies the game keeps no amount for are no longer counted as places to check.",
+      "The short hitch right after the plugin starts or you log in is smaller."
+    ]
+  },
+  {
+    "Version": "0.5.0.0",
+    "Date": "2026-12-31",
+    "TitleKorean": "장소별 수입",
+    "TitleEnglish": "Income by place",
+    "Korean": [
+      "분석의 '장소'에서 길을 많이 번 임무와 지역을 차례로 보고, 누르면 그곳에서 무엇으로 벌었는지 봅니다."
+    ],
+    "English": [
+      "See the duties and areas that earned you the most gil under 'Places' in the analysis. Click one to see what earned it."
+    ],
+    "OtherKorean": [],
+    "OtherEnglish": []
+  },
+  {
+    "Version": "0.4.5.0",
+    "Date": "2026-12-31",
+    "TitleKorean": "아이콘, 더 많은 화폐와 아이템을 얻은 방법",
+    "TitleEnglish": "Icons, more currencies and how you got items",
+    "Korean": [
+      "내역이 시각, 출처, 아이템, 장소, 길의 칸으로 가지런히 나옵니다.",
+      "아이템은 게임의 그림으로, 출처와 보관 위치는 기호와 색으로 구분합니다.",
+      "제작·채집 화폐, 우호 부족 화폐, 보즈야와 초승달섬의 화폐 등 67가지를 봅니다.",
+      "상자 개봉, 아이템 감정, 지도 해독, 보물상자, 적 처치 후 획득에 이름이 붙습니다."
+    ],
+    "English": [
+      "The history has tidy columns for time, source, items, place and gil.",
+      "Items show their game icons; sources and storage places have symbols and colors.",
+      "See 67 more currencies, such as scrips, tribal currencies and those of Bozja and the Occult Crescent.",
+      "Opened coffers, appraised items, deciphered maps, treasure coffers and items received after an enemy fell now have names."
+    ],
+    "OtherKorean": [
+      "좁은 창에서 금액과 수량이 중간에 잘리지 않습니다.",
+      "오류로 기록이 멈추면 잠시 뒤 스스로 다시 시작합니다."
+    ],
+    "OtherEnglish": [
+      "Amounts are no longer cut off in a narrow window.",
+      "Recording that stopped because of an error starts again by itself after a while."
+    ]
+  },
+  {
+    "Version": "0.1.0.0",
+    "Date": "2026-12-31",
+    "TitleKorean": "첫 베타",
+    "TitleEnglish": "First beta",
+    "Korean": [
+      "길이 어디서 들어오고 어디로 나갔는지 자동으로 기록해서 보여 줍니다.",
+      "홈, 내역, 분석, 보유에서 수입과 지출, 바뀐 기록, 출처별 합계, 가진 아이템을 봅니다.",
+      "기록은 이 PC에만 저장하며, 백업과 되돌리기, CSV 저장을 할 수 있습니다."
+    ],
+    "English": [
+      "Records by itself where your gil came from and where it went.",
+      "See income and spending, every change, totals by source and the items you own.",
+      "Records stay on this PC. You can back them up, restore them and export a CSV file."
+    ],
+    "OtherKorean": [],
+    "OtherEnglish": []
+  }
+]

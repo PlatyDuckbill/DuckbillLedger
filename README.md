@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/PlatyDuckbill/DuckbillRepo/main/pluginmaster.j
 
 게임의 서버 정보 바에는 오늘 번 길에서 쓴 길을 뺀 금액이 나옵니다. 누르면 창이 열리고, 설정에서 `이번 접속`으로 바꾸거나 끌 수 있습니다.
 
-금액이나 출처를 누르면 그 금액의 내역이 열립니다. 설정은 `/dbld config`로 바로 열 수 있습니다.
+금액이나 출처를 누르면 그 금액의 내역이 열립니다. 설정은 `/dbld config`, 버전마다 달라진 점은 `/dbld changelog`로 바로 열 수 있습니다.
 
 ## 내역에 나오는 이름
 

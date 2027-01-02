@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="CommandHelp" xml:space="preserve"><value>Open your gil history. /dbld config opens the settings.</value></data>
+  <data name="CommandHelp" xml:space="preserve"><value>Open your gil history. /dbld config opens the settings, /dbld changelog what changed.</value></data>
   <data name="MainTitle" xml:space="preserve"><value>DuckbillLedger Beta</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>DuckbillLedger · Settings</value></data>
   <data name="ScaffoldNotice" xml:space="preserve"><value>Development build: navigation, preferences and optional read-only M0 diagnostics. Durable ledger collection and transaction classification are not connected.</value></data>
@@ -1041,6 +1041,15 @@
   <data name="ServerBarNotice" xml:space="preserve"><value>While recording, shows the gil earned minus the gil spent in this period in the server info bar of the game. Press it to open the ledger.</value></data>
   <data name="ServerBarOff" xml:space="preserve"><value>Hidden</value></data>
   <data name="ServerBarOpen" xml:space="preserve"><value>Press to open or close the ledger.</value></data>
+  <data name="UpdatesConfirm" xml:space="preserve"><value>OK</value></data>
+  <data name="UpdatesCurrent" xml:space="preserve"><value>Current version {0}</value></data>
+  <data name="UpdatesDevelopment" xml:space="preserve"><value>In development</value></data>
+  <data name="UpdatesNew" xml:space="preserve"><value>View new updates</value></data>
+  <data name="UpdatesOpen" xml:space="preserve"><value>View updates</value></data>
+  <data name="UpdatesOther" xml:space="preserve"><value>Other improvements</value></data>
+  <data name="UpdatesPublished" xml:space="preserve"><value>Published: {0}</value></data>
+  <data name="UpdatesTitle" xml:space="preserve"><value>Updates</value></data>
+  <data name="UpdatesVersion" xml:space="preserve"><value>Version {0}</value></data>
 </root>
 
 

@@ -230,6 +230,7 @@ internal enum TextKey
     CauseCompanyItemPut, CauseCompanyItemTaken, CauseFishCaught, CausePrizeWon, CompanyItemNote,
     WelcomePages, WelcomeHome, WelcomeHistory, WelcomeAnalysis, WelcomeHoldings, WelcomeRetainers, WelcomeLocal, ExportNotice, SettingsHelp, HelpVersion, HelpUnknown, HelpReport, SupportStatusCopied,
     OutputBackup, OutputCsv,
+    UpdatesTitle, UpdatesOpen, UpdatesNew, UpdatesCurrent, UpdatesVersion, UpdatesPublished, UpdatesDevelopment, UpdatesOther, UpdatesConfirm,
     HomeGapNotice, StateDelayedNotice, RestartRecording, ViewFailed, OperationNotDone, ErrorCopy, ViewReload, GilObtainedNote, GilSpentNote, ShowOriginals, ShowOriginalsNotice, HomeNoRetainers, WelcomeNoSaved, WelcomeSavedAt, WelcomeSavedOpen, RestoreLoses, RestoreLosesNone,
 }
 
