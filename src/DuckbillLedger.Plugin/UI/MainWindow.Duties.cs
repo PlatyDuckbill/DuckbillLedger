@@ -12,8 +12,11 @@ namespace DuckbillLedger.Plugin.UI;
 // Everything that one stay in a duty changed is one row with the name of the duty. Its records are inside, unchanged.
 internal sealed partial class MainWindow
 {
-    /// <summary>Whole is false while older or newer records of the same stay are not read yet.</summary>
-    private sealed record DutyRun(CapturePlace Place, ImmutableArray<LedgerActivity> Rows, bool Whole);
+    /// <summary>Whole is false while older or newer records of the same stay are not read yet.
+    /// Same is the name of one thing that was done several times in a row, which is a line like a stay in a duty.</summary>
+    private sealed record DutyRun(CapturePlace Place, ImmutableArray<LedgerActivity> Rows, bool Whole, string? Same = null);
+    private const int Repeats = 3;
+    private readonly HashSet<long> openRepeats = [];
     private readonly HashSet<CapturePlace> openRuns = [];
     private CapturePlace? findRun;
 
@@ -45,27 +48,67 @@ internal sealed partial class MainWindow
         return result;
     }
 
+    /// <summary>What a line says about the kind of a change. Null: it says too little to speak for another line.</summary>
+    private (string Name, int Way)? RepeatName(LedgerBrowserState s, LedgerActivity row)
+    {
+        if (RunOf(row) is not null || UnknownGil(row) || row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && OneStep(row) is null && !row.TradedElsewhere) return null;
+        var items = SeparateItems(row, s.Filter); var name = items.Length == 0 ? RecordName(row) : ItemName(row, items[0]);
+        if (name == T(TextKey.QuantityChange) || name == T(TextKey.HomeUnknownSource) || items.Any(item => ItemName(row, item) != name)) return null;
+        return (name, Math.Sign(ShownGil(row) ?? 0));
+    }
+
+    /// <summary>The same thing three or more times on one day, with nothing else between, is one line. Nothing is left out: it opens like a duty.</summary>
+    private List<(LedgerActivity Row, DutyRun? Run)> Repeated(LedgerBrowserState s, List<(LedgerActivity Row, DutyRun? Run)> entries)
+    {
+        if (!FoldsRuns(s.Filter)) return entries;
+        var result = new List<(LedgerActivity, DutyRun?)>(entries.Count);
+        for (int i = 0, end; i < entries.Count; i = end)
+        {
+            end = i + 1;
+            if (entries[i].Run is null && RepeatName(s, entries[i].Row) is { } name)
+                for (var day = Local(entries[i].Row.ObservedAt).Date; end < entries.Count && entries[end].Run is null && Local(entries[end].Row.ObservedAt).Date == day && RepeatName(s, entries[end].Row) == name;) end++;
+            else name = default;
+            if (end - i < Repeats) { result.AddRange(entries.GetRange(i, end - i)); continue; }
+            // More of them can be before or after the part that was read.
+            var whole = (end < entries.Count || s.ActivitiesPage?.Next is null) && (i > 0 || s.ActivityHistoryOffset == 0);
+            result.Add((entries[i].Row, new(default, [.. entries.GetRange(i, end - i).Select(entry => entry.Row)], whole, name.Name)));
+        }
+        return result;
+    }
+
+    private bool Opened(DutyRun run) => run.Same is null ? openRuns.Contains(KeyOf(run)) : run.Rows.Any(row => openRepeats.Contains(row.RootCommit));
+    private void Toggle(DutyRun run)
+    {
+        if (run.Same is null) { if (!openRuns.Remove(KeyOf(run))) openRuns.Add(KeyOf(run)); return; }
+        // New records join the line, so any of them keeps it open.
+        if (Opened(run)) foreach (var row in run.Rows) openRepeats.Remove(row.RootCommit); else foreach (var row in run.Rows) openRepeats.Add(row.RootCommit);
+    }
+
+    private string Times(DutyRun run) => " " + string.Format(CultureInfo.CurrentCulture, T(TextKey.RecordTimes), run.Rows.Length);
+
     private static CapturePlace KeyOf(DutyRun run) => RunOf(run.Rows[0])!.Value;
 
-    private string RunName(DutyRun run) => places.Display(run.Place) is { Length: > 0 } name ? name : T(TextKey.DutyRun);
+    private string RunName(DutyRun run) => run.Same is { } same ? same + Times(run) : places.Display(run.Place) is { Length: > 0 } name ? name : T(TextKey.DutyRun);
 
     /// <summary>One stay in one line: its name, what it left in the bags, and its gil.</summary>
-    private void DrawRun(LedgerBrowserState s, DutyRun run, bool? open, Vector2 at, float width, string time, LineColumns columns)
+    private void DrawRun(LedgerBrowserState s, DutyRun run, bool? open, Vector2 at, float width, string time, LineColumns columns, string where = "")
     {
         var f = ImGui.GetFontSize(); var right = at.X + width; var (gil, amount) = RunGil(run); var more = run.Whole ? "" : " …"; var column = columns.Source;
         if (gil != 0)
         {
             var known = run.Rows.Any(row => ShownGil(row) is not (null or 0) && !UnknownGil(row)); right -= Wide(amount);
-            Word(new(right, at.Y), amount, !known ? LedgerColors.Muted : gil > 0 ? LedgerColors.Income : LedgerColors.Expense); right -= f * .8f;
+            Word(new(right, at.Y), amount, run.Same is not null ? GilColor(run.Rows[0], gil) : !known ? LedgerColors.Muted : gil > 0 ? LedgerColors.Income : LedgerColors.Expense); right -= f * .8f;
         }
+        right = DrawPlace(where, columns, at.X + width, at.Y, right);
         var x = at.X; Word(new(x, at.Y), time, LedgerColors.Muted); x += columns.Time;
         // The sign that opens a row stands before the columns. Where a row cannot be opened there is none.
         var r = f * .3f; var middle = new Vector2(column > 0 ? at.X - f * .85f : x + r, at.Y + f * .55f); var draw = ImGui.GetWindowDrawList();
         if (open == true) draw.AddTriangleFilled(middle + new Vector2(-r, -r * .6f), middle + new Vector2(r, -r * .6f), middle + new Vector2(0, r * .8f), Paint(LedgerColors.Muted));
         else if (open == false) draw.AddTriangleFilled(middle + new Vector2(-r * .6f, -r), middle + new Vector2(r * .8f, 0), middle + new Vector2(-r * .6f, r), Paint(LedgerColors.Muted));
-        if (open is not null && column == 0) x += f * .9f; var icon = IconWidth(width); if (icon > 0) { Mark(new(x, at.Y), LedgerSymbols.Duty); x += icon; }
+        if (open is not null && column == 0) x += f * .9f; var icon = IconWidth(width); if (icon > 0) { Mark(new(x, at.Y), run.Same is null ? LedgerSymbols.Duty : RecordMark(run.Rows[0])); x += icon; }
         var items = RunItems(s, run); var held = column > 0 && items.Length > 0;
-        var name = Fit(RunName(run), held ? Math.Min(column, right - x) : right - x); Word(new(x, at.Y), name, LedgerColors.Text); x += (held ? column : Wide(name)) + f * .8f;
+        // How often it was stays readable when the name has to be cut.
+        var times = run.Same is null ? "" : Times(run); var name = Fit(run.Same ?? RunName(run), (held ? Math.Min(column, right - x) : right - x) - Wide(times)) + times; Word(new(x, at.Y), name, LedgerColors.Text); x += (held ? column : Wide(name)) + f * .8f;
         if (items.Length > 0 && right - x > f * 3) DrawItems(new(x, at.Y), items, right - x, LedgerColors.Muted, icon > 0, gil == 0 ? more : "");
     }
 

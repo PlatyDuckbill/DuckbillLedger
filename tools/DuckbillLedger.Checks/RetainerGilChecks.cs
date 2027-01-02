@@ -6,8 +6,27 @@ using DuckbillLedger.Core.Ledger;
 /// <summary>When a wallet change is a deposit or withdrawal, and when it stays unknown. Synthetic numbers only.</summary>
 internal static class RetainerGilChecks
 {
+    // Only the last amount of the retainers is kept. What came after a point is taken off again.
+    private static void Balances(Action<bool, string> check)
+    {
+        var day = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero); var gil = new AssetKey(AssetNamespace.Item, 1); long?[] own = [1000, 1000, 400, 400, 900, null, 950];
+        // Day 2: 600 given. Day 3: a sale of 250. Day 4: 500 taken. Day 6: a sale of 70 that no list has shown yet.
+        RetainerGilAfter[] after = [new(100, 320), new(100, 320), new(-500, 320), new(-500, 70), new(0, 70), new(0, 70), new(0, 0)];
+        HistoricalBalancePage page = new(Guid.NewGuid(), Guid.NewGuid(), 9, gil, new("character", 7, 2000), new(day, day.AddDays(6)), StatisticsPeriod.Day, "UTC", "", day, day.AddDays(6),
+            [.. own.Select((amount, i) => new HistoricalBalancePoint(day.AddDays(i), day.AddDays(i), amount, amount is null ? HistoricalBalanceStatus.Gap : HistoricalBalanceStatus.LastKnown, null, null, "Gil", true, false))], null) { WalletOnly = true, Trail = new([.. after], day.AddHours(30)) };
+        long?[] Of(HistoricalBalancePage? p) => p is null ? [] : [.. p.Points.Select(point => point.Quantity)];
+        // 5,000 were there at the end: 4,650 before everything, 5,250 after the deposit, 5,500 after the sale, and 5,000 after the withdrawal.
+        check(Of(page.WithRetainers(5000, 70, day.AddDays(6))).SequenceEqual([null, null, 5650, 5900, 5900, null, 5950]), "The balance with the retainers is wrong: " + string.Join(",", Of(page.WithRetainers(5000, 70, day.AddDays(6)))));
+        check(Of(page.WithRetainers(5000, 0, day.AddDays(6))).SequenceEqual([null, null, 5580, 5830, 5830, null, 5950]), "A sale that the list already shows counts like a new one.");
+        check(Of(page.WithRetainers(100, 70, day.AddDays(6))) is [null, null, 750, 1000, 1000, null, 1050] && Of((page with { Trail = new([.. after], day) }).WithRetainers(200, 70, day.AddDays(6)))[1] is null, "A retainer had less than nothing.");
+        check(Of((page with { Trail = new([.. after.Select(_ => default(RetainerGilAfter))], null) }).WithRetainers(5000, 0, day.AddDays(3))).SequenceEqual([null, null, null, null, 5900, null, 5950]), "Without a record the time before the first look is known.");
+        check(page.WithRetainers(5000, 0, day.AddDays(6)) is { } whole && whole.Points.Select(p => p.AsOfUtc).SequenceEqual(page.Points.Select(p => p.AsOfUtc)) && whole.WalletHistory(3) == page.WalletHistory(3) && page.Points[^1].Quantity == 950, "The points moved, or the own balance changed.");
+        check((page with { Trail = null }).WithRetainers(5000, 0, day) is null && (page with { WalletOnly = false }).WithRetainers(5000, 0, day) is null && (page with { Trail = new([.. after[1..]], null) }).WithRetainers(5000, 0, day) is null && (page with { Trail = new([.. after], day.AddDays(9)) }).WithRetainers(5000, 0, day.AddDays(8)) is null, "A balance without anything known about the retainers has them in it.");
+    }
+
     public static void Run(Action<bool, string> check)
     {
+        Balances(check);
         const ulong a = 0xa1, b = 0xb2; const long second = 1000; var at = new DateTimeOffset(2026, 12, 30, 11, 50, 0, TimeSpan.Zero);
         RetainerGilTracker Open(long wallet = 9000, long theirs = 500) { var t = new RetainerGilTracker(second); t.Observe(a, wallet, theirs, at, 0); return t; }
         RetainerGilChange? See(RetainerGilTracker t, ulong id, long wallet, long theirs, long ticks) => t.Observe(id, wallet, theirs, at.AddMilliseconds(ticks), ticks);

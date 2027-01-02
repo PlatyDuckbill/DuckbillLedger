@@ -21,7 +21,7 @@ public static class CaptureRehearsal
         // A first look, a change, and the same again after the view was lost.
         for (var step = 0; step < 4; step++)
         {
-            if (step == 3) { body.Invalidate(true); armoury.Invalidate(); wallets.Invalidate(); wallets.Kept.Pause(); key.Invalidate(); gear.InvalidateDomains(); }
+            if (step == 3) { body.Invalidate(true); armoury.Invalidate(); wallets.Invalidate(); wallets.Kept.Pause(); key.Invalidate(); gear.InvalidateDomains(); bags.Reset(); followers.Reset(); }
             var ticks = 2000L * (step + 1); var frame = Frame(step); at = at.AddSeconds(2);
             retry.ShouldRetry(frame, false, 0, ticks);
             var main = body.Project(frame, at, ticks); var side = armoury.Project(frame.Armoury, at, ticks);
@@ -47,21 +47,25 @@ public static class CaptureRehearsal
     private sealed class Followers(Func<ObservationId> next)
     {
         private readonly RetainerGilTracker gil = new(1000); private readonly MarketListingTracker listings = new(1000); private readonly ItemNoticeTracker notices = new(1000); private readonly QuestGil quests = new(1000);
-        private readonly ShopTradeTracker trades = new(1000); private readonly ItemLearnedTracker learned = new(1000); private readonly ItemOpenedTracker opened = new(1000); private readonly EnemyDrops enemies = new(1000);
+        private readonly ShopTradeTracker trades = new(1000); private readonly ItemLearnedTracker learned = new(1000); private readonly ItemOpenedTracker opened = new(1000); private readonly ItemUseTracker uses = new(1000); private readonly EnemyDrops enemies = new(1000);
         private readonly TeleportTracker teleports = new(1000); private readonly RepairTracker repairs = new(1000); private readonly DutyVisit visit = new(); private readonly DutyLoot loot = new(1000);
-        private readonly RetainerEvidenceTracker evidence = new(); private readonly BozjaTracker bozja = new();
+        private readonly RetainerEvidenceTracker evidence = new(); private readonly BozjaTracker bozja = new(); private readonly ServiceTracker services = new(1000);
 
         public void Changed(CaptureEnvelope quantity, long ticks)
-        { loot.Changed(ticks); listings.Changed(quantity); notices.Changed(quantity); repairs.Paid(quantity); trades.Changed(quantity); learned.Changed(quantity); opened.Changed(quantity); _ = teleports.Paid(quantity); }
+        { loot.Changed(ticks); listings.Changed(quantity); notices.Changed(quantity); repairs.Paid(quantity); trades.Changed(quantity); learned.Changed(quantity); opened.Changed(quantity); uses.Changed(quantity, _ => new UseWay(0, 0, 0, 1, 1), _ => (0, 1)); _ = teleports.Paid(quantity); services.Changed(quantity); }
+
+        // The first thing that a new recording does.
+        public void Reset()
+        { gil.Reset(); listings.Reset(); notices.Reset(); quests.Reset(); trades.Reset(); learned.Reset(); opened.Reset(); uses.Reset(); enemies.Reset(); teleports.Reset(); repairs.Reset(); visit.Reset(); loot.Reset(); evidence.Reset(); bozja.Reset(); services.Reset(); }
 
         public void Follow(long ticks, DateTimeOffset at)
         {
             var item = new AssetKey(AssetNamespace.Item, 5000);
             gil.Observe(1, 100, 50, at, ticks); listings.Observe(1, new Dictionary<AssetKey, long> { [item] = 1 }, ticks); _ = listings.Take(ticks); _ = notices.Take(ticks, next); _ = quests.Release(ticks);
-            trades.Told(item, false, ticks); opened.Told(item, FlowCause.ItemUse, ticks); learned.Told(item, ticks); learned.Carried(5000, false);
+            trades.Told(item, false, ticks); opened.Told(item, FlowCause.ItemUse, ticks); learned.Told(item, ticks); uses.Told(item, ticks); uses.Casting(5000, ticks); uses.Effects([new(UseWay.Food, 1, 1)], ticks); _ = uses.Take(ticks, next); learned.Carried(5000, false);
             _ = trades.Take(ticks, ImmutableDictionary<AssetKey, ImmutableArray<ShopOffer>>.Empty, next); _ = learned.Take(ticks, _ => false, next); _ = opened.Take(ticks, ImmutableDictionary<uint, ImmutableArray<Openable>>.Empty, next);
             loot.Here(visit.At(new CapturePlace(1, 0), at), true, ticks); loot.Coffers([], ticks); enemies.Seen([new(1, false, true)], ticks); _ = loot.Release(ticks, false, enemies.Near).Concat(quests.Release(ticks)).Count();
-            teleports.Here(false, 0, 0, () => [], ticks); repairs.Observe(null, ticks); _ = repairs.Take(ticks);
+            teleports.Here(false, 0, 0, () => [], ticks); repairs.Observe(null, ticks); _ = repairs.Take(ticks); services.Here(1, ticks); services.Told(ticks); _ = services.Take(ticks, _ => [], next);
             evidence.Observe(0, new(RetainerEvidenceState.Unavailable), at, ticks); bozja.Observe(BozjaReading.None, at);
             _ = CurrencyReadbackAdmission.Inspect([new(28, 1, 10, 0, 0, false, 0, 1, null)], new HashSet<uint> { 28 }, 10).Values.Length;
             var sources = new KeptSources(new HashSet<uint> { KeptCurrencyContracts.Cosmocredit }); sources.Count(KeptCurrencyContracts.Cosmocredit, 1); _ = sources.Take();

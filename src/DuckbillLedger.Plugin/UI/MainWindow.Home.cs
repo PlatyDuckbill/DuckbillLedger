@@ -15,6 +15,7 @@ namespace DuckbillLedger.Plugin.UI;
 internal sealed partial class MainWindow
 {
     private static readonly MoneyPeriodPreset[] HomePeriods = [MoneyPeriodPreset.Today, MoneyPeriodPreset.ThisWeek, MoneyPeriodPreset.ThisMonth, MoneyPeriodPreset.PreviousMonth];
+    private static readonly MoneyPeriodPreset[] SessionPeriods = [MoneyPeriodPreset.Today, MoneyPeriodPreset.ThisSession, MoneyPeriodPreset.ThisWeek, MoneyPeriodPreset.ThisMonth, MoneyPeriodPreset.PreviousMonth];
     private static readonly MoneyPeriodPreset[] OtherPeriods = [MoneyPeriodPreset.Last7Days, MoneyPeriodPreset.Last30Days, MoneyPeriodPreset.DefaultRecent, MoneyPeriodPreset.AllTime];
     private readonly HashSet<(MoneySourceGroup Group, bool Income)> openGroups = [];
     // A click during an automatic update waits for it, instead of being lost.
@@ -80,13 +81,15 @@ internal sealed partial class MainWindow
         var chosen = wantedPeriod ?? s.MoneyPeriod ?? (s.UsesDefaultPeriod ? MoneyPeriodPreset.DefaultRecent : (MoneyPeriodPreset?)null);
         if (customPeriod) chosen = null;
         var gap = MathF.Round(ImGui.GetFontSize() * .3f); var compact = Compact;
-        if (!compact) for (var i = 0; i < HomePeriods.Length; i++)
-            if (Choice(MoneyPeriodLabel(HomePeriods[i]), "HomePeriod" + HomePeriods[i], chosen == HomePeriods[i], first: i == 0)) ShowHomePeriod(HomePeriods[i], s);
-        var other = chosen is not { } period ? T(TextKey.CustomPeriod) : !compact && HomePeriods.Contains(period) ? T(TextKey.OtherPeriod) : MoneyPeriodLabel(period);
+        // A ledger of a character that is not played has no session to show.
+        var near = browser.SessionStart(s) is null ? HomePeriods : SessionPeriods;
+        if (!compact) for (var i = 0; i < near.Length; i++)
+            if (Choice(MoneyPeriodLabel(near[i]), "HomePeriod" + near[i], chosen == near[i], first: i == 0)) ShowHomePeriod(near[i], s);
+        var other = chosen is not { } period ? T(TextKey.CustomPeriod) : !compact && near.Contains(period) ? T(TextKey.OtherPeriod) : MoneyPeriodLabel(period);
         var room = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
         var width = Math.Min(room - ImGui.GetWindowPos().X, ImGui.CalcTextSize(other).X + ImGui.GetFrameHeight() + ImGui.GetStyle().FramePadding.X * 2);
         if (!compact && ImGui.GetItemRectMax().X + gap + width <= room) ImGui.SameLine(0, gap);
-        var selected = compact || chosen is null || !HomePeriods.Contains(chosen.Value);
+        var selected = compact || chosen is null || !near.Contains(chosen.Value);
         ImGui.SetNextItemWidth(width);
         if (selected) ImGui.PushStyleColor(ImGuiCol.Text, LedgerColors.Accent);
         var open = GameThemeChrome.BeginCombo("###HomePeriodOther", other);
@@ -95,7 +98,7 @@ internal sealed partial class MainWindow
         {
             try
             {
-                foreach (var item in compact ? HomePeriods.Concat(OtherPeriods) : OtherPeriods)
+                foreach (var item in compact ? near.Concat(OtherPeriods) : OtherPeriods)
                     if (ImGui.Selectable(MoneyPeriodLabel(item) + "###HomePeriod" + item, chosen == item)) ShowHomePeriod(item, s);
                 if (ImGui.Selectable(T(TextKey.CustomPeriod) + "###HomePeriodCustom", chosen is null))
                 {
@@ -109,7 +112,7 @@ internal sealed partial class MainWindow
         else if (selected) ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), Paint(LedgerColors.Accent with { W = .8f }), 3);
         beside?.Invoke();
         // A short automatic update should not make words come and go.
-        var range = busySince >= 0 && ImGui.GetTime() - busySince > .6 ? T(TextKey.HomeLoading) : HomeRange(s.Filter.Range);
+        var range = busySince >= 0 && ImGui.GetTime() - busySince > .6 ? T(TextKey.HomeLoading) : s.MoneyPeriod == MoneyPeriodPreset.ThisSession ? HomeTime(s.Filter.Range.FromUtc) + " ~" : HomeRange(s.Filter.Range);
         var length = ImGui.CalcTextSize(range).X;
         if (ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X + length <= room)
         { ImGui.SameLine(); ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMax().X - length); ImGui.AlignTextToFramePadding(); }

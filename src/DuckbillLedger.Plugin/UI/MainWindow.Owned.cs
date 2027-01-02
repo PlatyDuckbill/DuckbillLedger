@@ -238,6 +238,6 @@ internal sealed partial class MainWindow
         ownedAttempt = null; var first = FirstKnown(page);
         if (first < 0) { DetailNote(TextKey.BalanceNone); return; }
         var size = new Vector2(ImGui.GetContentRegionAvail().X, f * 9); var at = ImGui.GetCursorScreenPos();
-        DrawBalanceLine("OwnedChart", page, first, at - new Vector2(8, 0), size + new Vector2(16, 0)); EndPanel(at, size);
+        DrawBalanceLine("OwnedChart", page, null, first, at - new Vector2(8, 0), size + new Vector2(16, 0)); EndPanel(at, size);
     }
 }

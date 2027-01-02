@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using DuckbillLedger.Core;
+using DuckbillLedger.Core.Inventory;
 using DuckbillLedger.Core.Ledger;
 using DuckbillLedger.Infrastructure.Storage;
 using DuckbillLedger.Plugin.Localization;
@@ -237,7 +238,7 @@ internal sealed partial class MainWindow
     {
         var money = s.MoneyFlow!;
         if (MoneyComparisonPeriods.From(money.Range, s.MoneyPeriod, TimeZoneInfo.Local) is null)
-        { HomeEmptyPanel(T(s.MoneyPeriod == MoneyPeriodPreset.AllTime ? TextKey.CompareAllTime : TextKey.CompareNoPrior)); return; }
+        { HomeEmptyPanel(T(s.MoneyPeriod == MoneyPeriodPreset.AllTime ? TextKey.CompareAllTime : s.MoneyPeriod == MoneyPeriodPreset.ThisSession ? TextKey.CompareSession : TextKey.CompareNoPrior)); return; }
         if (s.PeriodComparison is not { } pair || !ReferenceEquals(pair.Current, money))
         {
             if (!s.Busy && s.Error is null && (comparisonAttempt?.TryGetTarget(out var tried) != true || !ReferenceEquals(tried, money)) && browser.TryLoadMoneyComparison(s)) comparisonAttempt = new(money);
@@ -347,7 +348,14 @@ internal sealed partial class MainWindow
             if (!s.Busy && s.Error is null && (balanceAttempt?.TryGetTarget(out var tried) != true || !ReferenceEquals(tried, money)) && browser.TryLoadWalletBalances(s, unit)) balanceAttempt = new(money);
             ImGui.TextDisabled(T(TextKey.HomeLoading)); return;
         }
-        balanceAttempt = null;
+        balanceAttempt = null; var own = page; var book = BalanceBook(s, page);
+        if (book.Retainers.Length > 0)
+        {
+            if (Choice(T(TextKey.BalanceWithRetainers), "BalanceAll", !balanceOwnOnly, first: true)) balanceOwnOnly = false;
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.BalanceRetainersNotice));
+            if (Choice(T(TextKey.BalanceOwnOnly), "BalanceOwn", balanceOwnOnly)) balanceOwnOnly = true;
+            if (!balanceOwnOnly) { if (balanceBook!.Value.Total is { } total) page = total; else ImGui.TextWrapped(T(TextKey.BalanceRetainersUnknown)); }
+        }
         var first = FirstKnown(page); var points = page.Points;
         if (first < 0) { HomeEmptyPanel(T(money.LastBalance is null ? TextKey.HomeNoRecords : TextKey.BalanceNone)); return; }
         DrawNewRecords(s);
@@ -360,7 +368,7 @@ internal sealed partial class MainWindow
         EndPanel(top, new(full, f * 3.5f));
 
         var size = new Vector2(full, f * 11); var at = HomePanel(size);
-        if (DrawBalanceLine("BalanceChart", page, first, at + new Vector2(f * .8f - 8, f * .5f), new(size.X - f * 1.6f + 16, size.Y - f * .8f)) is { } pressed) Open(pressed);
+        if (DrawBalanceLine("BalanceChart", page, ReferenceEquals(own, page) ? null : own, first, at + new Vector2(f * .8f - 8, f * .5f), new(size.X - f * 1.6f + 16, size.Y - f * .8f)) is { } pressed) Open(pressed);
         EndPanel(at, size);
 
         var step = MathF.Round(f * 1.7f); var count = points.Length - 1 - first; if (count < 1) return;
@@ -374,7 +382,7 @@ internal sealed partial class MainWindow
                 if (HomeArea("BalanceRow" + i, from, new(width, step))) Open(i);
                 var name = HomeRange(new(points[i - 1].AsOfUtc, points[i].AsOfUtc)); Word(new(from.X + f * .3f, y), name, LedgerColors.Muted); var left = from.X + f * 1.3f + Wide(name);
                 var value = points[i].Quantity is { } amount ? Num(amount) : T(TextKey.BalanceUnknown); value = Fit(value, right - left);
-                RightWord(right, y, value, points[i].Quantity is null ? LedgerColors.Muted : LedgerColors.Text); right -= Math.Max(Wide(value), Wide(Num(money.LastBalance ?? 0))) + f;
+                RightWord(right, y, value, points[i].Quantity is null ? LedgerColors.Muted : LedgerColors.Text); right -= Math.Max(Wide(value), Wide(Num(points[^1].Quantity ?? money.LastBalance ?? 0))) + f;
                 if (points[i].Quantity - points[i - 1].Quantity is { } change && change != 0 && right - Wide(Signed(change)) > left) RightWord(right, y, Signed(change), change > 0 ? LedgerColors.Income : LedgerColors.Expense);
                 EndPanel(from, new(width, step));
             });
@@ -382,6 +390,17 @@ internal sealed partial class MainWindow
         finally { EndList(); }
 
         void Open(int point) { if (point > 0) { var wanted = page.WalletHistory(point); homeRequest = next => OpenRelatedHistory(next, wanted); } }
+    }
+
+    // What the retainers had when the balance was read. Both stay as they are until the next reading, so that a later visit to a retainer is never in only one of them.
+    private (HistoricalBalancePage Page, RetainerBook Book, HistoricalBalancePage? Total)? balanceBook;
+    private bool balanceOwnOnly;
+    private RetainerBook BalanceBook(LedgerBrowserState s, HistoricalBalancePage page)
+    {
+        var book = Retainers(s); if (book.Retainers.IsEmpty) { balanceBook = null; return book; }
+        if (balanceBook is not { } kept || !ReferenceEquals(kept.Page, page))
+            balanceBook = kept = (page, book, page.WithRetainers(book.Gil, book.Sales.Notified, book.Retainers.Min(r => r.GilAt)));
+        return kept.Book;
     }
 
     // The point before the first known one gives that interval its start. Earlier empty dates are left out.
@@ -392,7 +411,7 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>One known quantity at the end of each interval. The scale is written at its top and bottom, because it does not start at zero.</summary>
-    private int? DrawBalanceLine(string id, HistoricalBalancePage page, int first, Vector2 origin, Vector2 area)
+    private int? DrawBalanceLine(string id, HistoricalBalancePage page, HistoricalBalancePage? own, int first, Vector2 origin, Vector2 area)
     {
         var f = ImGui.GetFontSize(); var points = page.Points[first..]; var draw = ImGui.GetWindowDrawList();
         ImGui.SetCursorScreenPos(origin); var clicked = ImGui.InvisibleButton("###" + id, Vector2.Max(area, Vector2.One)); var hovered = ImGui.IsItemHovered();
@@ -414,6 +433,7 @@ internal sealed partial class MainWindow
         ImGui.BeginTooltip();
         ImGui.TextUnformatted(near == 0 ? T(TextKey.BalanceFirst) : HomeRange(new(points[near - 1].AsOfUtc, points[near].AsOfUtc)));
         ImGui.TextUnformatted(points[near].Quantity is { } shown ? Num(shown) : T(TextKey.BalanceUnknown));
+        if (own?.Points[near + first].Quantity is { } mine) ImGui.TextUnformatted(points[near].Quantity is { } whole ? string.Format(CultureInfo.CurrentCulture, T(TextKey.BalanceParts), mine, whole - mine) : string.Format(CultureInfo.CurrentCulture, T(TextKey.HomeOwnGil), mine));
         ImGui.EndTooltip();
         return clicked ? near + first : null;
     }

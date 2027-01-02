@@ -103,6 +103,7 @@ public static class CauseLogContracts
         [4413] = "0D4F69786C0C7599C473B1A2C8202ECD4D43798895A2A6E40979AB5B8B9D3D77",
         [4592] = "93D4B7CCD913081CE635EB7362ED34C90ADD408E8B0604FDCE6B95121CF66D25",
         [4593] = "6B5D434B0A328C6B3EA6EFC4159EA5FBAD83816BC0BD502426134E1E8F74D2AF",
+        [4735] = "2AB89C52F01FCEF661C0B5C60D28821BB06CFAE733E695E716C7F104D7C15412",
         [4765] = "7E734AF1DF8A0B44595889BB8416C5204EF586834B86B65E9BC888CA09E54E98",
         [5200] = "CF5C00A6CA2BE8E517F49EFFD5E05AAF1D864F0912E469C10F0F1FE1DE327FEE",
         [5202] = "CF5C00A6CA2BE8E517F49EFFD5E05AAF1D864F0912E469C10F0F1FE1DE327FEE",
@@ -206,11 +207,11 @@ public static class CauseLogContracts
         (asset.Namespace == AssetNamespace.EventItem ? source == CharacterKeyItemsProjector.Source && domain.Container == 2004 :
             asset.Namespace == AssetNamespace.Item && (source == CharacterInventoryProjector.Source &&
                 (asset.Id == 1 ? domain.Container == 2000 : domain.Container is >= 0 and <= 3 || asset.Id is >= 2 and <= 19 && domain.Container == 2001) ||
-                source == CharacterCurrencyProjector.Source && cause is FlowCause.CurrencyObtained or FlowCause.ItemExchange or FlowCause.ItemOpened && ItemNotice.IsWallet(asset) && domain.Container == CharacterCurrencyProjector.WalletContainer(asset.Id) ||
+                source == CharacterCurrencyProjector.Source && cause is FlowCause.CurrencyObtained or FlowCause.ItemExchange or FlowCause.ItemOpened or FlowCause.CardSale or FlowCause.LotteryTicket or FlowCause.CardMatch or FlowCause.WeeklyLottery or FlowCause.PointExchange && ItemNotice.IsWallet(asset) && domain.Container == CharacterCurrencyProjector.WalletContainer(asset.Id) ||
                 source == CharacterArmouryProjector.Source && cause is FlowCause.ItemExchange or FlowCause.DesynthesisInput or FlowCause.MarketListing or FlowCause.DutyLoot or FlowCause.DutyFinish or FlowCause.RetainerItem or FlowCause.SaddlebagItem or FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.EnemyDrop or FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken or FlowCause.PrizeWon or FlowCause.ServerBonus && asset.Id > 19 &&
                 !asset.IsCollectable && CharacterArmouryProjector.Containers.Contains(domain.Container)));
     public static int Direction(FlowCause cause) => cause is FlowCause.ItemUse or FlowCause.NpcSale or FlowCause.ItemDiscard or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.MateriaLoss or FlowCause.DyeUse or FlowCause.ItemHandedOver or FlowCause.CompanyChestPut or FlowCause.CompanyItemPut or FlowCause.Donation or FlowCause.GilSpent or FlowCause.MailSent ? -1 : 1;
-    public static FlowKind Kind(FlowCause cause, bool outflow) => cause is FlowCause.CraftResult or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.MateriaExtraction or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.DyeUse or FlowCause.DesynthesisResult or FlowCause.ReductionResult or FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.MapDeciphered
+    public static FlowKind Kind(FlowCause cause, bool outflow) => cause is FlowCause.CraftResult or FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.MateriaExtraction or FlowCause.ItemExchange or FlowCause.MateriaMeld or FlowCause.DyeUse or FlowCause.DesynthesisResult or FlowCause.ReductionResult or FlowCause.ItemOpened or FlowCause.ItemAppraised or FlowCause.MapDeciphered or FlowCause.CardSale
         ? FlowKind.Conversion : outflow ? FlowKind.Expenditure : FlowKind.Acquisition;
 
     public static bool IsValid(CauseLog log) => log is not null && log.Id.IsValid && log.Id.Source == LogSource &&

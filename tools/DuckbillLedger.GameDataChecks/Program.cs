@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Collections.Immutable;
 using DuckbillLedger.Core;
 using DuckbillLedger.Core.Capture;
+using DuckbillLedger.Core.Ledger;
 using Lumina;
 using Lumina.Data;
 using Lumina.Excel.Sheets;
@@ -16,8 +17,9 @@ var personalMode = args.Length == 3 && args[0] == "--personal";
 var dresserMode = args.Length == 3 && args[0] == "--dresser-contracts";
 var recipeMode = args.Length == 3 && args[0] == "--craft-recipes";
 var shopMode = args.Length == 3 && args[0] == "--shops";
+var serviceMode = args.Length == 3 && args[0] == "--services";
 var openMode = args.Length == 3 && args[0] == "--opened";
-var mode = openMode || shopMode || currencyMode || keyMode || equipmentMode || causeCandidates || moneyCandidates || marketCandidates || personalMode || dresserMode || recipeMode;
+var mode = openMode || shopMode || serviceMode || currencyMode || keyMode || equipmentMode || causeCandidates || moneyCandidates || marketCandidates || personalMode || dresserMode || recipeMode;
 if (!mode && args.Length != 2) throw new ArgumentException("Usage: GameDataChecks [--currencies|--key-items|--equipment|--cause-candidates|--money-candidates|--market-candidates|--personal|--dresser-contracts|--craft-recipes] <KR sqpack directory> <result JSON path>. Static files only.");
 var inputPath = args[mode ? 1 : 0];
 var outputPath = args[mode ? 2 : 1];
@@ -32,22 +34,47 @@ if (openMode)
     var text = JsonSerializer.Serialize(new { Items = opened.Count, Bag = all.Count(row => row.Way.By == OpenedBy.Bag), Paying = all.Count(row => row.Way.Pays), Appraiser = all.Count(row => row.Way.By == OpenedBy.Appraiser), MissingNames = opened.Keys.Count(id => Name(id).Length == 0), Known = right,
         Examples = all.OrderBy(row => row.Item).Where((_, i) => i % Math.Max(1, all.Length / 40) == 0).Select(row => $"{row.Item} {Name(row.Item)} x{row.Way.Count} {row.Way.By}{(row.Way.Pays ? " pays " + row.Way.Amount : "")}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!); await File.WriteAllTextAsync(destination, text); Console.WriteLine(text);
+    // The two items of the user's picture, a firework, and every food and medicine of the game.
+    var uses = names.Where(row => row.RowId > 19 && !row.Name.IsEmpty && row.ItemAction.RowId != 0).Select(row => (Row: row, Way: DuckbillLedger.Plugin.Capture.ShopSheets.Use(row))).ToArray(); UseWay Used(uint id) => uses.Single(row => row.Row.RowId == id).Way;
+    var meals = uses.Where(row => row.Row.ItemAction.Value.Action.RowId is 844 or 845 or 846).ToArray(); var silent = uses.Where(row => !row.Way.Shows && !opened.ContainsKey(row.Row.RowId)).ToArray();
+    Console.WriteLine($"Uses {uses.Length}, effect {uses.Count(row => row.Way.Effect != 0)}, cast {uses.Count(row => row.Way.Cast > 0)}, timer {uses.Count(row => row.Way.Recast > 0)}, without a sign {silent.Length}: " + string.Join(", ", silent.GroupBy(row => row.Row.ItemUICategory.Value.Name.ExtractText()).OrderByDescending(group => group.Count()).Take(12).Select(group => $"{group.Key} {group.Count()}")));
+    Console.WriteLine($"Meals {meals.Length}, without an effect {meals.Count(row => row.Way.Effect == 0)}, other strength in high quality {meals.Count(row => row.Way.Strength != row.Way.BetterStrength)}");
+    if (Used(49240) is not { Effect: UseWay.Food, Strength: 702, Cast: 0, Recast: 0 } || Used(8214) is not { Effect: 0, Cast: 3, Recast: 10 } || Used(12042) is not { Cast: 0, Recast: 6 } || meals.Any(row => row.Way.Effect == 0)) throw new InvalidDataException("How items show their use needs review.");
     if (!right || all.Count(row => row.Way.By == OpenedBy.Bag) < 700) throw new InvalidDataException("The items that are opened need review.");
+    return;
+}
+if (serviceMode)
+{
+    var people = game.GetExcelSheet<ENpcBase>()!; var names = game.GetExcelSheet<ENpcResident>()!; var ways = game.GetExcelSheet<Warp>()!; var stands = game.GetExcelSheet<ChocoboTaxiStand>()!; var grades = game.GetExcelSheet<MateriaGrade>()!; var matches = game.GetExcelSheet<TripleTriad>()!;
+    string Name(uint id) => names.TryGetRow(id, out var row) ? row.Singular.ExtractText() : "";
+    ServicePrice[] Of(uint id) => [.. DuckbillLedger.Plugin.Capture.ServiceSheets.Read(id, people, ways, stands, grades, matches)];
+    var all = people.Select(row => (Id: row.RowId, Prices: Of(row.RowId))).Where(row => row.Prices.Length > 0).ToArray();
+    // The captain with three ways of 40, the airship counter of one town, a porter who also sells a way, a melder, and the seller of the daily lottery.
+    var right = Of(1003584) is { Length: 3 } captain && captain.All(price => price is { Cause: FlowCause.PaidTravel, Amount: 40, Territory: > 0 }) && Of(1000106).Contains(new(FlowCause.PaidTravel, 120, 130)) && Of(1000106).Contains(new(FlowCause.PaidTravel, 300, 963)) &&
+        Of(1000136) is var both && both.Contains(new(FlowCause.PaidTravel, 80, 148)) && both.Contains(new(FlowCause.ChocoboPorter, 30)) && Of(1017619) is { Length: 12 } melder && melder.Contains(new(FlowCause.MeldFee, 2000)) && Of(1010445) is [{ Cause: FlowCause.LotteryTicket, Amount: 10 }] && Of(1001425).Length == 0 &&
+        Of(1010446) is [{ Cause: FlowCause.WeeklyLottery, Amount: 0 }] && ServicePrices.Lottery(Of(1010451)) == FlowCause.WeeklyLottery && ServicePrices.Lottery(Of(1010445)) == FlowCause.LotteryTicket && ServicePrices.SellsPoints(Of(1011038)) && all.Count(row => ServicePrices.Lottery(row.Prices) is not null) == 3 && all.Count(row => ServicePrices.SellsPoints(row.Prices)) == 1;
+    var unclear = all.Where(row => row.Prices.GroupBy(price => (ServicePrices.Asset(price.Cause), price.Amount)).Any(group => group.Select(price => price.Cause).Distinct().Count() > 1)).Select(row => $"{row.Id} {Name(row.Id)}").ToArray();
+    var text = JsonSerializer.Serialize(new { People = all.Length, ByService = all.SelectMany(row => row.Prices.Select(price => price.Cause).Distinct()).GroupBy(cause => cause).ToDictionary(group => group.Key.ToString(), group => group.Count()), Known = right, SamePriceForTwoServices = unclear,
+        Examples = all.Where((_, i) => i % Math.Max(1, all.Length / 20) == 0).Select(row => $"{row.Id} {Name(row.Id)}: {string.Join(", ", row.Prices.Select(price => $"{price.Cause} {price.Amount}{(price.Territory > 0 ? " > " + price.Territory : "")}"))}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!); await File.WriteAllTextAsync(destination, text); Console.WriteLine(text);
+    if (!right || all.Length < 200) throw new InvalidDataException("The prices of people need review.");
     return;
 }
 if (shopMode)
 {
-    var offers = DuckbillLedger.Plugin.Capture.ShopSheets.Read(game.GetExcelSheet<TomestonesItem>()!, game.GetExcelSheet<SpecialShop>()!, game.GetExcelSheet<GCScripShopCategory>()!, game.GetSubrowExcelSheet<GCScripShopItem>()!);
+    var offers = DuckbillLedger.Plugin.Capture.ShopSheets.Read(game.GetExcelSheet<TomestonesItem>()!, game.GetExcelSheet<SpecialShop>()!, game.GetExcelSheet<GCScripShopCategory>()!, game.GetSubrowExcelSheet<GCScripShopItem>()!, game.GetExcelSheet<Item>()!, game.GetExcelSheet<TripleTriadCardResident>()!);
+    // The card that the user sold on 2027-01-02, and nothing else in the index under the points.
+    var cards = offers.TryGetValue(new(AssetNamespace.Item, ShopOffers.CardPoints), out var sold) ? sold : []; var ifrit = cards.Any(row => row is { Shop: ShopOffers.CardCounter, Costs: [{ Asset.Id: 9811, Count: 1 }], Received: [{ Count: 500 }] });
     var lines = offers.Values.SelectMany(rows => rows).ToArray(); var names = game.GetExcelSheet<Item>()!; string Name(uint id) => names.TryGetRow(id, out var item) ? item.Name.ExtractText() : "";
     string Side(ImmutableArray<TradePart> parts) => string.Join(" + ", parts.Select(part => $"{Name(part.Asset.Id)}{(part.Asset.IsHq ? " HQ" : "")} {part.Count}"));
     var paidWith = lines.SelectMany(row => row.Costs).Where(part => ItemNotice.IsWallet(part.Asset)).GroupBy(part => part.Asset.Id).OrderBy(group => group.Key).Select(group => new { Id = group.Key, Name = Name(group.Key), Lines = group.Count() }).ToArray();
     // The purchase in the user's screenshot of 2026-12-31: 950 of the tomestone 48 for this book.
     var book = offers.TryGetValue(new(AssetNamespace.Item, 52581), out var known) && known.Any(row => row.Costs is [{ Asset.Id: 48, Count: 950 }] && row.Received is [{ Count: 1 }]);
-    var report115 = JsonSerializer.Serialize(new { Items = offers.Count, Lines = lines.Length, MissingNames = lines.SelectMany(row => row.Costs.Concat(row.Received)).Count(part => Name(part.Asset.Id).Length == 0), PaidWith = paidWith, KnownPurchase = book,
+    var report115 = JsonSerializer.Serialize(new { Items = offers.Count, Lines = lines.Length, MissingNames = lines.SelectMany(row => row.Costs.Concat(row.Received)).Count(part => Name(part.Asset.Id).Length == 0), PaidWith = paidWith, KnownPurchase = book, Cards = cards.Length, KnownCard = ifrit,
         Examples = lines.Where((_, i) => i % Math.Max(1, lines.Length / 12) == 0).Select(row => $"{row.Shop}: {Side(row.Costs)} > {Side(row.Received)}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     var destination = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(destination)!); await File.WriteAllTextAsync(destination, report115); Console.WriteLine(report115);
     var scrips = KeptCurrencyContracts.Special.Where(id => id is 33913 or 33914 or 41784 or 41785).All(id => paidWith.Any(row => row.Id == id));
-    if (!book || !scrips || paidWith.Length < 30) throw new InvalidDataException("The price tables of the shops need review.");
+    if (!book || !ifrit || cards.Length < 400 || cards.Any(row => row.Shop != ShopOffers.CardCounter) || !scrips || paidWith.Length < 30) throw new InvalidDataException("The price tables of the shops need review.");
     return;
 }
 if (recipeMode)

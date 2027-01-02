@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             }
             if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
                 ImGui.SetTooltip(T(available ? TextKey.CompareGilNotice :
-                    s.MoneyPeriod == MoneyPeriodPreset.AllTime ? TextKey.CompareAllTime : TextKey.CompareNoPrior));
+                    s.MoneyPeriod == MoneyPeriodPreset.AllTime ? TextKey.CompareAllTime : s.MoneyPeriod == MoneyPeriodPreset.ThisSession ? TextKey.CompareSession : TextKey.CompareNoPrior));
         }
         finally { ImGui.EndDisabled(); }
     }

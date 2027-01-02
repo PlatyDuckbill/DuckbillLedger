@@ -77,8 +77,8 @@ public sealed partial class LedgerBrowser
 
     public LedgerBrowser(int defaultMonths = HistoryRange.DefaultMonths, Action<Exception>? reportError = null, TimeProvider? timeProvider = null,
         bool includeCaptureScope = false, Func<LedgerReader, UserAnnotationCommand, CancellationToken, Task<UserAnnotationReceipt>>? saveAnnotation = null,
-        Func<LedgerReader, UserLinkCommand, CancellationToken, Task<UserLinkReceipt>>? saveLink = null)
-        : this(defaultMonths, reportError, timeProvider, includeCaptureScope, LedgerDataManagement.RestoreClosedAsync, saveAnnotation, saveLink) { }
+        Func<LedgerReader, UserLinkCommand, CancellationToken, Task<UserLinkReceipt>>? saveLink = null, Func<CharacterKey, DateTimeOffset?>? sessionStart = null)
+        : this(defaultMonths, reportError, timeProvider, includeCaptureScope, LedgerDataManagement.RestoreClosedAsync, saveAnnotation, saveLink) => this.sessionStart = sessionStart;
 
     internal LedgerBrowser(int defaultMonths, Action<Exception>? reportError, TimeProvider? timeProvider, bool includeCaptureScope,
         Func<LedgerReader, RestorePreview, CancellationToken, Task<RestoreResult>> restoreClosed,
@@ -95,6 +95,11 @@ public sealed partial class LedgerBrowser
         state = new(null, default, LedgerPurpose.Offline,
             new(HistoryRange.RecentMonths(this.timeProvider.GetLocalNow(), defaultMonths)), true, null, null, [], null, null, false, null, null, null);
     }
+
+    private readonly Func<CharacterKey, DateTimeOffset?>? sessionStart;
+
+    /// <summary>When the character of this ledger came into the game. Null: not known, so there is no such period to choose.</summary>
+    public DateTimeOffset? SessionStart(LedgerBrowserState s) => s.Path is not null && s.Purpose == LedgerPurpose.Character ? sessionStart?.Invoke(s.Character) : null;
 
     public LedgerBrowserState State { get { lock (gate) return state; } }
     public Task PendingOperation { get { lock (gate) return operation; } }
@@ -732,7 +737,10 @@ public sealed partial class LedgerBrowser
         else if (s.MoneyPeriod is { } period && MoneyPeriods.Follows(period))
         {
             int months; lock (gate) months = defaultMonths;
-            s = s with { Filter = s.Filter with { Range = MoneyPeriods.Range(period, timeProvider.GetUtcNow(), timeProvider.LocalTimeZone, months) } };
+            var login = SessionStart(s);
+            // The name of the period always says what is shown.
+            if (period == MoneyPeriodPreset.ThisSession && login is null) s = s with { MoneyPeriod = period = MoneyPeriodPreset.Today };
+            s = s with { Filter = s.Filter with { Range = MoneyPeriods.Range(period, timeProvider.GetUtcNow(), timeProvider.LocalTimeZone, months, login) } };
         }
         if (s.Path is null) return s;
         var reader = Reader(s);

@@ -29,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PlaceNames places;
     private readonly ObservationProbe probe;
     private readonly DiagnosticsWindow diagnostics;
+    private readonly ServerBar serverBar;
     private readonly CommandInfo commandInfo;
     private readonly bool readOnlyConfiguration;
     private bool commandRegistered, automaticRecording;
@@ -37,7 +38,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commands, IPluginLog log,
         IFramework framework, IPlayerState player, IClientState client, ICondition conditions, IDataManager data, IGameGui gui,
-        IGameInteropProvider interop, ITextureProvider textures)
+        IGameInteropProvider interop, ITextureProvider textures, IDtrBar dtr)
     {
         this.pluginInterface = pluginInterface;
         this.commands = commands;
@@ -56,9 +57,10 @@ public sealed class Plugin : IDalamudPlugin
             ?? throw new InvalidOperationException("The registered DuckbillLedger plugin directory is unavailable."));
         var operationLog = log;
         capture = new(pluginInterface, framework, player, client, conditions, log, pluginInterface.ConfigDirectory.FullName, probe.MarkExternalInventoryUse, data, gui, interop);
+        serverBar = new(dtr, framework, client, player, log, text, capture, ToggleMain) { Period = preferences.ServerBar };
         browser = new(preferences.DefaultHistoryMonths,
             exception => operationLog.Error(exception, "DuckbillLedger: saved-ledger operation failed"), includeCaptureScope: true,
-            saveAnnotation: capture.SaveAnnotationAsync, saveLink: capture.SaveLinkAsync);
+            saveAnnotation: capture.SaveAnnotationAsync, saveLink: capture.SaveLinkAsync, sessionStart: serverBar.Since);
         var gameNames = new GameAssetNames(data);
         names = new(gameNames.Lookup, exception => operationLog.Error(exception, "DuckbillLedger: item name lookup failed"));
         places = new(gameNames.Place, exception => operationLog.Error(exception, "DuckbillLedger: place name lookup failed"));
@@ -69,6 +71,7 @@ public sealed class Plugin : IDalamudPlugin
         try
         {
             probe.Initialize();
+            serverBar.Start();
             capture.Initialize();
             // Waits for a loaded character. An unreadable configuration may have turned this off.
             if (automaticRecording && !readOnlyConfiguration) capture.Request(true);
@@ -99,6 +102,7 @@ public sealed class Plugin : IDalamudPlugin
         else main.IsOpen = !main.IsOpen;
     }
 
+    private void ToggleMain() { if (!disposed) main.IsOpen = !main.IsOpen; }
     private void OpenMain() { if (!disposed) main.IsOpen = true; }
     private void OpenSettings() { if (!disposed) main.OpenSettings(); }
     private void OpenDiagnostics() { if (!disposed) diagnostics.IsOpen = true; }
@@ -115,7 +119,7 @@ public sealed class Plugin : IDalamudPlugin
         try
         {
             pluginInterface.SavePluginConfig(Configuration.From(preferences));
-            text.SetLanguage(preferences.Language);
+            text.SetLanguage(preferences.Language); serverBar.Period = preferences.ServerBar;
             if (preferences.AutomaticRecording != automaticRecording) capture.Request(automaticRecording = preferences.AutomaticRecording);
             commandInfo.HelpMessage = text.Get(TextKey.CommandHelp);
             return true;
@@ -136,6 +140,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
         // One part that fails to end must not keep the others, or the next load would find them still there.
         End(probe.Dispose);
+        End(serverBar.Dispose);
         End(capture.Dispose);
         // Owned jobs finish cancellation/drain with managed values and their SQLite connections.
         End(() => _ = browser.StopAsync());

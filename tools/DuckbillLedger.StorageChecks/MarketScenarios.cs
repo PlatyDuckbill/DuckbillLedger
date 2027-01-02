@@ -56,6 +56,12 @@ internal static class MarketScenarios
         check(trend.Points.Sum(p => p.Amounts.Income(true)) == 6650 && trend.Points.Sum(p => p.Amounts.Expense(true)) == 2900 && trend.Points.Sum(p => p.PaidToRetainers) == 6650 && trend.Points.Sum(p => p.Difference(true) ?? 0) == -500 &&
             trend.Points.Sum(p => p.MovedIn) == 6650 && trend.Sources.Select(row => row.Cause).ToHashSet().SetEquals([FlowCause.MarketPurchase, FlowCause.MarketSale, FlowCause.MarketSaleAway]), "The chart has other totals than the summary.");
 
+        // The balance with the retainers: 0 at first, 4,750 and 1,900 from sales, and 6,650 taken back. Only the last amount, 350, is known.
+        var long1 = new HistoryRange(start.AddDays(-2), start.AddDays(3)); var page = await reader.WalletBalancesAsync(long1, StatisticsPeriod.Day, TimeZoneInfo.Utc); var trail = page.Trail!; var days = page.Points.Length;
+        check(trail.Since == start.AddSeconds(40) && trail.After.Length == days && trail.After[0] == new RetainerGilAfter(-6650, 6650) && trail.After[^1] == default, "The gil of the retainers is not followed back: " + trail.Since);
+        var both = page.WithRetainers(350, 0, start.AddHours(1))!; check(both.Points[^1].Quantity == gil + 350 && both.Points[0].Quantity is null && both.Points.Zip(page.Points).All(pair => pair.First.Quantity is null == (pair.Second.Quantity is null || pair.Second.AsOfUtc <= trail.Since)) && both.MatchesWallet(await reader.MoneyFlowAsync(long1, page.Fence), session.Character), "The balance with the retainers is wrong.");
+        check((await reader.WalletBalancesAsync(long1, StatisticsPeriod.Day, TimeZoneInfo.Utc, fence: 1)).Trail is { Since: null } none && none.After.All(part => part == default), "Later records are in an older balance.");
+
         var all = await reader.ActivitiesAsync(new(range)); var sale = all.Items.Single(row => row.Cause == FlowCause.MarketSale);
         // Gil in and an item out have no common direction, as in a shop. The notification with the wrong price stays a row of its own.
         check(all.Items.Length == 8 && sale is { FlowKind: null, Confidence: Confidence.Estimated, HasGap: false } && sale.Amounts.Single(a => a.Asset == Gil).Change == 4750 && sale.Amounts.Single(a => a.Asset == Potion).Change == -5, "A sale is not one row: " + string.Join(" | ", all.Items));

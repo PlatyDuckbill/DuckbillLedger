@@ -922,6 +922,7 @@
   <data name="TradeNote" xml:space="preserve"><value>What you gave and received is exactly a price of a shop in the game, so this is an exchange.</value></data>
   <data name="TradeItemNote" xml:space="preserve"><value>The item of an exchange arrived here. What you gave is in the exchange record of the same time.</value></data>
   <data name="LearnedNote" xml:space="preserve"><value>What this item teaches became known right after it left, so it was used.</value></data>
+  <data name="UsedNote" xml:space="preserve"><value>The cast, the effect or the reuse timer of this item began when one of it left, so it was used.</value></data>
   <data name="CauseItemOpened" xml:space="preserve"><value>Item opened</value></data>
   <data name="CauseItemAppraised" xml:space="preserve"><value>Item appraised</value></data>
   <data name="CauseMapDeciphered" xml:space="preserve"><value>Map deciphered</value></data>
@@ -1008,6 +1009,38 @@
   <data name="CurrencyOpen" xml:space="preserve"><value>View</value></data>
   <data name="LostFindsUnread" xml:space="preserve"><value>not read yet</value></data>
   <data name="LostFindsEmpty" xml:space="preserve"><value>You have no lost actions.</value></data>
+  <data name="CauseCardSale" xml:space="preserve"><value>Card sale</value></data>
+  <data name="CausePaidTravel" xml:space="preserve"><value>Travel fare</value></data>
+  <data name="CauseChocoboPorter" xml:space="preserve"><value>Chocobo porter</value></data>
+  <data name="CauseMeldFee" xml:space="preserve"><value>Melding fee</value></data>
+  <data name="CauseLotteryTicket" xml:space="preserve"><value>Mini Cactpot</value></data>
+  <data name="CauseCardMatch" xml:space="preserve"><value>Triple Triad match</value></data>
+  <data name="CardSaleNote" xml:space="preserve"><value>The card and the points you received are exactly what the game gives for it, so this is a card sale.</value></data>
+  <data name="CardPointsNote" xml:space="preserve"><value>The points for a sold card arrived here. The card is in the card sale record of the same time.</value></data>
+  <data name="ServiceNote" xml:space="preserve"><value>The amount equals the price of the person you were talking to, so this is probably that service.</value></data>
+  <data name="LotteryNote" xml:space="preserve"><value>The price of one ticket was paid while you talked to the Mini Cactpot seller. Winnings are a record of their own.</value></data>
+  <data name="CauseWeeklyLottery" xml:space="preserve"><value>Jumbo Cactpot</value></data>
+  <data name="CausePointExchange" xml:space="preserve"><value>MGP exchange</value></data>
+  <data name="PrizeNote" xml:space="preserve"><value>These points came while you talked to the person who pays this lottery, so they are probably the winnings.</value></data>
+  <data name="WeeklyNote" xml:space="preserve"><value>The game said that exactly this many points paid for a Jumbo Cactpot ticket.</value></data>
+  <data name="PointExchangeNote" xml:space="preserve"><value>Gil left and points arrived together while you talked to the person who exchanges them, so this is probably that exchange.</value></data>
+  <data name="PointArrivalNote" xml:space="preserve"><value>The points of an exchange arrived here. The gil is in the MGP exchange record of the same time.</value></data>
+  <data name="BalanceWithRetainers" xml:space="preserve"><value>With retainers</value></data>
+  <data name="BalanceOwnOnly" xml:space="preserve"><value>My gil only</value></data>
+  <data name="BalanceRetainersNotice" xml:space="preserve"><value>My gil and the gil of the retainers together. Earlier amounts are estimated from the last known gil of the retainers and the recorded deposits, withdrawals and sales. Days before the first such record are not shown.</value></data>
+  <data name="BalanceRetainersUnknown" xml:space="preserve"><value>The gil of the retainers is not known for this period. This is my gil only.</value></data>
+  <data name="BalanceParts" xml:space="preserve"><value>My gil {0:N0} + retainers {1:N0}</value></data>
+  <data name="PeriodThisSession" xml:space="preserve"><value>This session</value></data>
+  <data name="CompareSession" xml:space="preserve"><value>This session has no earlier period to compare with. Choose another period.</value></data>
+  <data name="RecordsHideMoves" xml:space="preserve"><value>Hide moves</value></data>
+  <data name="RecordsHideMovesNotice" xml:space="preserve"><value>Leaves out what was put in or taken from a retainer, a bag or the market list. Income and expense stay the same.</value></data>
+  <data name="RecordsOnlyMoves" xml:space="preserve"><value>There are only moves here. Press 'Hide moves' again to see them.</value></data>
+  <data name="RecordTimes" xml:space="preserve"><value>×{0}</value></data>
+  <data name="RecordRepeatOpen" xml:space="preserve"><value>Press to see each of them.</value></data>
+  <data name="ServerBarSetting" xml:space="preserve"><value>Server info bar</value></data>
+  <data name="ServerBarNotice" xml:space="preserve"><value>While recording, shows the gil earned minus the gil spent in this period in the server info bar of the game. Press it to open the ledger.</value></data>
+  <data name="ServerBarOff" xml:space="preserve"><value>Hidden</value></data>
+  <data name="ServerBarOpen" xml:space="preserve"><value>Press to open or close the ledger.</value></data>
 </root>
 
 

@@ -54,6 +54,8 @@ public sealed class CharacterCausePipeline : IAsyncDisposable
     public bool AddQuantity(CaptureEnvelope quantity) => Offer(quantity.Id.Session, quantity.EstimatedBytes, quantity, null);
     public bool AddLog(CauseLog log) => Offer(log.Id.Session, 2048, null, log);
     public bool AddMove(IReadEvidence move) => Offer(move.Id.Session, 1024, null, null, move);
+    /// <summary>A record together with what explains it. Loading another area forgets the records that still wait, but one that was already proven stays true.</summary>
+    public bool AddExplained(CaptureEnvelope quantity, IReadEvidence move) => Offer(move.Id.Session, quantity.EstimatedBytes + 1024, quantity, null, move);
     private bool Offer(Guid session, long retained, CaptureEnvelope? quantity, CauseLog? log, IReadEvidence? move = null)
     {
         lock (gate)

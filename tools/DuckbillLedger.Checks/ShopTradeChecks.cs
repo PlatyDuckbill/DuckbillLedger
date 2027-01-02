@@ -31,6 +31,11 @@ internal static class ShopTradeChecks
         ShopOffer? Odd(uint id, uint count, byte type, ushort rating = 0) => ShopOffers.Read(1, [(4551, 1, false)], [new(id, count, type, rating)], Tomestones);
         check(Odd(9, 5, 3) is null && Odd(0, 5, 3) is null && Odd(5060, 1, 1) is null && Odd(3, 5, 2) is null && Odd(1, 500, 0) is null && Odd(5060, 1, 0, 400) is null && Odd(5060, 0, 0) is null && Odd(4551, 1, 0) is null && Odd(5060, 1, 0) is not null, "A cost was guessed.");
         var offers = ShopOffers.Index([book, book with { Shop = 9 }, potions, weapon, plain]); check(offers[Book].Length == 1 && offers[Sword].Length == 2, "The same exchange is kept twice.");
+        // The order of the costs does not make another exchange. What comes first among the received items does, since the table is asked by it.
+        var turned = Line(8, [(1601, 1, false), (1602, 1, false)], (35831, 1, 0), (2, 350, 2)); var shield = Line(9, [(1602, 1, false), (1601, 1, false)], (2, 350, 2), (35831, 1, 0)); var dearer = Line(10, [(1601, 1, false), (1602, 1, false)], (2, 351, 2), (35831, 1, 0));
+        var sorted = ShopOffers.Index([weapon, turned, shield, dearer]); check(sorted.Count == 2 && sorted[Sword].Select(offer => offer.Shop).SequenceEqual([6u, 10u]) && sorted[Shield].Single().Shop == 9, "The index of the price lines changed.");
+        check(ShopOffers.Read(1, [(4551, 1, false), (4551, 2, false)], [new(5060, 1, 0, 0)], Tomestones) is null && ShopOffers.Read(1, [(4551, 1, false), (4551, 1, true)], [new(5060, 1, 0, 0)], Tomestones) is not null &&
+            ShopOffers.Read(1, [.. Enumerable.Range(4551, 5).Select(id => ((uint)id, 1u, false))], [new(5060, 1, 0, 0)], Tomestones) is null && ShopOffers.Read(1, [(0, 1, false)], [new(5060, 1, 0, 0)], Tomestones) is null, "A line with repeated or too many parts was kept.");
 
         ImmutableArray<ShopTrade> Look(CaptureEnvelope[] own, Action<ShopTradeTracker>? told = null, long at = 7000) { var tracker = new ShopTradeTracker(Second); foreach (var record in own) tracker.Changed(record); told?.Invoke(tracker); return tracker.Take(at, offers, Next); }
         // The purchase of the user's screenshot: the message only says that the book was received.
@@ -62,7 +67,40 @@ internal static class ShopTradeChecks
         check(Match([paid, got], [one[0]], [message]).SelectMany(row => row.Flows).Select(leg => (leg.Asset, leg.Cause)).ToHashSet().SetEquals([(Tome, FlowCause.ItemExchange), (Book, FlowCause.ItemObtained)]), "The exchange and the message hide each other.");
         check(Match([paid], [one[0]], []) is [{ ContractVersion: ShopTrade.Version }], "An exchange was not matched.");
 
-        Learned(check, Next, Flow, Match);
+        Learned(check, Next, Flow, Match); Used(check, Next, Flow, Match);
+    }
+
+    // Food shows its effect, a drink of a festival its cast, and a firework the timer until the next one.
+    private static void Used(Action<bool, string> check, Func<ObservationId> next, Func<ObservationId> flow, Func<CaptureEnvelope[], IReadEvidence[], CauseLog[], long, ImmutableArray<CaptureEnvelope>> match)
+    {
+        var popcorn = Item(49240, true); var wine = Item(8214); var firework = Item(12042); var tonic = Item(846);
+        UseWay? Way(uint id) => id switch { 49240 => UseWay.Read(844, 48, 702, 702, 0, 0), 8214 => UseWay.Read(2645, 0, 0, 0, 3, 10), 12042 => UseWay.Read(5136, 0, 0, 0, 0, 6), 846 => UseWay.Read(846, 49, 31, 31, 0, 300), 5333 => UseWay.Read(1, 48, 5, 5, 0, 0), _ => null };
+        check(Way(49240) is { Effect: 48, Strength: 702, Shows: true } && Way(5333) is { Shows: false } && Way(8214) is { Effect: 0, Shows: true }, "How an item shows its use is not read.");
+        ItemUseTracker Open(params UseEffect[] effects) { var tracker = new ItemUseTracker(Second); tracker.Effects(effects, 4000); return tracker; }
+        ImmutableArray<ItemLearned> Lose(ItemUseTracker tracker, CaptureEnvelope record, float? elapsed = null, float total = 6) { tracker.Changed(record, Way, _ => elapsed is { } run ? (run, total) : null); check(tracker.Take(record.MonotonicTicks + 1200, next).IsEmpty, "A use did not wait for the messages."); return tracker.Take(record.MonotonicTicks + 1300, next); }
+        var eaten = Own(20, 5000, (popcorn, 3, 2)); UseEffect Food(float time, uint param = 10702) => new(48, param, time);
+        var fresh = Open(); fresh.Effects([Food(1800)], 5100); var found = Lose(fresh, eaten);
+        check(found is [{ By: UsedBy.Effect } use] && use.Matches(eaten) && use.Build(eaten, flow()) is { IsValid: true, Flows: [{ Cause: FlowCause.ItemUse, IsOutflow: true, Quantity: 1, Confidence: Confidence.Estimated }] } && fresh is { Found: 1, Left: 1 } && fresh.TakeUnclear() == 0 && fresh.Take(9000, next).IsEmpty, "Eaten food is not named once.");
+        var longer = Open(Food(900)); longer.Effects([Food(2699)], 5200); check(Lose(longer, eaten) is [{ By: UsedBy.Effect }], "More time for the same food is not its use.");
+        var other = Open(Food(900, 55)); other.Effects([Food(1800)], 5200); check(Lose(other, eaten).Length == 1, "Another food than before is not its use."); var signed = Open(); signed.Effects([Food(-1800)], 5100); signed.Effects([Food(1799)], 5300); check(Lose(signed, eaten).Length == 1, "An effect that is not confirmed yet counts twice.");
+        // What was there before, runs down, belongs to another food or to the plain one, or came at another time.
+        var same = Open(Food(900)); same.Effects([Food(899)], 5000); var plain = Open(); plain.Effects([Food(1800, 702)], 5100); var wrong = Open(); wrong.Effects([Food(1800, 10703)], 5100); var far = Open(); far.Effects([Food(1800)], 7200); var first = new ItemUseTracker(Second); first.Effects([Food(1800)], 5100); var drug = Open(); drug.Effects([new(49, 10702, 30)], 5100); var reset = Open(); reset.Effects([Food(1800)], 4900); reset.Reset();
+        check(new[] { same, plain, wrong, far, first, drug, reset }.All(tracker => Lose(tracker, eaten).IsEmpty), "Something else became a meal."); check(same.Take(8001, next).IsEmpty && same.TakeUnclear() == 49240 && same.TakeUnclear() == 0 && same.Found == 0, "An item without a sign is not reported once.");
+
+        var drunk = Own(21, 5000, (wine, 9, 8)); var cast = Open(); for (var at = 2000; at <= 4900; at += 100) cast.Casting(8214, at); check(Lose(cast, drunk) is [{ By: UsedBy.Cast }], "A cast item is not its use.");
+        var stopped = Open(); stopped.Casting(8214, 2900); var another = Open(); another.Casting(8215, 4900); another.Casting(0, 5000); check(Lose(stopped, drunk).IsEmpty && Lose(another, drunk).IsEmpty, "An old cast, or the one of another item, became a use.");
+        var lit = Own(22, 5000, (firework, 690, 689)); check(Lose(Open(), lit, .3f) is [{ By: UsedBy.Recast }], "A firework is not its use.");
+        check(Lose(Open(), lit).IsEmpty && Lose(Open(), lit, 3).IsEmpty && Lose(Open(), lit, .3f, 2.5f).IsEmpty && Lose(Open(), eaten, .3f).IsEmpty, "A timer that does not belong to the item became a use.");
+        var strong = Open(); strong.Effects([new(49, 31, 30)], 5100); check(Lose(strong, Own(23, 5000, (tonic, 2, 1)), .2f, 300) is [{ By: UsedBy.Effect }], "Two signs of one use are not one use.");
+
+        // A message says more. Two that left, or came, or are not used at all, say nothing.
+        var heard = Open(); heard.Effects([Food(1800)], 5100); heard.Told(popcorn, 5600); var pair = Open(); pair.Effects([Food(1800)], 5100); var came = Open(); came.Effects([Food(1800)], 5100); var sword = Open(); sword.Casting(1601, 4900);
+        check(Lose(heard, eaten).IsEmpty && Lose(pair, Own(20, 5000, (popcorn, 3, 1))).IsEmpty && Lose(came, Own(20, 5000, (popcorn, 3, 4))).IsEmpty && Lose(sword, Own(20, 5000, (Sword, 1, 0))).IsEmpty, "An item that was not used became a use.");
+        var later = Own(24, 5900, (popcorn, 2, 1)); var twice = Open(); twice.Effects([Food(1800)], 5100); twice.Changed(eaten, Way, _ => null); twice.Changed(later, Way, _ => null); check(twice.Take(6400, next).IsEmpty && twice.Take(9500, next).IsEmpty, "It was guessed which of two items was eaten.");
+        var both = Open(); both.Effects([Food(1800)], 5100); both.Effects([Food(3599)], 6000); both.Changed(eaten, Way, _ => null); both.Changed(later, Way, _ => null); check(both.Take(6400, next).Concat(both.Take(7300, next)).Select(row => row.Quantity).SequenceEqual([eaten.Id.ToString(), later.Id.ToString()]), "Two meals are not two uses.");
+
+        var proof = found[0]; var original = proof.Original(Session.Character); check(ReadEvidence.Read(original) is ItemLearned read && read == proof && original.Evidence.Contains("\"By\":1") && !(proof with { By = UsedBy.Learned }).Original(Session.Character).Evidence.Contains("By") && !(proof with { By = (UsedBy)9 }).IsValid(), "How an item was used is not saved, or an older record would look different.");
+        check(match([eaten], [proof], [], 7000) is [{ ContractVersion: ItemLearned.Version }], "A meal was not matched.");
     }
 
     private static void Learned(Action<bool, string> check, Func<ObservationId> next, Func<ObservationId> flow, Func<CaptureEnvelope[], IReadEvidence[], CauseLog[], long, ImmutableArray<CaptureEnvelope>> match)

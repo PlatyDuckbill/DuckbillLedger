@@ -41,6 +41,10 @@ public readonly record struct ExplainedCounts(int TeleportCasts, int TeleportArr
     public (int Completed, int Named) Quests { get; init; }
     /// <summary>Lines of the price tables, exchanges that fit one of them, and used items that taught something.</summary>
     public (int Offers, int Found, int Learned) Trades { get; init; }
+    /// <summary>Items that left and can be used, and how many of them showed a cast, an effect or a timer.</summary>
+    public (int Left, int Found) Uses { get; init; }
+    /// <summary>People who were read from the game data, payments while talking to somebody, and how many were exactly a listed price.</summary>
+    public (int People, int Payments, int Found) Services { get; init; }
     /// <summary>Items that the game data says are opened, how many of them left, and how many had something beside them.</summary>
     public (int Known, int Left, int Found) Opened { get; init; }
     /// <summary>Outside duties: coffers seen open, enemies that the own party defeated, and the items that came from either.</summary>
@@ -53,8 +57,8 @@ public readonly record struct ExplainedCounts(int TeleportCasts, int TeleportArr
 
 public static class ReadEvidence
 {
-    public static bool IsOriginal(string contract) => contract is RetainerGilMove.Contract or GilPayment.Contract or MarketListing.Contract or ItemMove.Contract or ItemNotice.Contract or ShopTrade.Contract or ItemLearned.Contract or ItemOpened.Contract;
-    public static bool IsClassification(string contract) => contract is RetainerGilMove.Version or GilPayment.Version or MarketListing.Version or ItemMove.Version or ItemNotice.Version or ShopTrade.Version or ItemLearned.Version or ItemOpened.Version;
+    public static bool IsOriginal(string contract) => contract is RetainerGilMove.Contract or GilPayment.Contract or MarketListing.Contract or ItemMove.Contract or ItemNotice.Contract or ShopTrade.Contract or ItemLearned.Contract or ItemOpened.Contract or ServicePayment.Contract;
+    public static bool IsClassification(string contract) => contract is RetainerGilMove.Version or GilPayment.Version or MarketListing.Version or ItemMove.Version or ItemNotice.Version or ShopTrade.Version or ItemLearned.Version or ItemOpened.Version or ServicePayment.Version;
 
     /// <summary>Null: not an unchanged original of a known kind.</summary>
     public static IReadEvidence? Read(CaptureEnvelope? original) => original?.ContractVersion switch
@@ -63,7 +67,7 @@ public static class ReadEvidence
         MarketListing.Contract => Read<MarketListing>(original, MarketListing.Contract),
         ItemMove.Contract => Read<ItemMove>(original, ItemMove.Contract), ItemNotice.Contract => Read<ItemNotice>(original, ItemNotice.Contract),
         ShopTrade.Contract => Read<ShopTrade>(original, ShopTrade.Contract), ItemLearned.Contract => Read<ItemLearned>(original, ItemLearned.Contract),
-        ItemOpened.Contract => Read<ItemOpened>(original, ItemOpened.Contract), _ => null,
+        ItemOpened.Contract => Read<ItemOpened>(original, ItemOpened.Contract), ServicePayment.Contract => Read<ServicePayment>(original, ServicePayment.Contract), _ => null,
     };
 
     internal static T? Read<T>(CaptureEnvelope? original, string contract) where T : class, IReadEvidence

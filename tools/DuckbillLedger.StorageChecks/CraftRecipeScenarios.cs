@@ -33,7 +33,8 @@ internal static class CraftRecipeScenarios
         var named = ImmutableHashSet.Create(Result.Id, Input.Id, Second.Id, Crystal.Id);
         check(Recipe.IsValid && CraftRecipeCatalog.Select([Recipe], named).Single().Value == Recipe &&
             CraftRecipeCatalog.Select([Recipe, Recipe with { Recipe = 124 }], named).IsEmpty &&
-            CraftRecipeCatalog.Select([Recipe, Recipe with { Recipe = 124, Amount = 0 }], named).IsEmpty,
+            CraftRecipeCatalog.Select([Recipe, Recipe with { Recipe = 124, Amount = 0 }], named).IsEmpty &&
+            CraftRecipeCatalog.Select([Recipe, Recipe with { Recipe = 124 }, Recipe with { Recipe = 125 }], named).IsEmpty,
             "Recipe selection filtered a hidden/invalid second candidate before deciding uniqueness.");
         check(CraftRecipeCatalog.Select([Recipe], named.Remove(Input.Id)).IsEmpty &&
             CraftRecipeCatalog.Select([Recipe, Recipe with { Result = 8000 }], named.Add(8000)).IsEmpty &&

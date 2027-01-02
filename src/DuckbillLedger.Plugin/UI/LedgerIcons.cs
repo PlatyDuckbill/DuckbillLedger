@@ -24,7 +24,7 @@ internal enum Symbol : ushort
     Duty = 0xf6d9, Dice = 0xf522, Quest = 0xf70e, Enemy = 0xf714, Fish = 0xf578, Map = 0xf279, Prize = 0xf091, Gift = 0xf06b,
     Buy = 0xf07a, Sell = 0xf4c0, Market = 0xf54e, Tag = 0xf02b, Exchange = 0xf362, Coins = 0xf51e,
     Craft = 0xf6e3, Recycle = 0xf1b8, Flask = 0xf0c3, Gem = 0xf3a5, Dye = 0xf53f, Open = 0xf49e, Use = 0xf0d0, Discard = 0xf2ed, Bag = 0xf290,
-    Travel = 0xf3c5, Repair = 0xf0ad, Mail = 0xf0e0, Trade = 0xf2b5, Hand = 0xf4bd, Donate = 0xf4be,
+    Travel = 0xf3c5, Ship = 0xf21a, Ticket = 0xf3ff, Cards = 0xf24d, Repair = 0xf0ad, Mail = 0xf0e0, Trade = 0xf2b5, Hand = 0xf4bd, Donate = 0xf4be,
     Retainer = 0xf562, Chocobo = 0xf52d, Company = 0xf187, Clothes = 0xf553, Key = 0xf084, Crystal = 0xf219, Shield = 0xf3ed, Person = 0xf007, Wallet = 0xf555,
 }
 
@@ -62,6 +62,8 @@ internal static class LedgerSymbols
         FlowCause.ItemUse => (Symbol.Use, World), FlowCause.ItemDiscard => (Symbol.Discard, Own),
         FlowCause.RetainerTransfer or FlowCause.RetainerItem => (Symbol.Retainer, Own), FlowCause.SaddlebagItem => (Symbol.Chocobo, Own),
         FlowCause.CompanyChestPut or FlowCause.CompanyChestTaken or FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken => (Symbol.Company, Service),
+        FlowCause.CardSale => (Symbol.Cards, Shop), FlowCause.PaidTravel => (Symbol.Ship, Service), FlowCause.ChocoboPorter => (Symbol.Chocobo, Service), FlowCause.MeldFee => (Symbol.Gem, Service),
+        FlowCause.LotteryTicket or FlowCause.WeeklyLottery => (Symbol.Ticket, World), FlowCause.PointExchange => (Symbol.Exchange, Shop), FlowCause.CardMatch => (Symbol.Cards, World),
         _ => Unknown
     };
 }

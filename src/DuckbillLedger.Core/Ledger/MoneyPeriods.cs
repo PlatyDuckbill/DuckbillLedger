@@ -1,12 +1,12 @@
 namespace DuckbillLedger.Core.Ledger;
 
-public enum MoneyPeriodPreset { DefaultRecent, Today, ThisWeek, ThisMonth, PreviousMonth, Last7Days, Last30Days, AllTime }
+public enum MoneyPeriodPreset { DefaultRecent, Today, ThisWeek, ThisMonth, PreviousMonth, Last7Days, Last30Days, AllTime, ThisSession }
 
 public static class MoneyPeriods
 {
     public static bool Follows(MoneyPeriodPreset preset) => Enum.IsDefined(preset) && preset != MoneyPeriodPreset.PreviousMonth;
 
-    public static HistoryRange Range(MoneyPeriodPreset preset, DateTimeOffset now, TimeZoneInfo zone, int defaultMonths = HistoryRange.DefaultMonths)
+    public static HistoryRange Range(MoneyPeriodPreset preset, DateTimeOffset now, TimeZoneInfo zone, int defaultMonths = HistoryRange.DefaultMonths, DateTimeOffset? session = null)
     {
         ArgumentNullException.ThrowIfNull(zone);
         if (!Enum.IsDefined(preset)) throw new ArgumentOutOfRangeException(nameof(preset));
@@ -16,6 +16,12 @@ public static class MoneyPeriods
         if (preset == MoneyPeriodPreset.Last7Days) return new(utc.AddDays(-7), utc);
         if (preset == MoneyPeriodPreset.Last30Days) return new(utc.AddDays(-30), utc);
         if (preset == MoneyPeriodPreset.AllTime) return new(DateTimeOffset.UnixEpoch, utc);
+        if (preset == MoneyPeriodPreset.ThisSession)
+        {
+            // Without a known login there is no such period. The day is then the nearest thing.
+            if (session is not { } login) return Range(MoneyPeriodPreset.Today, now, zone, defaultMonths);
+            var since = login.ToUniversalTime(); return new(since, utc > since ? utc : since.AddTicks(1));
+        }
         var first = new DateTime(local.Year, local.Month, 1);
         if (preset == MoneyPeriodPreset.PreviousMonth)
             return new(LocalBoundary(first.AddMonths(-1), zone), LocalBoundary(first, zone));

@@ -15,6 +15,10 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
     public const string Contract = "item-notice/v1", Version = "quantity-item-notice/v1";
     public const int MaximumParts = 8;
     public const uint SealExchange = 1783;
+    /// <summary>Names the points that one ticket of the weekly lottery took. The number of the ticket is not kept.</summary>
+    public const uint WeeklyTicket = 4735;
+    /// <summary>Who paid out the points of a lottery. The message about points never says for what they came. Zero: not known, or not a lottery.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public uint Person { get; init; }
     AssetKey IReadEvidence.Explains => Asset;
     string IReadEvidence.Classification => Version;
 
@@ -22,19 +26,22 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
     public static CurrencyBinding? Obtained(uint id) => id switch
     {
         657 or 3987 or 4413 or 5200 or 5202 or 5204 or 5244 or 5268 or 3599 or 3538 or 4592 or 4593 or 2164 or 2165 or 5247 or 5751 => new(1, 0),
-        1300 => new(0, 1, Company: true), 4765 or 11598 => new(-1, 0, Points: true),
+        1300 => new(0, 1, Company: true), 4765 or 11598 => new(-1, 0, Points: true), WeeklyTicket => new(-1, 1, Points: true),
         750 or 1049 or 1232 => new(0, -1), 751 or 1050 or 1233 => new(0, 1), _ => null,
     };
     /// <summary>Read only here. Nothing else knows these messages.</summary>
     public static bool Only(uint id) => id == SealExchange || Obtained(id) is not null && CauseLogContracts.Cause(id) == FlowCause.Unspecified;
+    /// <summary>Points that came, without a word about the reason.</summary>
+    public static bool IsPoints(uint id) => id is 4765 or 11598;
     public static bool IsExchange(uint id) => id == SealExchange || CauseLogContracts.Cause(id) == FlowCause.ItemExchange;
     public static bool IsWallet(AssetKey asset) => asset is { Namespace: AssetNamespace.Item, IsHq: false, IsCollectable: false } && CharacterCurrencyProjector.IsWallet(asset.Id);
     public static AssetKey? Seals(uint company) => company is >= 1 and <= 3 ? new(AssetNamespace.Item, 19 + company) : null;
 
     public bool IsValid() => Id.IsValid && Id.Source == CauseLogContracts.LogSource && Receipt != Guid.Empty && MonotonicTicks >= 0 && Quantity is { Length: > 0 and <= 160 } &&
         Asset is { IsValid: true, Namespace: AssetNamespace.Item, Id: > 1 } && Parts is { IsDefaultOrEmpty: false, Length: <= MaximumParts } && Parts.All(part => part is { Quantity: > 0 and <= int.MaxValue }) &&
-        (Cause == FlowCause.CurrencyObtained ? !Outward && IsWallet(Asset) && Other is null && OtherQuantity == 0 && Parts.All(part => Obtained(part.LogId) is not null) :
-            Cause == FlowCause.ItemExchange && Other is { IsValid: true, Namespace: AssetNamespace.Item, Id: > 1 } other && other != Asset && OtherQuantity > 0 && (IsWallet(Asset) || IsWallet(other)) && Parts.All(part => IsExchange(part.LogId)));
+        (Cause == FlowCause.CurrencyObtained ? !Outward && Person == 0 && IsWallet(Asset) && Other is null && OtherQuantity == 0 && Parts.All(part => part.LogId != WeeklyTicket && Obtained(part.LogId) is not null) :
+            ServicePrices.IsLottery(Cause) ? Asset == ServicePrices.Points && Other is null && OtherQuantity == 0 && (Outward ? Cause == FlowCause.WeeklyLottery && Person == 0 && Parts.All(part => part.LogId == WeeklyTicket) : Person > 0 && Parts.All(part => IsPoints(part.LogId))) :
+            Cause == FlowCause.ItemExchange && Person == 0 && Other is { IsValid: true, Namespace: AssetNamespace.Item, Id: > 1 } other && other != Asset && OtherQuantity > 0 && (IsWallet(Asset) || IsWallet(other)) && Parts.All(part => IsExchange(part.LogId)));
 
     public bool Matches(CaptureEnvelope quantity) => IsValid() && quantity.Id.Session == Id.Session && quantity.Id.ToString() == Quantity && Change(quantity, Asset) == (Outward ? -1 : 1) * Parts.Sum(part => part.Quantity);
 
@@ -48,7 +55,7 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
     public CaptureEnvelope Build(CaptureEnvelope quantity, ObservationId id)
     {
         if (!Matches(quantity)) throw new ArgumentException("The change is not the one of these messages.", nameof(quantity));
-        var evidence = $"cause={Cause}; LogMessage={string.Join('+', Parts.Select(part => part.LogId))}; the named count equals this change; estimated, not a server transaction receipt";
+        var evidence = $"cause={Cause}; LogMessage={string.Join('+', Parts.Select(part => part.LogId))}{(Person > 0 ? $"; person={Person}; the character was talking to this person" : "")}; the named count equals this change; estimated, not a server transaction receipt";
         return new(quantity.Character, id, quantity.ObservedAt, quantity.MonotonicTicks, Version, evidence, [],
             [.. MarketListing.Values(quantity, Asset).OrderBy(row => row.Domain.ToString(), StringComparer.Ordinal).Select((row, i) => new FlowLeg(row.Domain, Asset, row.Value.Name, row.Value.IsCurrency,
                 CauseLogContracts.Kind(Cause, Outward), Math.Abs(row.Value.After - row.Value.Before!.Value), Confidence.Estimated, true, evidence, row.Value.After < row.Value.Before, Receipt, i, Cause, quantity.Id.ToString(), Id.ToString()))]);
@@ -58,7 +65,7 @@ public sealed record ItemNotice(ObservationId Id, Guid Receipt, FlowCause Cause,
 /// <summary>Holds the messages about currencies until the record with exactly their count is there.</summary>
 public sealed class ItemNoticeTracker(long ticksPerSecond)
 {
-    private sealed record Side(FlowCause Cause, AssetKey Asset, bool Outward, uint LogId, long Quantity, AssetKey? Other, long OtherQuantity, long Ticks);
+    private sealed record Side(FlowCause Cause, AssetKey Asset, bool Outward, uint LogId, long Quantity, AssetKey? Other, long OtherQuantity, long Ticks, uint Person = 0);
     private readonly long frequency = ticksPerSecond > 0 ? ticksPerSecond : throw new ArgumentOutOfRangeException(nameof(ticksPerSecond));
     private readonly List<Side> sides = [];
     private readonly List<CaptureEnvelope> open = [];
@@ -67,7 +74,14 @@ public sealed class ItemNoticeTracker(long ticksPerSecond)
     public int Found { get; private set; }
     public void Reset() { sides.Clear(); open.Clear(); }
 
-    public void Obtained(uint id, AssetKey asset, long quantity, long ticks) { if (quantity > 0) Add(new(FlowCause.CurrencyObtained, asset, false, id, quantity, null, 0, ticks)); }
+    /// <param name="lottery">The one lottery that the person pays out with whom the character is talking, if there is such a person.</param>
+    public void Obtained(uint id, AssetKey asset, long quantity, long ticks, FlowCause? lottery = null, uint person = 0)
+    {
+        if (quantity <= 0) return;
+        if (id == ItemNotice.WeeklyTicket) Add(new(FlowCause.WeeklyLottery, asset, true, id, quantity, null, 0, ticks));
+        else if (lottery is { } cause && ServicePrices.IsLottery(cause) && person > 0 && ItemNotice.IsPoints(id)) Add(new(cause, asset, false, id, quantity, null, 0, ticks, person));
+        else Add(new(FlowCause.CurrencyObtained, asset, false, id, quantity, null, 0, ticks));
+    }
 
     /// <summary>Two sides, each with its own record.</summary>
     public void Exchanged(uint id, AssetKey given, long givenQuantity, AssetKey received, long receivedQuantity, long ticks)
@@ -89,7 +103,7 @@ public sealed class ItemNoticeTracker(long ticksPerSecond)
             {
                 if (ItemNotice.Change(quantity, asset) is not { } change || change == 0 || Find(asset, change, quantity.MonotonicTicks) is not { } found) continue;
                 var first = found[0]; var notice = new ItemNotice(next(), Guid.NewGuid(), first.Cause, asset, first.Outward, [.. found.Select(side => new NoticePart(side.LogId, side.Quantity))], first.Other, found.Sum(side => side.OtherQuantity),
-                    quantity.Id.ToString(), quantity.ObservedAt, quantity.MonotonicTicks);
+                    quantity.Id.ToString(), quantity.ObservedAt, quantity.MonotonicTicks) { Person = first.Person };
                 foreach (var side in found) sides.Remove(side);
                 if (notice.Matches(quantity)) { result.Add(notice); Found++; }
             }
@@ -108,5 +122,5 @@ public sealed class ItemNoticeTracker(long ticksPerSecond)
         var single = near.Where(side => side.Quantity == amount).ToArray();
         return single.Length > 0 && Same(single) ? single[..1] : null;
     }
-    private static bool Same(Side[] sides) => sides.All(side => side.Cause == sides[0].Cause && side.Other == sides[0].Other);
+    private static bool Same(Side[] sides) => sides.All(side => side.Cause == sides[0].Cause && side.Other == sides[0].Other && side.Person == sides[0].Person);
 }

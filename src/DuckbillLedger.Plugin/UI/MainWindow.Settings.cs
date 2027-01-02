@@ -64,7 +64,7 @@ internal sealed partial class MainWindow
             if (ImGui.Checkbox(T(TextKey.ShowOriginals) + "###ShowOriginals", ref originals))
                 SavePreferences(preferences with { ShowOriginals = originals });
             Explain(TextKey.ShowOriginalsNotice);
-            if (GameThemeChrome.BeginSettingsFields(3))
+            if (GameThemeChrome.BeginSettingsFields(4))
             {
                 try
                 {
@@ -74,6 +74,10 @@ internal sealed partial class MainWindow
                     GameThemeChrome.SettingsField(T(TextKey.ThemeSetting));
                     var theme = preferences.LightTheme ? 1 : 0;
                     if (GameThemeChrome.Combo("###Theme", ref theme, [T(TextKey.ThemeSmoke), T(TextKey.ThemePearl)], 2)) SavePreferences(preferences with { LightTheme = theme == 1 });
+                    GameThemeChrome.SettingsField(T(TextKey.ServerBarSetting));
+                    var bar = (int)preferences.ServerBar;
+                    if (GameThemeChrome.Combo("###ServerBar", ref bar, [T(TextKey.ServerBarOff), T(TextKey.Today), T(TextKey.PeriodThisSession)], 3)) SavePreferences(preferences with { ServerBar = (ServerBarPeriod)bar });
+                    if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.ServerBarNotice));
                     GameThemeChrome.SettingsField(T(TextKey.DefaultHistoryMonths));
                     if (ImGui.InputInt("###HistoryMonths", ref monthsDraft)) monthsDraft = Math.Clamp(monthsDraft, 0, HistoryRange.MaxDefaultMonths + 1);
                     if (ImGui.IsItemDeactivatedAfterEdit() && monthsDraft is >= 1 and <= HistoryRange.MaxDefaultMonths)

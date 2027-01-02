@@ -11,20 +11,32 @@ public sealed record CraftRecipeEvidence(uint Recipe, uint Result, long Amount, 
 {
     [JsonIgnore]
     public bool IsValid => Recipe > 0 && Result > 1 && Amount is > 0 and <= ushort.MaxValue && !Ingredients.IsDefaultOrEmpty &&
-        Ingredients.Length <= 10 && Ingredients.All(value => value is not null && value.Item > 1 && value.Item != Result && value.Amount is > 0 and <= ushort.MaxValue) &&
-        Ingredients.Select(value => value.Item).Distinct().Count() == Ingredients.Length;
+        Ingredients.Length <= 10 && IngredientsAreValid();
+
+    // Asked for every recipe of the game at the start of a recording, so it makes nothing.
+    private bool IngredientsAreValid()
+    {
+        for (var i = 0; i < Ingredients.Length; i++)
+        {
+            if (Ingredients[i] is not { Item: > 1, Amount: > 0 and <= ushort.MaxValue } used || used.Item == Result) return false;
+            for (var other = 0; other < i; other++) if (Ingredients[other].Item == used.Item) return false;
+        }
+        return true;
+    }
 }
 
 public static class CraftRecipeCatalog
 {
     public const int MaximumRows = 65536;
-    public static ImmutableDictionary<uint, CraftRecipeEvidence> Select(ImmutableArray<CraftRecipeEvidence> rows, ImmutableHashSet<uint> namedItems)
+    public static ImmutableDictionary<uint, CraftRecipeEvidence> Select(ImmutableArray<CraftRecipeEvidence> rows, IReadOnlySet<uint> namedItems)
     {
         if (rows.IsDefault || rows.Length > MaximumRows || rows.Any(value => value is null) || namedItems is null ||
             rows.Select(value => value.Recipe).Distinct().Count() != rows.Length) return ImmutableDictionary<uint, CraftRecipeEvidence>.Empty;
         // Count every candidate before eligibility filtering. An invalid/hidden second recipe
         // must not make its sibling appear uniquely determined by the result item.
-        return rows.Where(value => value.Result > 1).GroupBy(value => value.Result).Where(group => group.Count() == 1).Select(group => group.Single())
+        var single = new Dictionary<uint, bool>(rows.Length);
+        foreach (var value in rows) single[value.Result] = !single.ContainsKey(value.Result);
+        return rows.Where(value => value.Result > 1 && single[value.Result])
             .Where(value => value.IsValid && namedItems.Contains(value.Result) && value.Ingredients.All(input => namedItems.Contains(input.Item)))
             .ToImmutableDictionary(value => value.Result);
     }

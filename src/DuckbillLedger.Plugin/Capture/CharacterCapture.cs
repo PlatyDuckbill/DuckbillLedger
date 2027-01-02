@@ -16,10 +16,10 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace DuckbillLedger.Plugin.Capture;
 
-internal sealed class CaptureServices(IGameInventory inventory, IChatGui chat, IDutyState duty, IObjectTable objects, IAetheryteList aetherytes, IUnlockState unlocks, IPartyList party)
+internal sealed class CaptureServices(IGameInventory inventory, IChatGui chat, IDutyState duty, IObjectTable objects, IAetheryteList aetherytes, IUnlockState unlocks, IPartyList party, ITargetManager targets)
 {
     public IGameInventory Inventory { get; } = inventory; public IChatGui Chat { get; } = chat; public IDutyState Duty { get; } = duty;
-    public IObjectTable Objects { get; } = objects; public IAetheryteList Aetherytes { get; } = aetherytes; public IUnlockState Unlocks { get; } = unlocks; public IPartyList Party { get; } = party;
+    public IObjectTable Objects { get; } = objects; public IAetheryteList Aetherytes { get; } = aetherytes; public IUnlockState Unlocks { get; } = unlocks; public IPartyList Party { get; } = party; public ITargetManager Targets { get; } = targets;
 }
 
 /// <summary>Starts only on request: by the user, or at login while automatic recording is on. Inventory events only invalidate a view; the diagnostic ring is unrelated.
@@ -70,8 +70,15 @@ internal sealed class CharacterCapture : IDisposable
     private readonly ItemNoticeTracker currencyNotices = new(Stopwatch.Frequency);
     private readonly QuestGil quests = new(Stopwatch.Frequency);
     private readonly ShopTradeTracker trades = new(Stopwatch.Frequency);
+    private readonly ServiceTracker paidServices = new(Stopwatch.Frequency);
+    private readonly GameServicePrices servicePrices;
+    private bool serviceErrorLogged;
     private readonly ItemLearnedTracker learned = new(Stopwatch.Frequency);
     private readonly ItemOpenedTracker opened = new(Stopwatch.Frequency);
+    private readonly ItemUseTracker uses = new(Stopwatch.Frequency);
+    private bool useErrorLogged;
+    private long lastEffectRead;
+    private int unclearUses;
     private readonly EnemyDrops enemies = new(Stopwatch.Frequency);
     private readonly Dictionary<uint, bool> teaches = [];
     private readonly GameShopOffers shops;
@@ -115,7 +122,7 @@ internal sealed class CharacterCapture : IDisposable
         holdings = new(ex => log.Error(ex, "DuckbillLedger: saved retainers unavailable; recording continues"));
         bozja = new(ex => log.Error(ex, "DuckbillLedger: saved Bozja state unavailable; recording continues")); lostFinds = new(data, log);
         contracts = new(data, log);
-        shops = new(data, log);
+        shops = new(data, log); servicePrices = new(data, log);
         currencyContracts = new(data, log);
         equipmentContracts = new(data, log);
         cabinetContracts = new(data, log);
@@ -123,6 +130,9 @@ internal sealed class CharacterCapture : IDisposable
         recorder = new(configRoot, ex => log.Error(ex, "DuckbillLedger: character recording failed"));
         causes = new(recorder.TryEnqueue, ex => log.Error(ex, "DuckbillLedger: cause matching skipped; quantity recording continues"));
     }
+
+    /// <summary>Only what the recorder keeps ready. The whole status is for an open window.</summary>
+    public CharacterRecordingStatus Recording => recorder.Status;
 
     public void Initialize()
     {
@@ -158,7 +168,7 @@ internal sealed class CharacterCapture : IDisposable
             projector.NeedsGil, projector.NeedsCrystals, projector.NeedsEquipped, keyItems.NeedsView, armoury.ObservedContainers, currencies.ObservedWallets,
             currencyContracts.Valid.Count, reads, rejected, error, recorder.Status, contracts.Valid.Count, contracts.Ready,
             causes.Status, ignoredLogs, Interlocked.Read(ref lostCauseCallbacks), retainerEvidence.Snapshot, receive.Status, readback, holdings.Current,
-            new(teleports.Casts, teleports.Arrivals, teleports.Found, repairs.Totals, repairs.Notices, repairs.Found, listings.Changes, listings.Found, repairs.Steps, loot.Steps) { Restarts = retry.Failures, Moves = (retainerItems.Changes, retainerItems.Found, saddlebag.Changes, saddlebag.Found), Currencies = (currencyNotices.Messages, currencyNotices.Found), Quests = (quests.Quests, quests.Named), Trades = (shops.Offers.Count, trades.Found, learned.Found), Opened = (shops.Opened.Count, opened.Left, opened.Found), Field = (loot.FieldCoffers, enemies.Kills, loot.FieldItems), Kept = (currencyContracts.Kept.Count, currencies.Kept.Seen, currencies.Kept.Recorded, currencies.Kept.Held), KeptFrom = (keptRead?.Stored ?? 0, keptRead?.Counted ?? 0, keptRead?.Shown ?? 0, keptRead?.Differ ?? 0, currencies.Kept.SeenOf(KeptCurrencyContracts.Cosmic), currencies.Kept.SeenOf(KeptCurrencyContracts.Crescent)) }, bozja.Current); }
+            new(teleports.Casts, teleports.Arrivals, teleports.Found, repairs.Totals, repairs.Notices, repairs.Found, listings.Changes, listings.Found, repairs.Steps, loot.Steps) { Restarts = retry.Failures, Moves = (retainerItems.Changes, retainerItems.Found, saddlebag.Changes, saddlebag.Found), Currencies = (currencyNotices.Messages, currencyNotices.Found), Quests = (quests.Quests, quests.Named), Trades = (shops.Offers.Count, trades.Found, learned.Found), Uses = (uses.Left, uses.Found), Opened = (shops.Opened.Count, opened.Left, opened.Found), Services = (servicePrices.People, paidServices.Payments, paidServices.Found), Field = (loot.FieldCoffers, enemies.Kills, loot.FieldItems), Kept = (currencyContracts.Kept.Count, currencies.Kept.Seen, currencies.Kept.Recorded, currencies.Kept.Held), KeptFrom = (keptRead?.Stored ?? 0, keptRead?.Counted ?? 0, keptRead?.Shown ?? 0, keptRead?.Differ ?? 0, currencies.Kept.SeenOf(KeptCurrencyContracts.Cosmic), currencies.Kept.SeenOf(KeptCurrencyContracts.Crescent)) }, bozja.Current); }
     }
 
     private void Changed(IReadOnlyCollection<InventoryEventArgs> _) => Interlocked.Exchange(ref dirty, 1);
@@ -194,7 +204,7 @@ internal sealed class CharacterCapture : IDisposable
         FollowDuty(Stopwatch.GetTimestamp(), true);
         readback = null; equipmentRetry.Reset();
         receive.Stop();
-        retainerEvidence.Reset(); holdings.Reset(); bozja.Reset(); retainerGil.Reset(); listings.Reset(); retainerItems.Reset(); saddlebag.Reset(); currencyNotices.Reset(); quests.Reset(); trades.Reset(); learned.Reset(); opened.Reset(); enemies.Reset(); repairs.Reset(); if (!sameWallet) teleports.Reset();
+        retainerEvidence.Reset(); holdings.Reset(); bozja.Reset(); retainerGil.Reset(); listings.Reset(); retainerItems.Reset(); saddlebag.Reset(); currencyNotices.Reset(); quests.Reset(); trades.Reset(); learned.Reset(); opened.Reset(); uses.Reset(); lastEffectRead = 0; enemies.Reset(); repairs.Reset(); if (!sameWallet) { teleports.Reset(); paidServices.Reset(); }
         causes.Invalidate();
         cabinetReader.Reset(); lastCabinetRead = 0;
         dresserReader.Reset(); lastDresserRead = 0;
@@ -241,11 +251,11 @@ internal sealed class CharacterCapture : IDisposable
                     equipmentContracts.Start();
                     cabinetContracts.Start();
                     dresserContracts.Start();
-                    error = null; Interlocked.Exchange(ref dirty, 1);
+                    error = null; Interlocked.Exchange(ref dirty, 1); slow.Mark("start");
                 }
                 if (!Ready)
                 {
-                    LoseView("character unavailable or area transition", SameWallet); teleports.Away(Stopwatch.GetTimestamp());
+                    LoseView("character unavailable or area transition", SameWallet); teleports.Away(Stopwatch.GetTimestamp()); paidServices.Away(Stopwatch.GetTimestamp());
                     if (!client.IsLoggedIn || !player.IsLoaded) recorder.Select(null);
                     return;
                 }
@@ -266,7 +276,7 @@ internal sealed class CharacterCapture : IDisposable
                     LoseView("current-view read interval exceeded five seconds", SameWallet);
                 var lostCallbacks = Interlocked.Read(ref lostCauseCallbacks);
                 if (lostCallbacks != lastLostCauseCallbacks) { causes.Invalidate(); lastLostCauseCallbacks = lostCallbacks; }
-                FollowRetainerGil(character, now); FollowListings(character, now); FollowTeleport(now); FollowRepairs(character, now); FollowDuty(now); FollowTrades(character, now);
+                FollowRetainerGil(character, now); FollowListings(character, now); FollowTeleport(now); FollowServices(character, now); FollowRepairs(character, now); FollowDuty(now); FollowTrades(character, now); FollowUses(character, now);
                 // The window of the lost actions may be open for a moment only, so this does not wait for the next read of the bags.
                 if (lastBozjaRead == 0 || Stopwatch.GetElapsedTime(lastBozjaRead, now) >= TimeSpan.FromMilliseconds(250)) { lastBozjaRead = now; FollowBozja(character, state); }
                 slow.Mark("follow");
@@ -305,8 +315,9 @@ internal sealed class CharacterCapture : IDisposable
                     if (recorder.TryEnqueue(observation) != AdmissionResult.Accepted)
                     { rejected++; admissionFailed = true; LoseView("capture admission rejected; rebaseline required"); break; }
                     if (!CauseQuantityMatch.Forward(observation)) continue;
-                    causes.AddQuantity(observation); loot.Changed(now); listings.Changed(observation); currencyNotices.Changed(observation); repairs.Paid(observation); trades.Changed(observation); learned.Changed(observation); opened.Changed(observation);
+                    causes.AddQuantity(observation); loot.Changed(now); listings.Changed(observation); currencyNotices.Changed(observation); repairs.Paid(observation); trades.Changed(observation); learned.Changed(observation); opened.Changed(observation); ChangedUses(observation);
                     if (teleports.Paid(observation)) Explain(GilPayment.Of(observation, FlowCause.Teleport, new(state.Session.Id, CauseLogContracts.LogSource, ++logSequence)), character);
+                    else paidServices.Changed(observation);
                 }
                 slow.Mark("queue");
                 if (!admissionFailed)
@@ -457,6 +468,7 @@ internal sealed class CharacterCapture : IDisposable
     {
         if (evidence?.IsValid() != true) return;
         if (evidence is not ItemOpened) opened.Told(evidence.Explains, evidence is ItemNotice notice ? notice.Cause : FlowCause.Unspecified, evidence.MonotonicTicks);
+        if (evidence is not ItemLearned { By: not UsedBy.Learned }) uses.Told(evidence.Explains, evidence.MonotonicTicks);
         if (recorder.TryEnqueue(evidence.Original(character)) == AdmissionResult.Accepted) causes.AddMove(evidence);
         else { rejected++; causes.Invalidate(); }
     }
@@ -532,6 +544,31 @@ internal sealed class CharacterCapture : IDisposable
         }
         catch (Exception exception) { LoseLearned(exception); }
     }
+    // What is opened, and what teaches something, has a proof of its own that says more.
+    private UseWay? Use(uint item) => shops.Opened.ContainsKey(item) || teaches.GetValueOrDefault(item) ? null : shops.Use(item);
+    private void ChangedUses(CaptureEnvelope observation)
+    {
+        try { uses.Changed(observation, Use, ItemUseReader.Recast); }
+        catch (Exception exception) { LoseUses(exception); }
+    }
+    private void FollowUses(CharacterKey character, long now)
+    {
+        try
+        {
+            var effects = lastEffectRead == 0 || Stopwatch.GetElapsedTime(lastEffectRead, now) >= TimeSpan.FromMilliseconds(250); if (effects) lastEffectRead = now;
+            var seen = ItemUseReader.Read(services!.Objects.LocalPlayer, effects);
+            uses.Casting(seen.Cast, now); if (!seen.Effects.IsDefault) uses.Effects(seen.Effects, now);
+            foreach (var use in uses.Take(now, () => new(projector.Session.Id, CauseLogContracts.LogSource, ++logSequence))) Explain(use, character);
+            if (uses.TakeUnclear() is var item and > 0 && unclearUses++ < 5 && shops.Use(item) is { } way)
+                log.Information("DuckbillLedger: item {Item} left without a sign of its use (effect {Effect}, cast {Cast} s, timer {Recast} s)", item, way.Effect, way.Cast, way.Recast);
+        }
+        catch (Exception exception) { LoseUses(exception); }
+    }
+    private void LoseUses(Exception exception)
+    {
+        uses.Reset();
+        if (!useErrorLogged) { useErrorLogged = true; log.Error(exception, "DuckbillLedger: the use of items is unavailable; other recording continues"); }
+    }
     private void LoseLearned(Exception exception)
     {
         learned.Reset();
@@ -554,6 +591,32 @@ internal sealed class CharacterCapture : IDisposable
             if (!teleportErrorLogged) { teleportErrorLogged = true; log.Error(exception, "DuckbillLedger: teleport prices unavailable; other recording continues"); }
         }
     }
+
+    // Public managed state. Only people of the game have a listed price, so nobody else is looked at.
+    private void FollowServices(CharacterKey character, long now)
+    {
+        try
+        {
+            var person = Talking && services!.Targets.Target is { ObjectKind: Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventNpc, BaseId: > 0 and var id } ? id : 0;
+            if (person != 0) servicePrices.Ask(person);
+            paidServices.Here(person, now);
+            if (person != 0 && ServicePrices.SellsPoints(servicePrices.Of(person))) trades.Buying(now);
+            foreach (var (quantity, proof) in paidServices.Take(now, servicePrices.Of, () => new(projector.Session.Id, CauseLogContracts.LogSource, ++logSequence)))
+            {
+                // The area may have changed since, and with it what waited to be explained. So the record comes along.
+                if (recorder.TryEnqueue(proof.Original(character)) == AdmissionResult.Accepted) causes.AddExplained(quantity, proof);
+                else { rejected++; causes.Invalidate(); }
+            }
+        }
+        catch (Exception exception)
+        {
+            paidServices.Reset();
+            if (!serviceErrorLogged) { serviceErrorLogged = true; log.Error(exception, "DuckbillLedger: prices of people unavailable; other recording continues"); }
+        }
+    }
+
+    private bool Talking => conditions[ConditionFlag.OccupiedInEvent] || conditions[ConditionFlag.OccupiedInQuestEvent] || conditions[ConditionFlag.Occupied] || conditions[ConditionFlag.Occupied30] ||
+        conditions[ConditionFlag.Occupied33] || conditions[ConditionFlag.Occupied38] || conditions[ConditionFlag.Occupied39];
 
     private void FollowRepairs(CharacterKey character, long now)
     {
@@ -685,7 +748,7 @@ internal sealed class CharacterCapture : IDisposable
     {
         if (CauseLogContracts.Cause(id) == FlowCause.ItemAppraised) opened.Appraised(asset, count, Stopwatch.GetTimestamp()); else opened.Told(asset, CauseLogContracts.Cause(id), Stopwatch.GetTimestamp());
         var now = Stopwatch.GetTimestamp(); var obtained = CauseLogContracts.Cause(id) == FlowCause.ItemObtained;
-        trades.Told(asset, obtained, now); if (!obtained) learned.Told(asset, now);
+        trades.Told(asset, obtained, now); if (!obtained) { learned.Told(asset, now); uses.Told(asset, now); }
     }
 
     // Talking, gathering, crafting and trading give items of their own.
@@ -717,13 +780,17 @@ internal sealed class CharacterCapture : IDisposable
         if (asset is not { } currency || !ItemNotice.IsWallet(currency)) return only;
         if (actor == CauseActor.Other || !only && actor != CauseActor.Local) return true;
         if (binding.Count >= 0 && !message.TryGetIntParameter(binding.Count, out amount)) { ignoredLogs++; return true; }
-        trades.Told(currency, true, now); opened.Told(currency, FlowCause.CurrencyObtained, now); currencyNotices.Obtained(id, currency, amount, now); Interlocked.Exchange(ref dirty, 1); return true;
+        trades.Told(currency, id != ItemNotice.WeeklyTicket, now); opened.Told(currency, id == ItemNotice.WeeklyTicket ? FlowCause.WeeklyLottery : FlowCause.CurrencyObtained, now); 
+        // The points of a lottery come with the same message as all others, so the person counts.
+        var person = ItemNotice.IsPoints(id) ? paidServices.With(now) : 0;
+        currencyNotices.Obtained(id, currency, amount, now, person == 0 ? null : ServicePrices.Lottery(servicePrices.Of(person)), person); Interlocked.Exchange(ref dirty, 1); return true;
     }
 
     // The callback wrapper is gone by now. Persist only the numeric, identity-free evidence.
     private void KeepLog(CauseLog evidence)
     {
         if (evidence.Id.Session != projector.Session.Id || !CauseLogContracts.IsValid(evidence)) { ignoredLogs++; return; }
+        if (MoneyBonusSet.TouchesGil(evidence)) paidServices.Told(evidence.MonotonicTicks);
         var original = new CaptureEnvelope(projector.Session.Character, evidence.Id, evidence.ObservedAt, evidence.MonotonicTicks,
             "cause-log/v1", JsonSerializer.Serialize(evidence), [], []);
         if (recorder.TryEnqueue(original) == AdmissionResult.Accepted) causes.AddLog(evidence);

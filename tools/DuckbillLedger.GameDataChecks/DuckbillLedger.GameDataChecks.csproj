@@ -9,6 +9,7 @@
   <ItemGroup>
     <!-- The same code that the plugin uses, checked against the installed game. -->
     <Compile Include="../../src/DuckbillLedger.Plugin/Capture/ShopSheets.cs" Link="ShopSheets.cs" />
+    <Compile Include="../../src/DuckbillLedger.Plugin/Capture/ServiceSheets.cs" Link="ServiceSheets.cs" />
     <ProjectReference Include="../../src/DuckbillLedger.Core/DuckbillLedger.Core.csproj" />
     <Reference Include="Lumina"><HintPath>$(GameDataLibPath)/Lumina.dll</HintPath></Reference>
     <Reference Include="Lumina.Excel"><HintPath>$(GameDataLibPath)/Lumina.Excel.dll</HintPath></Reference>

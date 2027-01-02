@@ -62,7 +62,10 @@ if (args.Length == 2 && args[0] is "--activity-read" or "--activity-indexes" or 
         readTimer.Restart(); await reader.ActivitiesAsync((await reader.MoneyFlowAsync(filter.Range)).History(true) with { Largest = true }); var largestIncomeMs = readTimer.Elapsed.TotalMilliseconds;
         readTimer.Restart(); var amounts = await reader.AssetChangesAsync(filter.Range); var amountsMs = readTimer.Elapsed.TotalMilliseconds;
         var wallet = (await reader.MoneyFlowAsync(filter.Range)).History(true); readTimer.Restart(); var income = await reader.ActivitiesAsync(wallet); var incomeMs = readTimer.Elapsed.TotalMilliseconds;
-        Console.WriteLine(JsonSerializer.Serialize(new { First200Ms = first, LargestMs = largestMs, LargestIncomeWithTotalsMs = largestIncomeMs, Next200Ms = nextMs, DetailMs = detailMs, AssetChangesMs = amountsMs, AssetChangeRecords = amounts.Rows.Sum(r => r.Records), ChangedAssetsMs = namesMs, Assets = changed.Length, NamedMs = namedMs, NamedRows = named.Items.Length, IncomeMs = incomeMs, IncomeRows = income.Items.Length, Rows = page.Items.Length, Evidence = detail.Records.Length,
+        // What the server info bar asks for after a new record: one day, and everything as the worst case.
+        var last = page.Items[0].ObservedAt; readTimer.Restart(); for (var i = 0; i < 20; i++) await reader.MoneyFlowAsync(new(last.AddDays(-1), last.AddTicks(1))); var dayMs = readTimer.Elapsed.TotalMilliseconds / 20;
+        readTimer.Restart(); await reader.MoneyFlowAsync(filter.Range); var allMs = readTimer.Elapsed.TotalMilliseconds;
+        Console.WriteLine(JsonSerializer.Serialize(new { OneDayTotalsMs = dayMs, AllTotalsMs = allMs, First200Ms = first, LargestMs = largestMs, LargestIncomeWithTotalsMs = largestIncomeMs, Next200Ms = nextMs, DetailMs = detailMs, AssetChangesMs = amountsMs, AssetChangeRecords = amounts.Rows.Sum(r => r.Records), ChangedAssetsMs = namesMs, Assets = changed.Length, NamedMs = namedMs, NamedRows = named.Items.Length, IncomeMs = incomeMs, IncomeRows = income.Items.Length, Rows = page.Items.Length, Evidence = detail.Records.Length,
             page.Fence, page.Dataset, page.Revision, Observations = SqliteRuntime.Long(db, "SELECT count(*) FROM Observations"),
             ManagedMemoryDeltaBytes = GC.GetTotalMemory(true) - memory, WorkingSetBytes = Process.GetCurrentProcess().WorkingSet64,
             PeakWorkingSetBytes = Process.GetCurrentProcess().PeakWorkingSet64, DatabaseBytes = new FileInfo(args[1]).Length,
@@ -183,6 +186,7 @@ if (args.Length == 1 && args[0] == "--retainer-moves")
 if (args.Length == 1 && args[0] == "--explained-costs")
 {
     await ExplainedCostScenarios.RunAsync(root, Check);
+    await PaidServiceScenarios.RunAsync(Check);
     Console.WriteLine($"Explained cost checks: {passed}; artifacts: {root}"); return;
 }
 if (args.Length == 1 && args[0] == "--duty-rows")
@@ -238,6 +242,11 @@ if (args.Length == 1 && args[0] == "--money-periods")
     await MoneyPeriodScenarios.RunAsync(root, Check);
     Console.WriteLine($"Money period checks: {passed}; artifacts: {root}");
     return;
+}
+if (args.Length == 1 && args[0] == "--money-glance")
+{
+    await MoneyGlanceScenarios.RunAsync(root, Check);
+    Console.WriteLine($"Money glance checks: {passed}; artifacts: {root}"); return;
 }
 if (args.Length == 1 && args[0] == "--money-live")
 {
@@ -517,6 +526,7 @@ if (args.Length == 1 && args[0] == "--historical-balances")
     ("RetainerMoveScenarios", () => RetainerMoveScenarios.RunAsync(root, Check)),
     ("MarketScenarios", () => MarketScenarios.RunAsync(root, Check)),
     ("ExplainedCostScenarios", () => ExplainedCostScenarios.RunAsync(root, Check)),
+    ("PaidServiceScenarios", () => PaidServiceScenarios.RunAsync(Check)),
     ("DutyRowScenarios", () => DutyRowScenarios.RunAsync(root, Check)),
     ("AnalysisScenarios", () => AnalysisScenarios.RunAsync(root, Check)),
     ("ActivityObservationScenarios", () => ActivityObservationScenarios.RunAsync(root, Check)),
@@ -526,6 +536,7 @@ if (args.Length == 1 && args[0] == "--historical-balances")
     ("SourceReviewScenarios", () => SourceReviewScenarios.RunAsync(root, Check)),
     ("UnresolvedTrendScenarios", () => UnresolvedTrendScenarios.RunAsync(root, Check)),
     ("MoneyLiveScenarios", () => MoneyLiveScenarios.RunAsync(root, Check)),
+    ("MoneyGlanceScenarios", () => MoneyGlanceScenarios.RunAsync(root, Check)),
     ("LiveIntervalScenarios", () => LiveIntervalScenarios.RunAsync(root, Check)),
     ("FollowRecordingScenarios", () => FollowRecordingScenarios.RunAsync(root, Check)),
     ("MoneyPeriodScenarios", () => MoneyPeriodScenarios.RunAsync(root, Check)),

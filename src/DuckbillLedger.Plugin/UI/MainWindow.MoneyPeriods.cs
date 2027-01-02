@@ -11,6 +11,7 @@ internal sealed partial class MainWindow
     private string MoneyPeriodLabel(MoneyPeriodPreset period) => period switch
     {
         MoneyPeriodPreset.Today => T(TextKey.Today),
+        MoneyPeriodPreset.ThisSession => T(TextKey.PeriodThisSession),
         MoneyPeriodPreset.ThisWeek => T(TextKey.MoneyPeriodThisWeek),
         MoneyPeriodPreset.ThisMonth => T(TextKey.MoneyPeriodThisMonth),
         MoneyPeriodPreset.PreviousMonth => T(TextKey.MoneyPeriodPreviousMonth),
@@ -26,8 +27,8 @@ internal sealed partial class MainWindow
         ImGui.TextUnformatted(T(TextKey.MoneyPeriodTitle));
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.MoneyPeriodNotice));
         var selected = s.MoneyPeriod ?? (s.UsesDefaultPeriod ? MoneyPeriodPreset.DefaultRecent : (MoneyPeriodPreset?)null);
-        MoneyPeriodPreset[] periods = [MoneyPeriodPreset.Today, MoneyPeriodPreset.ThisWeek, MoneyPeriodPreset.ThisMonth,
-            MoneyPeriodPreset.PreviousMonth, MoneyPeriodPreset.Last7Days, MoneyPeriodPreset.Last30Days, MoneyPeriodPreset.DefaultRecent, MoneyPeriodPreset.AllTime];
+        MoneyPeriodPreset[] periods = [.. browser.SessionStart(s) is null ? HomePeriods : SessionPeriods,
+            MoneyPeriodPreset.Last7Days, MoneyPeriodPreset.Last30Days, MoneyPeriodPreset.DefaultRecent, MoneyPeriodPreset.AllTime];
         var available = ImGui.GetContentRegionAvail().X; var used = 0f; var first = true;
         ImGui.BeginDisabled(s.Busy || s.Restore is not null);
         try

@@ -8,10 +8,12 @@ namespace DuckbillLedger.Core.Capture;
 public sealed record ItemLearned(ObservationId Id, Guid Receipt, AssetKey Asset, string Quantity, DateTimeOffset ObservedAt, long MonotonicTicks) : IReadEvidence
 {
     public const string Contract = "item-learned/v1", Version = "quantity-item-learned/v1";
+    /// <summary>Not saved for an item that taught something, so those records stay as they were.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public UsedBy By { get; init; }
     AssetKey IReadEvidence.Explains => Asset;
     string IReadEvidence.Classification => Version;
 
-    public bool IsValid() => Id.IsValid && Id.Source == CauseLogContracts.LogSource && Receipt != Guid.Empty && MonotonicTicks >= 0 &&
+    public bool IsValid() => Id.IsValid && Id.Source == CauseLogContracts.LogSource && Receipt != Guid.Empty && MonotonicTicks >= 0 && Enum.IsDefined(By) &&
         Asset is { IsValid: true, Namespace: AssetNamespace.Item, Id: > 19, IsCollectable: false } && Quantity is { Length: > 0 and <= 160 };
 
     public bool Matches(CaptureEnvelope quantity) => IsValid() && quantity.Id.Session == Id.Session && quantity.Id.ToString() == Quantity &&
@@ -22,7 +24,7 @@ public sealed record ItemLearned(ObservationId Id, Guid Receipt, AssetKey Asset,
     public CaptureEnvelope Build(CaptureEnvelope quantity, ObservationId id)
     {
         if (!Matches(quantity)) throw new ArgumentException("The change is not the use of this item.", nameof(quantity));
-        const string evidence = "one item left and what it teaches changed from unknown to known; estimated, not a server transaction receipt";
+        var evidence = $"one item left and {By switch { UsedBy.Effect => "the effect of exactly this food or medicine began or became longer", UsedBy.Cast => "the character had just cast it", UsedBy.Recast => "the timer until its next use had just begun", _ => "what it teaches changed from unknown to known" }}; estimated, not a server transaction receipt";
         var (domain, value) = MarketListing.Values(quantity, Asset).Single();
         return new(quantity.Character, id, quantity.ObservedAt, quantity.MonotonicTicks, Version, evidence, [],
             [new FlowLeg(domain, Asset, value.Name, value.IsCurrency, CauseLogContracts.Kind(FlowCause.ItemUse, true), 1, Confidence.Estimated, true, evidence, true, Receipt, 0, FlowCause.ItemUse, quantity.Id.ToString(), Id.ToString())]);

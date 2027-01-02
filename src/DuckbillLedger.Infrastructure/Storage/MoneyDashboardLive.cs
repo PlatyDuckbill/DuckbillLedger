@@ -86,7 +86,7 @@ public sealed partial class LedgerBrowser
     {
         if (s.Path is null || s.Restore is not null) throw new InvalidOperationException("Open a ledger and finish its restore preview first.");
         int months; lock (gate) months = defaultMonths;
-        var range = MoneyPeriods.Range(preset, timeProvider.GetUtcNow(), timeProvider.LocalTimeZone, months);
+        var range = MoneyPeriods.Range(preset, timeProvider.GetUtcNow(), timeProvider.LocalTimeZone, months, SessionStart(s));
         return await LoadAsync(s with { Filter = conditions is null ? new(range) : conditions with { Range = range }, HistoryReturn = null, UsesDefaultPeriod = preset == MoneyPeriodPreset.DefaultRecent, MoneyPeriod = preset }, token).ConfigureAwait(false);
     });
 
@@ -94,8 +94,8 @@ public sealed partial class LedgerBrowser
     {
         var now = timeProvider.GetUtcNow(); var zone = timeProvider.LocalTimeZone;
         if (TimeZoneInfo.ConvertTime(s.Filter.Range.ToUtc, zone).Date != TimeZoneInfo.ConvertTime(now, zone).Date) return true;
-        return (s.MoneyPeriod is MoneyPeriodPreset.Today or MoneyPeriodPreset.ThisWeek or MoneyPeriodPreset.ThisMonth) &&
-            MoneyPeriods.Range(s.MoneyPeriod.Value, now, zone, defaultMonths).FromUtc != s.Filter.Range.FromUtc;
+        return (s.MoneyPeriod is MoneyPeriodPreset.Today or MoneyPeriodPreset.ThisWeek or MoneyPeriodPreset.ThisMonth or MoneyPeriodPreset.ThisSession) &&
+            MoneyPeriods.Range(s.MoneyPeriod.Value, now, zone, defaultMonths, SessionStart(s)).FromUtc != s.Filter.Range.FromUtc;
     }
 
     private static ClosedRecording? SavedView(CharacterRecordingStatus recording) =>

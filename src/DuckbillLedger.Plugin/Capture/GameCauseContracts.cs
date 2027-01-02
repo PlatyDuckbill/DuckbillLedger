@@ -45,11 +45,10 @@ internal sealed class GameCauseContracts(IDataManager data, IPluginLog log)
     {
         try
         {
-            var named = data.GetExcelSheet<Item>().Where(row => row.RowId > 1 && !row.Name.IsEmpty).Select(row => row.RowId).ToImmutableHashSet();
+            var named = data.GetExcelSheet<Item>().Where(row => row.RowId > 1 && !row.Name.IsEmpty).Select(row => row.RowId).ToHashSet();
             var rows = data.GetExcelSheet<Recipe>().Where(row => row.RowId > 0 && row.ItemResult.RowId > 1).Select(row =>
                 new CraftRecipeEvidence(row.RowId, row.ItemResult.RowId, row.AmountResult,
-                    row.Ingredient.Select((item, index) => new CraftIngredient(item.RowId, row.AmountIngredient[index]))
-                        .Where(value => value.Amount != 0).ToImmutableArray())).ToImmutableArray();
+                    Ingredients(row))).ToImmutableArray();
             return CraftRecipeCatalog.Select(rows, named);
         }
         catch (Exception exception)
@@ -57,6 +56,13 @@ internal sealed class GameCauseContracts(IDataManager data, IPluginLog log)
             log.Warning(exception, "DuckbillLedger: crafting recipe evidence unavailable; existing log/quantity classification continues");
             return ImmutableDictionary<uint, CraftRecipeEvidence>.Empty;
         }
+    }
+
+    private static ImmutableArray<CraftIngredient> Ingredients(Recipe row)
+    {
+        var items = row.Ingredient; var amounts = row.AmountIngredient; var used = ImmutableArray.CreateBuilder<CraftIngredient>(items.Count);
+        for (var i = 0; i < items.Count; i++) if (amounts[i] != 0) used.Add(new(items[i].RowId, amounts[i]));
+        return used.ToImmutable();
     }
 
     public bool NamesItem(uint id) => itemMessages is { IsCompletedSuccessfully: true } known && known.Result.Contains(id);

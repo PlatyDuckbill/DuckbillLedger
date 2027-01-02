@@ -32,7 +32,7 @@ internal static class CauseScenarios
     {
         var s = new LedgerSession(Guid.NewGuid(), Character);
         var q = Q(s); var log = Log(s);
-        check(CauseLogContracts.Expected.Count == 102 && !CauseLogContracts.Validate(535, "changed") && !CauseLogContracts.Validate(503, null), "Expected log catalog changed or a changed/start/failure log contract enabled.");
+        check(CauseLogContracts.Expected.Count == 103 && !CauseLogContracts.Validate(535, "changed") && !CauseLogContracts.Validate(503, null), "Expected log catalog changed or a changed/start/failure log contract enabled.");
         check(CauseLogContracts.IsValid(log) && !CauseLogContracts.IsValid(log with { Actor = CauseActor.Unknown }) && !CauseLogContracts.IsValid(log with { Actor = CauseActor.Other }), "Unknown/other actor use classified as local.");
         check(!CauseLogContracts.IsValid(log with { LogId = 503 }) && !CauseLogContracts.IsValid(log with { Quantity = 2 }) && !CauseLogContracts.IsValid(log with { Gil = 1 }), "Unsupported use contract/quantity accepted.");
         check(!CauseLogContracts.IsValid(log with { Asset = new(AssetNamespace.EventItem, 4220) }) && !CauseLogContracts.IsValid(log with { MonotonicTicks = -1 }), "Namespace or invalid clock accepted.");

@@ -139,7 +139,9 @@ internal static class ExplainedCostScenarios
         var drink = new ShopOffer(5, [new(poetics, 10)], [new(Potion, 1)]); var cheap = Wallet(130, 580, 570); var mixed = Record(130, false, 0, null, (0, Potion, 3, 4), (2, token, 4, 6)); Save(cheap); Save(mixed); var small = Exchange(drink, (poetics, -10, cheap), (Potion, 1, mixed)); foreach (var proven in small) Save(proven.Original(session.Character));
         // An item that taught something.
         var study = Record(140, false, 0, null, (0, Potion, 4, 3)); Save(study); var learned = new ItemLearned(Proof(), Guid.NewGuid(), Potion, study.Id.ToString(), study.ObservedAt, study.MonotonicTicks); Save(learned.Original(session.Character));
-        var honest = swap.Select((proven, i) => proven.Build(three[i], Next())).Concat([small[0].Build(cheap, Next()), small[1].Build(mixed, Next()), learned.Build(study, Next())]).ToArray();
+        // One that showed its cast.
+        var drunk = Record(145, false, 0, null, (0, Potion, 3, 2)); Save(drunk); var shown = new ItemLearned(Proof(), Guid.NewGuid(), Potion, drunk.Id.ToString(), drunk.ObservedAt, drunk.MonotonicTicks) { By = UsedBy.Cast }; Save(shown.Original(session.Character));
+        var honest = swap.Select((proven, i) => proven.Build(three[i], Next())).Concat([small[0].Build(cheap, Next()), small[1].Build(mixed, Next()), learned.Build(study, Next()), shown.Build(drunk, Next())]).ToArray();
         var untold = Wallet(150, 570, 220); Save(untold); var never = new ShopTrade(Proof(), Guid.NewGuid(), plainOffer, 1, [Side(poetics, -350, untold), Side(blade, 1, arm)], poetics, untold.Id.ToString(), untold.ObservedAt, untold.MonotonicTicks);
         var fakes = new[] { never.Build(untold, Next()), With(honest[0], honest[0].Flows[0] with { Quantity = 349 }), With(honest[0], honest[0].Flows[0] with { Kind = FlowKind.Expenditure }), With(honest[0], honest[0].Flows[0] with { Cause = FlowCause.ItemUse }), With(honest[0], honest[0].Flows[0] with { CauseObservation = swap[1].Id.ToString() }),
             With(honest[5], honest[5].Flows[0] with { Cause = FlowCause.ItemDiscard }), With(honest[5], honest[5].Flows[0] with { Confidence = Confidence.Confirmed }), honest[5] with { Id = Next(), ContractVersion = ShopTrade.Version } };
@@ -148,13 +150,14 @@ internal static class ExplainedCostScenarios
         var late = new HistoryRange(start.AddSeconds(119.5), start.AddMinutes(5)); var newest = await reader.ActivitiesAsync(new(late)); LedgerActivity RowOf(CaptureEnvelope q) => newest.Items.Single(row => row.ObservedAt == q.ObservedAt && row.Amounts.Any(a => a.Change is not null && q.Updates.SelectMany(u => u.Values).Any(v => v.Asset == a.Asset && v.After - v.Before == a.Change)));
         check(RowOf(fee) is { Cause: FlowCause.ItemExchange, TradedElsewhere: false } lead && lead.Traded.Select(a => (a.Asset, a.Change)).ToHashSet().SetEquals([(token, (long?)-1), (blade, (long?)1)]) && RowOf(coin) is { TradedElsewhere: true, Traded.IsEmpty: true } && RowOf(arm) is { TradedElsewhere: true }, "The records of one exchange are not one row.");
         check(RowOf(cheap) is { Cause: FlowCause.ItemExchange, TradedElsewhere: false, Traded.IsEmpty: true } && RowOf(mixed) is { TradedElsewhere: false, Traded.IsEmpty: true }, "A record with something else in it was put into the row of an exchange.");
-        check(RowOf(study) is { Cause: FlowCause.ItemUse, TradedElsewhere: false, Traded.IsEmpty: true } && RowOf(untold) is { Cause: FlowCause.Unspecified, Traded.IsEmpty: true }, "A used item is not named, or an exchange that was never proven is shown.");
-        foreach (var (q, count) in new[] { (fee, 3), (arm, 3), (study, 3) }) { var read = await reader.ActivityDetailAsync(RowOf(q).RootCommit, newest.Fence, newest.Dataset, newest.Revision); check(read.Records.Length == count && read.Records.Any(r => r.RecordedEvidence is ShopTrade or ItemLearned) && read.Records.All(r => r.SavedCauses.Length == 1), "The evidence of an exchange or a use cannot be read back."); }
+        check(RowOf(drunk) is { Cause: FlowCause.ItemUse } && RowOf(study) is { Cause: FlowCause.ItemUse, TradedElsewhere: false, Traded.IsEmpty: true } && RowOf(untold) is { Cause: FlowCause.Unspecified, Traded.IsEmpty: true }, "A used item is not named, or an exchange that was never proven is shown.");
+        foreach (var (q, count) in new[] { (fee, 3), (arm, 3), (study, 3), (drunk, 3) }) { var read = await reader.ActivityDetailAsync(RowOf(q).RootCommit, newest.Fence, newest.Dataset, newest.Revision); check(read.Records.Length == count && read.Records.Any(r => r.RecordedEvidence is ShopTrade or ItemLearned) && read.Records.All(r => r.SavedCauses.Length == 1), "The evidence of an exchange or a use cannot be read back."); }
         // A page that ends between the records still shows the whole exchange, and the gil totals stay.
         var narrow = await reader.ActivitiesAsync(new HistoryFilter(late) { Cause = FlowCause.ItemExchange }); check(narrow.Items.Count(row => !row.TradedElsewhere) == 3 && narrow.Items.Single(row => row.Amounts.Any(a => a.Change == -350)).Traded.Length == 2, "The chosen source does not show the whole exchange.");
         var sum = await reader.MoneyFlowAsync(range); check(sum.Income(true) == full.Income(true) && sum.Expense(true) == full.Expense(true) && sum.UnresolvedOut == full.UnresolvedOut, "An exchange changed the gil totals.");
 
         await OpenedAsync();
+        await PaidAsync();
 
         // Items that are opened. What left and what came out of it can be in several records, and at a person seconds apart.
         async Task OpenedAsync()
@@ -195,9 +198,55 @@ internal static class ExplainedCostScenarios
             }
             var after = await reader.MoneyFlowAsync(range); check(after.Income(true) == sum.Income(true) && after.Expense(true) == sum.Expense(true) && after.UnresolvedOut == sum.UnresolvedOut && after.UnresolvedIn == sum.UnresolvedIn, "An opened item changed the gil totals.");
         }
+
+        // The prices of people, and a sold card. A way is gil, a ticket and a card are points.
+        async Task PaidAsync()
+        {
+            var before = await reader.MoneyFlowAsync(range); var points = ServicePrices.Points; var card = new AssetKey(AssetNamespace.Item, 9811); var place = At(CharacterCurrencyProjector.WalletContainer(29));
+            CaptureEnvelope Purse(int s, long? old, long now) => new(session.Character, new(session.Id, CharacterCurrencyProjector.Source, ++wallets), start.AddSeconds(s), Mono(s), "offline-cost/v1", "synthetic", [new(place, 1, old is null, true, [new(points, "Item 29", true, old, now)])],
+                old is null ? [] : [new(place, points, "Item 29", true, FlowKind.Unknown, Math.Abs(now - old.Value), Confidence.Unclassified, true, "synthetic", now < old)]);
+            ServicePayment Paid(CaptureEnvelope q, FlowCause cause, long amount, uint territory = 0) => new(Proof(), Guid.NewGuid(), cause, 1003584, amount, territory, q.Id.ToString(), q.ObservedAt, q.MonotonicTicks);
+            Save(Purse(270, null, 1000)); Save(Record(270, true, 0, null, (3, card, null, 1)));
+            var ferry = Record(271, false, -40, null); var ship = Record(272, false, -120, 132); var ride = Record(273, false, -15, null); var meld = Record(274, false, -2000, null); var ticket = Purse(275, 1000, 990); var match = Purse(276, 990, 970); var sold = Record(280, false, 0, null, (3, card, 1, 0)); var gain = Purse(280, 970, 1470);
+            CaptureEnvelope[] own = [ferry, ship, ride, meld, ticket, match]; ServicePayment[] proofs = [Paid(ferry, FlowCause.PaidTravel, 40), Paid(ship, FlowCause.PaidTravel, 120, 132), Paid(ride, FlowCause.ChocoboPorter, 15), Paid(meld, FlowCause.MeldFee, 2000), Paid(ticket, FlowCause.LotteryTicket, 10), Paid(match, FlowCause.CardMatch, 20)];
+            foreach (var q in own.Concat([sold, gain])) Save(q); foreach (var proof in proofs) Save(proof.Original(session.Character));
+            var sale = new ShopTrade(Proof(), Guid.NewGuid(), ShopOffers.Card(9811, 500)!, 1, [Side(card, -1, sold), Side(points, 500, gain)], card, sold.Id.ToString(), sold.ObservedAt, sold.MonotonicTicks); Save(sale.Original(session.Character));
+            var said = Notice(gain, FlowCause.CurrencyObtained, points, false, 4765, 500, null, 0); Save(said.Original(session.Character));
+            CaptureEnvelope[] good = [.. proofs.Select((proof, i) => proof.Build(own[i], Next())), sale.Build(sold, Next()), said.Build(gain, Next())];
+            var unsaved = Paid(ferry, FlowCause.PaidTravel, 40);
+            CaptureEnvelope[] bad = [unsaved.Build(ferry, Next()), With(good[0], good[0].Flows[0] with { Quantity = 39 }), With(good[0], good[0].Flows[0] with { Cause = FlowCause.ChocoboPorter }), With(good[0], good[0].Flows[0] with { Confidence = Confidence.Confirmed }), With(good[1], good[1].Flows[0] with { Kind = FlowKind.Transfer }), With(good[2], good[2].Flows[0] with { CauseObservation = proofs[0].Id.ToString() }),
+                With(good[4], good[4].Flows[0] with { Domain = At(2000) }), good[4] with { Id = Next(), ContractVersion = ItemNotice.Version }, With(good[6], good[6].Flows[0] with { Cause = FlowCause.ItemExchange }), With(good[6], good[6].Flows[0] with { Kind = FlowKind.Expenditure })];
+            foreach (var value in bad.Concat(good)) Save(value); Save(good[0] with { Id = Next() }); Save(good[6] with { Id = Next() }); await writer.FlushAsync();
+            check(bad.All(value => Verified(path, value) == 0) && good.All(value => Verified(path, value) == 1), "A forged payment or sale was accepted, or an honest one refused: " + string.Join(' ', bad.Concat(good).Select(value => Verified(path, value))));
+            var now = await reader.MoneyFlowAsync(range); long Out(FlowCause cause) => now.Sources.SingleOrDefault(row => row.Cause == cause)?.EstimatedExpense ?? 0;
+            check(now.Expense(true) == before.Expense(true) + 2175 && now.Income(true) == before.Income(true) && now.UnresolvedOut == before.UnresolvedOut && Out(FlowCause.PaidTravel) == 160 && Out(FlowCause.ChocoboPorter) == 15 && Out(FlowCause.MeldFee) == 2000 && Out(FlowCause.CardSale) == 0 && Out(FlowCause.LotteryTicket) == 0, "The prices of people are not in the expenses, or points are: " + now);
+            var rows = await reader.ActivitiesAsync(new(new(start.AddSeconds(270.5), start.AddMinutes(5)))); LedgerActivity Row(CaptureEnvelope q) => rows.Items.Single(row => row.ObservedAt == q.ObservedAt && row.Amounts.Any(a => a.Change is not null && q.Updates[0].Values[0].Asset == a.Asset));
+            check(Row(sold) is { Cause: FlowCause.CardSale, TradedElsewhere: false, FlowKind: FlowKind.Conversion, Traded: [{ Change: 500 } received] } && received.Asset == points && Row(gain) is { TradedElsewhere: true, TradedAs: FlowCause.CardSale }, "A sold card and its points are not one row.");
+            for (var i = 0; i < own.Length; i++)
+            {
+                check(Row(own[i]) is { HasGap: false, FlowKind: FlowKind.Expenditure, TradedElsewhere: false } row && row.Cause == proofs[i].Cause, "A payment has another source: " + proofs[i].Cause);
+                check((await reader.ActivitiesAsync(new HistoryFilter(range) { Cause = proofs[i].Cause })).Items.Any(found => found.RootCommit == Row(own[i]).RootCommit) && (await reader.ActivityDetailAsync(Row(own[i]).RootCommit, rows.Fence, rows.Dataset, rows.Revision)).Records.Any(r => r.RecordedEvidence is ServicePayment), "A payment cannot be chosen or read back: " + proofs[i].Cause);
+            }
+            // The two lotteries, and points for gil. Seconds 281 to 285 of the same wallets.
+            before = now; var weekly = Purse(281, 1470, 1370); var daily = Purse(282, 1370, 1489); var jackpot = Purse(283, 1489, 2489); var spent = Record(285, false, -5000, null); var arrived = Purse(285, 2489, 2989);
+            ItemNotice Lot(CaptureEnvelope q, FlowCause cause, uint id, long count, uint person) => Notice(q, cause, points, person == 0, id, count, null, 0) with { Person = person };
+            ItemNotice[] lots = [Lot(weekly, FlowCause.WeeklyLottery, ItemNotice.WeeklyTicket, 100, 0), Lot(daily, FlowCause.LotteryTicket, 4765, 119, 1010445), Lot(jackpot, FlowCause.WeeklyLottery, 11598, 1000, 1010451)]; CaptureEnvelope[] drawn = [weekly, daily, jackpot];
+            foreach (var q in drawn.Concat([spent, arrived])) Save(q); foreach (var lot in lots) Save(lot.Original(session.Character));
+            var swap = new ShopTrade(Proof(), Guid.NewGuid(), new(ShopOffers.PointCounter, [new(ServicePrices.Gil, 5000)], [new(points, 500)]), 1, [Side(ServicePrices.Gil, -5000, spent), Side(points, 500, arrived)], ServicePrices.Gil, spent.Id.ToString(), spent.ObservedAt, spent.MonotonicTicks); Save(swap.Original(session.Character));
+            var heard = Notice(arrived, FlowCause.CurrencyObtained, points, false, 4765, 500, null, 0); Save(heard.Original(session.Character));
+            CaptureEnvelope[] right = [.. lots.Select((lot, i) => lot.Build(drawn[i], Next())), swap.Build(spent, Next()), heard.Build(arrived, Next())];
+            CaptureEnvelope[] wrong = [With(right[0], right[0].Flows[0] with { Cause = FlowCause.LotteryTicket }), With(right[1], right[1].Flows[0] with { Cause = FlowCause.CurrencyObtained }), With(right[1], right[1].Flows[0] with { Quantity = 120 }), With(right[2], right[2].Flows[0] with { Confidence = Confidence.Confirmed }), With(right[3], right[3].Flows[0] with { Kind = FlowKind.Conversion }), With(right[3], right[3].Flows[0] with { Cause = FlowCause.ItemExchange })];
+            foreach (var value in wrong.Concat(right)) Save(value); await writer.FlushAsync(); check(wrong.All(value => Verified(path, value) == 0) && right.All(value => Verified(path, value) == 1), "A forged lottery or exchange was accepted, or an honest one refused: " + string.Join(' ', wrong.Concat(right).Select(value => Verified(path, value))));
+            now = await reader.MoneyFlowAsync(range); check(now.Expense(true) == before.Expense(true) + 5000 && now.Income(true) == before.Income(true) && now.UnresolvedOut == before.UnresolvedOut && Out(FlowCause.PointExchange) == 5000 && Out(FlowCause.WeeklyLottery) == 0, "Gil for points is not an expense, or a lottery is: " + now);
+            rows = await reader.ActivitiesAsync(new(new(start.AddSeconds(270.5), start.AddMinutes(5))));
+            check(Row(spent) is { Cause: FlowCause.PointExchange, FlowKind: FlowKind.Expenditure, TradedElsewhere: false, Traded: [{ Change: 500 } bought] } && bought.Asset == points && Row(arrived) is { TradedElsewhere: true, TradedAs: FlowCause.PointExchange }, "Gil and its points are not one row.");
+            check(Row(weekly) is { Cause: FlowCause.WeeklyLottery, FlowKind: FlowKind.Expenditure } && Row(daily) is { Cause: FlowCause.LotteryTicket, FlowKind: FlowKind.Acquisition } && Row(jackpot) is { Cause: FlowCause.WeeklyLottery, FlowKind: FlowKind.Acquisition }, "A lottery has another source.");
+            check((await reader.ActivitiesAsync(new HistoryFilter(range) { Cause = FlowCause.LotteryTicket })).Items.Length == 2 && (await reader.ActivitiesAsync(new HistoryFilter(range) { Cause = FlowCause.WeeklyLottery })).Items.Length == 2 && (await reader.ActivityDetailAsync(Row(daily).RootCommit, rows.Fence, rows.Dataset, rows.Revision)).Records.Any(r => r.RecordedEvidence is ItemNotice { Person: 1010445 }), "A ticket and its prize cannot be chosen together, or not read back.");
+        }
     }
 
-    private static readonly ShopOffer plainOffer = new(7, [new(new(AssetNamespace.Item, 28), 350)], [new(new(AssetNamespace.Item, 1602), 1)]);
+    private static readonly ShopOffer plainOffer
+ = new(7, [new(new(AssetNamespace.Item, 28), 350)], [new(new(AssetNamespace.Item, 1602), 1)]);
 
     private static long Verified(string path, CaptureEnvelope value)
     {

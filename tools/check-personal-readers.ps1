@@ -54,6 +54,8 @@ $ledgerSdkRows = foreach ($ledgerRuntime in @('XIVLauncherKR','XIVLauncher')) {
         Require ((($ledgerBozja.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'State','StateInitialized' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'State BozjaState,StateInitialized Boolean' -and (($ledgerBozjaState.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'CurrentExperience','NeededExperience' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'CurrentExperience UInt32,NeededExperience UInt32') 'The Bozja state changed.'
         $ledgerLost = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.UI.Agent.MycItem'); $ledgerLostBox = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMycItemBox')
         Require ((($ledgerLost.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'ActionId','Count' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'ActionId Int32,Count Int32' -and @($ledgerLostBox.Fields | Where-Object { $_.IsPublic -and $_.Name -eq 'ItemBoxData' -and $_.FieldType.Name -eq 'MycItemBoxData*' }).Count -eq 1) 'The lists of the lost actions changed.'
+        $ledgerActions = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.ActionManager'); $ledgerTimer = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.RecastDetail')
+        Require ((($ledgerActions.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'CastActionType','CastActionId','CastTimeElapsed','CastTimeTotal' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'CastActionType ActionType,CastActionId UInt32,CastTimeElapsed Single,CastTimeTotal Single' -and (($ledgerTimer.Fields | Where-Object { $_.IsPublic -and $_.Name -in 'IsActive','Elapsed','Total' } | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'IsActive Boolean,Elapsed Single,Total Single' -and (($ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.ActionType').Fields | Where-Object Name -eq 'Item').Constant -eq 2)) 'The cast or the timer of an item changed.'
         $ledgerEnemy = $ledgerAssembly.MainModule.GetType('FFXIVClientStructs.FFXIV.Client.Game.Character.BattleChara')
         Require ((($ledgerEnemy.Fields | Where-Object IsPublic | Where-Object Name -in 'CombatTagType','CombatTaggerId' | ForEach-Object { $_.Name + ' ' + $_.FieldType.Name }) -join ',') -eq 'CombatTagType Byte,CombatTaggerId GameObjectId') 'Who fought an enemy is read in another way.'
         $ledgerLoaded = $ledgerCabinet.Methods | Where-Object Name -eq 'IsCabinetLoaded'
@@ -64,7 +66,7 @@ $ledgerSdkRows = foreach ($ledgerRuntime in @('XIVLauncherKR','XIVLauncher')) {
 }
 $ledgerPlugin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly([IO.Path]::GetFullPath($PluginPath))
 try {
-    $ledgerReaders = foreach ($ledgerName in @('CharacterCabinetReader','CharacterDresserReader','RetainerHoldingsReader','MarketPurchaseReader','RepairListReader','CofferReader','SaddlebagReader','EnemyReader','WalletReader','BozjaReader')) {
+    $ledgerReaders = foreach ($ledgerName in @('CharacterCabinetReader','CharacterDresserReader','RetainerHoldingsReader','MarketPurchaseReader','RepairListReader','CofferReader','SaddlebagReader','EnemyReader','WalletReader','BozjaReader','ItemUseReader')) {
         $ledgerType = $ledgerPlugin.MainModule.GetType("DuckbillLedger.Plugin.Capture.$ledgerName")
         Require ($null -ne $ledgerType) "Missing personal reader $ledgerName"
         Require (@($ledgerType.Fields | Where-Object { $_.FieldType.IsPointer -or $_.FieldType.FullName -match 'FFXIVClientStructs|Dalamud\.' -and $_.FieldType.FullName -ne 'Dalamud.Plugin.Services.IGameGui' }).Count -eq 0) "Native/SDK state retained on $ledgerName"
@@ -100,6 +102,10 @@ try {
             'FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.PublicContentOccultCrescent::GetInstance',
             'FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.PublicContentOccultCrescent::GetMKDData',
             'FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.OccultCrescentMKDData::get_CurrencyItemIds'
+        ) } elseif ($ledgerName -eq 'ItemUseReader') { @(
+            'FFXIVClientStructs.FFXIV.Client.Game.ActionManager::Instance',
+            'FFXIVClientStructs.FFXIV.Client.Game.ActionManager::GetRecastGroup',
+            'FFXIVClientStructs.FFXIV.Client.Game.ActionManager::GetRecastGroupDetail'
         ) } elseif ($ledgerName -eq 'EnemyReader') { @(
         ) } elseif ($ledgerName -eq 'RepairListReader') { @(
             'FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentRepair::Instance',

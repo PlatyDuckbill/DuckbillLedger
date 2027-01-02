@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
     private string nameSearch = "";
     private string? shownSearch;
     private ImmutableArray<LedgerActivity> recordLinesOf;
-    private bool recordLinesAll;
+    private bool recordLinesAll, recordLinesHide;
     private List<RecordLine> recordLines = [];
 
     private void DrawHistoryPage(LedgerBrowserState s)
@@ -134,6 +134,13 @@ internal sealed partial class MainWindow
             if (Choice(T(TextKey.RecordsLargest), "RecordsLargest", s.Filter.Largest, first: true)) ShowRecords(next => { recordsScroll = 0; toTop = true; return next.Filter with { Largest = !next.Filter.Largest }; });
             if (ImGui.IsItemHovered()) ImGui.SetTooltip(string.Format(CultureInfo.CurrentCulture, T(TextKey.RecordsLargestNotice), 200));
         }
+        if (CanHideMoves(s.Filter))
+        {
+            PlaceNext(Wide(T(TextKey.RecordsHideMoves)) + ImGui.GetStyle().FramePadding.X * 2);
+            if (Choice(T(TextKey.RecordsHideMoves), "RecordsHideMoves", preferences.HideMoves, first: true))
+                homeRequest = _ => { SavePreferences(preferences with { HideMoves = !preferences.HideMoves }); selectedActivity = 0; recordsScroll = 0; toTop = true; };
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(T(TextKey.RecordsHideMovesNotice));
+        }
         if (preferences.ShowOriginals)
         {
             PlaceNext(Wide(T(TextKey.RecordsAdvanced)) + ImGui.GetStyle().FramePadding.X * 2);
@@ -170,6 +177,7 @@ internal sealed partial class MainWindow
         else if (kind is not RecordKind.All) active.Add(kind switch { RecordKind.Gil => T(TextKey.RecordKindGil), RecordKind.Income => T(TextKey.HomeIncome), RecordKind.Expense => T(TextKey.HomeExpense), RecordKind.Unknown => T(TextKey.HomeUnknownSource), _ => string.Join(" · ", FilterConditions(s)) });
         if (s.Filter.Named is { } named && kind is not null) active.Add(named.Text);
         if (s.Filter.Largest) active.Add(T(TextKey.RecordsLargest));
+        if (preferences.HideMoves && CanHideMoves(s.Filter)) active.Add(T(TextKey.RecordsHideMoves));
         var name = active.Count == 0 || openConditions ? T(TextKey.RecordConditions) : string.Join(" · ", active);
         name = Fit(name, ImGui.GetWindowContentRegionMax().X - ImGui.GetWindowContentRegionMin().X - ImGui.GetStyle().FramePadding.X * 2);
         PlaceNext(Wide(name) + ImGui.GetStyle().FramePadding.X * 2);
@@ -239,14 +247,17 @@ internal sealed partial class MainWindow
     // Starting quantities, unchanged checks and moves between own places are not a gain or a loss. A condition that asks for them shows them.
     private static bool ShowsEverything(HistoryFilter filter) => KindOf(filter) is null && !SimpleSource(filter) && filter is not { MoneyScope: null, StatisticsFlow: null, QuantityRecordsOnly: false, GapsOnly: false, Confidence: null };
 
+    /// <summary>Moves are only among all changes and all changes of gil. Someone who looks for one item wants to know where it went.</summary>
+    private static bool CanHideMoves(HistoryFilter filter) => KindOf(filter) is RecordKind.All or RecordKind.Gil && !OneItem(filter);
+
     private List<RecordLine> RecordLines(LedgerBrowserState s)
     {
-        var all = ShowsEverything(s.Filter);
-        if (recordLinesOf == s.Activities && recordLinesAll == all && !findSelected) return recordLines;
+        var all = ShowsEverything(s.Filter); var hide = preferences.HideMoves && CanHideMoves(s.Filter);
+        if (recordLinesOf == s.Activities && recordLinesAll == all && recordLinesHide == hide && !findSelected) return recordLines;
         var lines = new List<RecordLine>(s.Activities.Length + 32); var day = DateTime.MinValue;
         // A record that is looked for from another page must not stay hidden in its closed duty.
         if (findSelected && selectedActivity != 0 && s.Activities.FirstOrDefault(row => row.RootCommit == selectedActivity) is { } wanted && RunOf(wanted) is { } closed) openRuns.Add(closed);
-        foreach (var (row, run) in Folded(s, all ? s.Activities : [.. s.Activities.Where(row => Listable(row, s.Filter))]))
+        foreach (var (row, run) in Repeated(s, Folded(s, all ? s.Activities : [.. s.Activities.Where(row => Listable(row, s.Filter) && (!hide || !Moved(row) || row.RootCommit == selectedActivity))])))
         {
             var date = Local(row.ObservedAt).Date;
             // Sorted by amount, every row carries its own date.
@@ -258,9 +269,10 @@ internal sealed partial class MainWindow
             }
             if (run is null) { Add(row, false); continue; }
             lines.Add(new(row, date, run));
-            if (openRuns.Contains(KeyOf(run))) foreach (var member in run.Rows) Add(member, true);
+            if (findSelected && run.Same is not null && run.Rows.Any(one => one.RootCommit == selectedActivity)) openRepeats.Add(selectedActivity);
+            if (Opened(run)) foreach (var member in run.Rows) Add(member, true);
         }
-        recordLinesOf = s.Activities; recordLinesAll = all;
+        recordLinesOf = s.Activities; recordLinesAll = all; recordLinesHide = hide;
         return recordLines = lines;
     }
 
@@ -293,7 +305,8 @@ internal sealed partial class MainWindow
         line.Only is { } only ? ItemName(row, only) : StayName(s, row, line.Inside) is { Length: > 0 } duty ? duty : RecordName(row);
 
     /// <summary>Where a record was made. A stay in a duty has that name already, and its records are inside it.</summary>
-    private string LinePlace(LedgerBrowserState s, RecordLine line) => line.Row is not { } row || line.Run is not null || line.Inside || StayName(s, row, false).Length > 0 ? "" : places.Display(row.Place);
+    private string LinePlace(LedgerBrowserState s, RecordLine line) => line.Row is not { } row ? "" : line.Run is { } run ? run.Same is not null && run.Rows.Select(one => places.Display(one.Place)).Distinct().Take(2).ToArray() is [var only] ? only : "" :
+        line.Inside && RunOf(row) is not null || StayName(s, row, false).Length > 0 ? "" : places.Display(row.Place);
 
     // A name is as wide as the longest that has items after it, but never so wide that the items lose their place.
     private LineColumns Columns(LedgerBrowserState s, IReadOnlyCollection<RecordLine> lines, float width, float lead, float time)
@@ -378,13 +391,13 @@ internal sealed partial class MainWindow
             if (s.ActivityHistoryOffset > 0 && Button(TextKey.RecordsNewest, "RecordsNewest") && !s.Busy) { ImGui.SetScrollY(0); browser.FirstHistoryPage(false); return; }
             if (findSelected && !s.Busy)
             {
-                var place = lines.FindIndex(line => findRun is { } run ? line.Run is { } shown && KeyOf(shown) == run : line.Run is null && line.Row?.RootCommit == selectedActivity); findSelected = false; findRun = null;
+                var place = lines.FindIndex(line => findRun is { } run ? line.Run is { Same: null } shown && KeyOf(shown) == run : line.Run is null && line.Row?.RootCommit == selectedActivity); findSelected = false; findRun = null;
                 if (place >= 0) ImGui.SetScrollY(Math.Max(0, ImGui.GetCursorPosY() + (place + .5f) * step - size.Y / 2));
             }
             if (lines.Count == 0 && s.ActivitiesPage!.Next is null)
             {
                 ImGui.Dummy(new(1, f * .5f)); ImGui.PushStyleColor(ImGuiCol.Text, LedgerColors.Muted);
-                ViewParagraph(s.Filter.Named is { Count: 0 } named ? string.Format(CultureInfo.CurrentCulture, T(TextKey.RecordNoName), named.Text) : T(TextKey.RecordNone));
+                ViewParagraph(s.Filter.Named is { Count: 0 } named ? string.Format(CultureInfo.CurrentCulture, T(TextKey.RecordNoName), named.Text) : T(recordLinesHide && s.Activities.Any(row => Listable(row, s.Filter)) ? TextKey.RecordsOnlyMoves : TextKey.RecordNone));
                 ImGui.PopStyleColor(); return;
             }
             var clipper = ImGui.ImGuiListClipper();
@@ -418,10 +431,10 @@ internal sealed partial class MainWindow
         var time = Local(row.ObservedAt).ToString(Compact ? "HH:mm" : "HH:mm:ss", CultureInfo.InvariantCulture); var start = at + new Vector2(f * .6f + columns.Lead, (size.Y - f) / 2); var width = size.X - f * 1.2f - columns.Lead;
         if (line.Run is { } run)
         {
-            var key = KeyOf(run); var open = openRuns.Contains(key);
-            if (HomeArea($"Duty{key.Duty}_{key.Entered}", at, size)) homeRequest = _ => { if (!openRuns.Remove(key)) openRuns.Add(key); recordLinesOf = default; };
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip(RunName(run) + "\n" + T(open ? TextKey.DutyRunClose : TextKey.DutyRunOpen));
-            DrawRun(s, run, open, start, width, time, columns); EndPanel(at, size); return;
+            var open = Opened(run); var shared = LinePlace(s, line);
+            if (HomeArea(run.Same is null ? $"Duty{KeyOf(run).Duty}_{KeyOf(run).Entered}" : "Repeat" + row.RootCommit, at, size)) homeRequest = _ => { Toggle(run); recordLinesOf = default; };
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(RunName(run) + (shared.Length > 0 && columns.Place == 0 ? "\n" + T(TextKey.RecordPlace) + ": " + shared : "") + "\n" + T(open ? TextKey.DutyRunClose : run.Same is null ? TextKey.DutyRunOpen : TextKey.RecordRepeatOpen));
+            DrawRun(s, run, open, start, width, time, columns, shared); EndPanel(at, size); return;
         }
         var selected = row.RootCommit == selectedActivity;
         if (selected) { draw.AddRectFilled(at, at + size, ImGui.GetColorU32(ImGuiCol.Header), 2); draw.AddRectFilled(at, at + new Vector2(3, size.Y), Paint(LedgerColors.Accent), 1); }
@@ -564,9 +577,13 @@ internal sealed partial class MainWindow
             if (UnknownGil(row)) DetailNote(root?.Flows.Any(flow => flow.Evidence.EndsWith(CharacterInventoryProjector.CrossingEvidence, StringComparison.Ordinal)) == true ? TextKey.RecordCrossing : TextKey.HomeUnknownNotice);
             else if (OwnMove(row)) DetailNote(TextKey.RetainerMoveNote);
             else if (row.BoughtArrival) DetailNote(TextKey.MarketItemNote);
-            else if (row.TradedElsewhere) DetailNote(row.TradedAs == FlowCause.ItemExchange ? TextKey.TradeItemNote : TextKey.OpenedItemNote);
+            else if (row.TradedElsewhere) DetailNote(row.TradedAs == FlowCause.CardSale ? TextKey.CardPointsNote : row.TradedAs == FlowCause.PointExchange ? TextKey.PointArrivalNote : row.TradedAs == FlowCause.ItemExchange ? TextKey.TradeItemNote : TextKey.OpenedItemNote);
             else if (Opened(row) is { } way) DetailNote(way == FlowCause.ItemOpened ? TextKey.OpenedNote : way == FlowCause.ItemAppraised ? TextKey.AppraisedNote : TextKey.MapNote);
-            else if (evidence.Records.Any(record => record.RecordedEvidence is ShopTrade)) DetailNote(TextKey.TradeNote);
+            else if (evidence.Records.Any(record => record.RecordedEvidence is ShopTrade)) DetailNote(row.Causes.Contains(FlowCause.CardSale) ? TextKey.CardSaleNote : row.Causes.Contains(FlowCause.PointExchange) ? TextKey.PointExchangeNote : TextKey.TradeNote);
+            else if (evidence.Records.Any(record => record.RecordedEvidence is ItemNotice { Person: > 0 })) DetailNote(TextKey.PrizeNote);
+            else if (evidence.Records.Any(record => record.RecordedEvidence is ItemNotice { Cause: FlowCause.WeeklyLottery })) DetailNote(TextKey.WeeklyNote);
+            else if (evidence.Records.Any(record => record.RecordedEvidence is ServicePayment)) DetailNote(row.Cause == FlowCause.LotteryTicket ? TextKey.LotteryNote : TextKey.ServiceNote);
+            else if (evidence.Records.Any(record => record.RecordedEvidence is ItemLearned { By: not UsedBy.Learned })) DetailNote(TextKey.UsedNote);
             else if (evidence.Records.Any(record => record.RecordedEvidence is ItemLearned)) DetailNote(TextKey.LearnedNote);
             else if (row.Storage is not null) DetailNote(TextKey.StorageNote);
             else if (row.Causes.Contains(FlowCause.DutyLoot)) DetailNote(row.Place is { Duty: > 0 } ? TextKey.DutyLootNote : TextKey.FieldLootNote);

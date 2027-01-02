@@ -106,6 +106,7 @@ Check(measurements.Copy().TotalFrames == 0 && measurements.Copy().RunMaxOwnFrame
 
 InventoryChecks.Run(Check);
 MoneyPeriodChecks.Run(Check);
+LoginTimeChecks.Run(Check);
 MoneySourceChecks.Run(Check);
 RetainerEvidenceChecks.Run(Check);
 RetainerBookChecks.Run(Check);
@@ -121,6 +122,7 @@ KeptCurrencyChecks.Run(Check);
 BozjaChecks.Run(Check); RehearsalChecks.Run(Check);
 RecordingRetryChecks.Run(Check);
 ShopTradeChecks.Run(Check);
+ServicePaymentChecks.Run(Check);
 ItemOpenedChecks.Run(Check);
 MarketChecks.Run(Check);
 Console.WriteLine($"PASS: {passed} offline checks (capture/report bounds, timing, owner/session isolation, retainer switch/reopen, zero balances, reconciliation, receipt-bound transfer matching).");

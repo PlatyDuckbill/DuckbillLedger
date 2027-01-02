@@ -13,7 +13,7 @@ public sealed record MoneyComparisonPeriods(HistoryRange Current, HistoryRange P
     public static MoneyComparisonPeriods? From(HistoryRange current, MoneyPeriodPreset? preset, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(zone);
-        if (!current.IsValid || preset == MoneyPeriodPreset.AllTime || preset is { } value && !Enum.IsDefined(value)) return null;
+        if (!current.IsValid || preset is MoneyPeriodPreset.AllTime or MoneyPeriodPreset.ThisSession || preset is { } value && !Enum.IsDefined(value)) return null;
         var first = TimeZoneInfo.ConvertTime(current.FromUtc, zone).Date;
         var cutoff = TimeZoneInfo.ConvertTime(current.ToUtc, zone).DateTime;
         try

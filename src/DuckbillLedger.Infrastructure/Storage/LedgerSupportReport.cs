@@ -67,10 +67,11 @@ public static class LedgerSupportReport
         Line($"Moves RetainerChanges={found.Moves.RetainerChanges} RetainerItems={found.Moves.RetainerItems} SaddlebagChanges={found.Moves.SaddlebagChanges} SaddlebagItems={found.Moves.SaddlebagItems}");
         Line($"Currencies Messages={found.Currencies.Messages} Explained={found.Currencies.Explained}");
         Line($"Quests Completed={found.Quests.Completed} Named={found.Quests.Named}");
-        Line($"Trades Offers={found.Trades.Offers} Found={found.Trades.Found} Learned={found.Trades.Learned}");
+        Line($"Trades Offers={found.Trades.Offers} Found={found.Trades.Found} Learned={found.Trades.Learned} Uses={found.Uses.Left}/{found.Uses.Found}");
         Line($"Opened Known={found.Opened.Known} Left={found.Opened.Left} Found={found.Opened.Found}");
         Line($"Kept Known={found.Kept.Known} Seen={found.Kept.Seen} Recorded={found.Kept.Recorded} Held={found.Kept.Held}");
         if (found.Restarts > 0) Line($"RecordingRestarts={found.Restarts}");
+        Line($"Services People={found.Services.People} Payments={found.Services.Payments} Found={found.Services.Found}");
         Line($"KeptFrom Stored={found.KeptFrom.Stored} Counted={found.KeptFrom.Counted} Shown={found.KeptFrom.Shown} Differ={found.KeptFrom.Differ} Cosmic={found.KeptFrom.Cosmic} Crescent={found.KeptFrom.Crescent}");
         Line($"Field Coffers={found.Field.Coffers} Kills={found.Field.Kills} Items={found.Field.Items}");
         if (!string.IsNullOrEmpty(found.RepairSteps)) Line($"RepairSteps={(found.RepairSteps.Length <= 1600 ? found.RepairSteps : found.RepairSteps[^1600..])}");
