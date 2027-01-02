@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Dalamud.Bindings.ImGui;
 using DuckbillLedger.Core.Ledger;
 using DuckbillLedger.Infrastructure.Storage;
@@ -17,8 +18,12 @@ internal sealed partial class MainWindow
 
     private static bool TradedBoth(LedgerActivity row) => row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && row.Causes.All(cause => cause is FlowCause.ItemHandedOver or FlowCause.Received);
 
-    private static FlowCause? TogetherCause(LedgerActivity row) => row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && row.Causes.Where(cause => cause != FlowCause.ItemObtained).ToArray() is
-        [FlowCause.QuestGil or FlowCause.GilObtained or FlowCause.DutyGil or FlowCause.ItemExchange] and var others ? others[0] : null;
+    private static FlowCause? TogetherCause(LedgerActivity row) => row.Causes is { IsDefaultOrEmpty: false, Length: > 1 } && BesideItems(row) is
+        [FlowCause.QuestGil or FlowCause.GilObtained or FlowCause.DutyGil or FlowCause.RouletteBonus or FlowCause.AdventurerBonus or FlowCause.FirstTimeBonus or FlowCause.ServerBonus or FlowCause.ItemExchange] and var others ? others[0] : null;
+
+    private static bool Received(FlowCause cause) => cause is FlowCause.ItemObtained or FlowCause.DutyLoot or FlowCause.DutyFinish or FlowCause.EnemyDrop;
+    /// <summary>What is left when the items that came at the same moment are put aside.</summary>
+    private static ImmutableArray<FlowCause> BesideItems(LedgerActivity row) => row.Causes.IsDefaultOrEmpty ? [] : [.. row.Causes.Where(cause => !Received(cause))];
 
     private string ActivityKind(LedgerActivity row)
     {

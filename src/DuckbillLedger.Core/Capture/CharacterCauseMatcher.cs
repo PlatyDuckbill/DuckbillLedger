@@ -131,11 +131,14 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
             var candidates = pairs.Where(p => p.Q.Id == q.Id).Select(p => p.L).ToArray();
             if (bonusSets.TryGetValue(q.Id, out var bonuses))
             {
-                if (candidates.Length == 0 && bonuses.All(log => !log.Blocked))
+                // The reward of a duty can arrive with its gil in one read. An item says nothing about gil, so both keep their own notifications.
+                // The gil comes first: the writer proves it again with the items still beside it.
+                if ((candidates.Length == 0 || ItemsBeside(candidates)) && bonuses.All(log => !log.Blocked))
                 {
                     results.Add(MoneyBonusSet.Build(q, bonuses.Select(log => log.Value).ToArray(), new(session.Id, CauseLogContracts.FlowSource, ++sequence)));
                     matched++;
                     foreach (var log in bonuses) logs.Remove(log);
+                    foreach (var item in candidates) { results.Add(Build(q, item.Value, independent: true)); matched++; logs.Remove(item); }
                 }
                 else { ambiguous++; foreach (var log in bonuses.Concat(candidates)) log.Blocked = true; }
                 quantities.Remove(q);
@@ -184,11 +187,15 @@ public sealed class CharacterCauseMatcher(long ticksPerSecond)
         moves.RemoveAll(m => now >= m.Value.MonotonicTicks && (now - m.Value.MonotonicTicks) / (double)frequency > 3);
     }
 
+    private static bool ItemsBeside(PendingLog[] candidates) => candidates.All(candidate => !candidate.Blocked && !MoneyBonusSet.TouchesGil(candidate.Value) && CauseLogContracts.Cause(candidate.Value.LogId) == FlowCause.ItemObtained) &&
+        candidates.Select(candidate => candidate.Value.Asset).Distinct().Count() == candidates.Length;
+
     // Different items that were received together, also with gil, have a notification each. So have the things that two players gave each other.
     private static bool IndependentItems(PendingLog[] candidates) => candidates.Length > 1 && candidates.All(candidate => !candidate.Blocked) &&
         (candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is
             FlowCause.DesynthesisInput or FlowCause.ReductionInput or FlowCause.DesynthesisResult or FlowCause.ReductionResult) ||
-            candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is FlowCause.ItemObtained or FlowCause.GilObtained) ||
+            candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is FlowCause.ItemObtained or FlowCause.GilObtained or FlowCause.ServerBonus or
+                FlowCause.RouletteBonus or FlowCause.AdventurerBonus or FlowCause.FirstTimeBonus) ||
             candidates.All(candidate => CauseLogContracts.Cause(candidate.Value.LogId) is FlowCause.ItemHandedOver or FlowCause.Received)) &&
         candidates.Select(candidate => candidate.Value.Asset).Distinct().Count() == candidates.Length;
 

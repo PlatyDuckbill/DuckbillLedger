@@ -243,6 +243,13 @@ if (args.Length == 1 && args[0] == "--money-periods")
     Console.WriteLine($"Money period checks: {passed}; artifacts: {root}");
     return;
 }
+if (args.Length == 1 && args[0] == "--duty-reward")
+{
+    await DutyRewardScenarios.RunAsync(root, Check);
+    Console.WriteLine($"Duty reward checks: {passed}; artifacts: {root}");
+    return;
+}
+
 if (args.Length == 1 && args[0] == "--money-glance")
 {
     await MoneyGlanceScenarios.RunAsync(root, Check);
@@ -517,6 +524,7 @@ if (args.Length == 1 && args[0] == "--historical-balances")
     ("OriginalLookupScenarios", () => OriginalLookupScenarios.RunAsync(root, Check)),
     ("MoneyBonusSetScenarios", () => MoneyBonusSetScenarios.RunAsync(root, Check)),
     ("DutyIncomeScenarios", () => DutyIncomeScenarios.RunAsync(root, Check)),
+    ("DutyRewardScenarios", () => DutyRewardScenarios.RunAsync(root, Check)),
     ("MoneyGroupScenarios", () => MoneyGroupScenarios.RunAsync(root, Check)),
     ("HistoryConditionScenarios", () => HistoryConditionScenarios.RunAsync(root, Check)),
     ("MoneyIndexScenarios", () => MoneyIndexScenarios.RunAsync(root, Check)),

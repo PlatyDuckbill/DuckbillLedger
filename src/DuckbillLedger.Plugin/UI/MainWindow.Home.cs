@@ -509,7 +509,8 @@ internal sealed partial class MainWindow
 
     private string HomeKind(LedgerActivity row, bool gil)
     {
-        if (row.Cause == FlowCause.Unspecified && !row.Causes.IsDefaultOrEmpty && MoneySourceGroups.Of(row.Causes) == MoneySourceGroup.Duty) return T(TextKey.DutyIncome);
+        if (gil && OnlyItemsKnown(row)) return T(TextKey.HomeUnknownSource);
+        if (row.Cause == FlowCause.Unspecified && BesideItems(row) is { Length: > 1 } gains && MoneySourceGroups.Of(gains) == MoneySourceGroup.Duty) return T(TextKey.DutyIncome);
         return row.Cause == FlowCause.Unspecified && (row.Causes.IsDefaultOrEmpty || row.Causes.Length == 1) && gil ? T(TextKey.HomeUnknownSource) : ActivityKind(row);
     }
 

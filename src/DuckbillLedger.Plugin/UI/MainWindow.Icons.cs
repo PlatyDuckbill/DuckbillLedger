@@ -62,10 +62,11 @@ internal sealed partial class MainWindow
         if (row.BoughtArrival) return LedgerSymbols.Of(FlowCause.MarketPurchase);
         if (row.UnresolvedAmount is not null) return LedgerSymbols.Unknown;
         if (row.SelectedMoney is { Cause: not FlowCause.Unspecified } money) return LedgerSymbols.Of(money.Cause, money.Group);
+        if (OnlyItemsKnown(row)) return LedgerSymbols.Unknown;
         if (row.Cause != FlowCause.Unspecified) return LedgerSymbols.Of(row.Cause);
         if (!row.Causes.IsDefaultOrEmpty)
         {
-            if (MoneySourceGroups.Of(row.Causes) == MoneySourceGroup.Duty) return LedgerSymbols.Duty;
+            if (MoneySourceGroups.Of(BesideItems(row)) == MoneySourceGroup.Duty) return LedgerSymbols.Duty;
             if (TradedBoth(row)) return LedgerSymbols.Of(FlowCause.Received);
             if (TogetherCause(row) is { } main) return LedgerSymbols.Of(main);
             if (row.Causes.Length > 1) return (Symbol.Many, LedgerColors.Muted);

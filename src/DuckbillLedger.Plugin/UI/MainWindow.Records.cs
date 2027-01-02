@@ -469,7 +469,10 @@ internal sealed partial class MainWindow
     /// <summary>The gil that this row stands for: the pressed part of it, or the whole change.</summary>
     private static long? ShownGil(LedgerActivity row) => row.SelectedMoney is { } money ? money.Income(true) - money.Expense(true) :
         row.UnresolvedAmount is { } unknown ? unknown.Increase - unknown.Decrease : GilChange(row);
-    private static bool UnknownGil(LedgerActivity row) => row.UnresolvedAmount is not null || row.SelectedMoney is null && GilChange(row) is not (null or 0) && row.Cause == FlowCause.Unspecified && (row.Causes.IsDefaultOrEmpty || row.Causes.Length == 1);
+    private static bool UnknownGil(LedgerActivity row) => row.UnresolvedAmount is not null || row.SelectedMoney is null && GilChange(row) is not (null or 0) &&
+        (row.Cause == FlowCause.Unspecified && (row.Causes.IsDefaultOrEmpty || row.Causes.Length == 1) || OnlyItemsKnown(row));
+    /// <summary>The name of an item that came with gil says nothing about the gil.</summary>
+    private static bool OnlyItemsKnown(LedgerActivity row) => !row.Causes.IsDefaultOrEmpty && row.Causes.All(Received) && GilChange(row) is not (null or 0);
 
     /// <summary>Gil between the character and its own retainers. It is shown, but it is not a gain or a loss.</summary>
     private static bool OwnMove(LedgerActivity row) => row.Cause == FlowCause.RetainerTransfer;

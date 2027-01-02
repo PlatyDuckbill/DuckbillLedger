@@ -1,5 +1,25 @@
 [
   {
+    "Version": "0.6.4.0",
+    "Date": "2027-01-02",
+    "TitleKorean": "임무 보상의 길과 카드",
+    "TitleEnglish": "Gil and cards from duty rewards",
+    "Korean": [
+      "임무 보상으로 길과 카드가 같은 순간에 들어와도 출처 모름이 아니라 임무 보너스로 나옵니다.",
+      "그 줄을 누르면 어떤 보너스가 얼마인지 봅니다."
+    ],
+    "English": [
+      "Gil and a card that arrive together as a duty reward are named as the duty bonus instead of an unknown source.",
+      "Click the line to see how much each bonus was."
+    ],
+    "OtherKorean": [
+      "새로 쌓이는 기록부터 적용됩니다."
+    ],
+    "OtherEnglish": [
+      "Applies to new records only."
+    ]
+  },
+  {
     "Version": "0.6.3.0",
     "Date": "2027-01-02",
     "TitleKorean": "업데이트 내역 창",
