@@ -6,7 +6,7 @@ using DuckbillLedger.Core.Ledger;
 /// <summary>When gil or points are the price of the person who was spoken to, when a card was sold, and when each stays unknown. Synthetic numbers only.</summary>
 internal static class ServicePaymentChecks
 {
-    private const long Second = 1000; private const ulong Self = 9976; private const uint Captain = 1003584, Porter = 1000136, Seller = 1010445, Opponent = 1010479;
+    private const long Second = 1000; private const ulong Self = 9976; private const uint Captain = 1003584, Porter = 1000136, Seller = 1010445, Opponent = 1010479, Teller = 1042654;
     private static readonly DateTimeOffset At = new(2027, 1, 2, 15, 23, 0, TimeSpan.Zero);
     private static readonly LedgerSession Session = new(Guid.NewGuid(), new(GameRegion.Korea, Self));
     private static readonly AssetKey Gil = ServicePrices.Gil, Points = ServicePrices.Points, Ifrit = new(AssetNamespace.Item, 9811), Other = new(AssetNamespace.Item, 9773);
@@ -14,7 +14,7 @@ internal static class ServicePaymentChecks
     {
         [Captain] = [new(FlowCause.PaidTravel, 40, 129), new(FlowCause.PaidTravel, 40, 135), new(FlowCause.PaidTravel, 80, 138)],
         [Porter] = [new(FlowCause.ChocoboPorter, 15), new(FlowCause.ChocoboPorter, 30), new(FlowCause.PaidTravel, 80, 148), new(FlowCause.ChocoboPorter, 90), new(FlowCause.PaidTravel, 90, 148)],
-        [Seller] = [new(FlowCause.LotteryTicket, 10)], [Opponent] = [new(FlowCause.CardMatch, 20)],
+        [Seller] = [new(FlowCause.LotteryTicket, 10)], [Opponent] = [new(FlowCause.CardMatch, 20)], [Teller] = [new(FlowCause.EventFee, 100)],
     };
     private static long made;
     private static ObservationId Next() => new(Session.Id, CauseLogContracts.LogSource, ++made);
@@ -73,7 +73,8 @@ internal static class ServicePaymentChecks
 
     private static void Payments(Action<bool, string> check)
     {
-        foreach (var (person, asset, price, cause) in new[] { (Captain, Gil, 80L, FlowCause.PaidTravel), (Captain, Gil, 40L, FlowCause.PaidTravel), (Porter, Gil, 15L, FlowCause.ChocoboPorter), (Porter, Gil, 80L, FlowCause.PaidTravel), (Seller, Points, 10L, FlowCause.LotteryTicket), (Opponent, Points, 20L, FlowCause.CardMatch) })
+        check(After(With(Teller), Own(Gil, 1000, 800)).IsEmpty && After(With(Teller), Own(Points, 1000, 900)).IsEmpty && After(With(0), Own(Gil, 1000, 900)).IsEmpty && After(With(Teller, 7000), Own(Gil, 1000, 900)).IsEmpty && After(With(Teller), Own(Gil, 1000, 1100)).IsEmpty, "Another amount, wallet or moment became the price of an event.");
+        foreach (var (person, asset, price, cause) in new[] { (Captain, Gil, 80L, FlowCause.PaidTravel), (Captain, Gil, 40L, FlowCause.PaidTravel), (Porter, Gil, 15L, FlowCause.ChocoboPorter), (Porter, Gil, 80L, FlowCause.PaidTravel), (Seller, Points, 10L, FlowCause.LotteryTicket), (Opponent, Points, 20L, FlowCause.CardMatch), (Teller, Gil, 100L, FlowCause.EventFee) })
         {
             var q = Own(asset, 1000, 1000 - price); var found = After(With(person), q);
             check(found is [var only] && only.Quantity == q && only.Proof is { Territory: 0 } proof && proof.Cause == cause && proof.Person == person && proof.Amount == price && ((IReadEvidence)proof).Explains == asset, "A listed price was not found: " + cause);
@@ -96,7 +97,7 @@ internal static class ServicePaymentChecks
         var good = After(With(Captain), sold)[0].Proof;
         check(!(good with { Cause = FlowCause.Teleport }).IsValid() && !(good with { Person = 0 }).IsValid() && !(good with { Amount = 0 }).IsValid() && !(good with { Cause = FlowCause.ChocoboPorter, Territory = 129 }).IsValid() &&
             !(good with { Amount = 41 }).Matches(sold) && !(good with { Territory = 129 }).Matches(sold) && !(good with { Cause = FlowCause.CardMatch }).Matches(sold) && !good.Matches(Own(Gil, 1000, 960)), "A false payment is valid.");
-        check(ServicePrices.Asset(FlowCause.Teleport) is null && Enum.GetValues<FlowCause>().Count(cause => ServicePrices.Asset(cause) is not null) == 5, "Another source became a service.");
+        check(ServicePrices.Asset(FlowCause.Teleport) is null && Enum.GetValues<FlowCause>().Count(cause => ServicePrices.Asset(cause) is not null) == 6, "Another source became a service.");
     }
 
     private static void Ways(Action<bool, string> check)

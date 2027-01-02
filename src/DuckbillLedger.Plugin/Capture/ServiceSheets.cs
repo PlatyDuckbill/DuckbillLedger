@@ -9,7 +9,7 @@ namespace DuckbillLedger.Plugin.Capture;
 /// <summary>What one person of the game data takes for a service. Only sheets are used here, so that a tool can check the same code against the installed game.</summary>
 internal static class ServiceSheets
 {
-    public static ImmutableArray<ServicePrice> Read(uint person, ExcelSheet<ENpcBase> people, ExcelSheet<Warp> ways, ExcelSheet<ChocoboTaxiStand> stands, ExcelSheet<MateriaGrade> grades, ExcelSheet<TripleTriad> matches)
+    public static ImmutableArray<ServicePrice> Read(uint person, ExcelSheet<ENpcBase> people, ExcelSheet<Warp> ways, ExcelSheet<ChocoboTaxiStand> stands, ExcelSheet<MateriaGrade> grades, ExcelSheet<TripleTriad> matches, ExcelSheet<CustomTalk> talks)
     {
         if (!people.TryGetRow(person, out var row)) return [];
         var found = ImmutableArray.CreateBuilder<ServicePrice>();
@@ -23,7 +23,9 @@ internal static class ServiceSheets
             else if (id == ShopOffers.PointCounter) found.Add(new(FlowCause.PointExchange, 0));
             else if (ways.TryGetRow(id, out var way)) { if (way.WarpCondition.ValueNullable is { Gil: > 0 } terms && way.TerritoryType.RowId > 0) found.Add(new(FlowCause.PaidTravel, terms.Gil, way.TerritoryType.RowId)); }
             else if (stands.TryGetRow(id, out var stand)) found.AddRange(stand.TargetLocations.Where(ride => ride.RowId != 0 && ride.ValueNullable is { Fare: > 0 }).Select(ride => new ServicePrice(FlowCause.ChocoboPorter, ride.Value.Fare)));
-            else if (matches.TryGetRow(id, out var match) && match.Fee > 0) found.Add(new(FlowCause.CardMatch, match.Fee));
+            else if (matches.TryGetRow(id, out var match)) { if (match.Fee > 0) found.Add(new(FlowCause.CardMatch, match.Fee)); }
+            else if (talks.TryGetRow(id, out var talk) && talk.Name.ExtractText().StartsWith(ServicePrices.EventTalk, StringComparison.Ordinal))
+                found.AddRange(talk.Script.Where(line => line.ScriptArg > 0 && line.ScriptInstruction.ExtractText() == ServicePrices.EventPrice).Select(line => new ServicePrice(FlowCause.EventFee, line.ScriptArg)));
         }
         return [.. found.Distinct()];
     }

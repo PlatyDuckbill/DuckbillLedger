@@ -136,7 +136,7 @@ internal sealed partial class MainWindow : Window
         FlowCause.MailSent => TextKey.CauseMailSent, FlowCause.MannequinPurchase => TextKey.CauseMannequinPurchase,
         FlowCause.ItemOpened => TextKey.CauseItemOpened, FlowCause.ItemAppraised => TextKey.CauseItemAppraised, FlowCause.MapDeciphered => TextKey.CauseMapDeciphered, FlowCause.EnemyDrop => TextKey.CauseEnemyDrop,
         FlowCause.CompanyItemPut => TextKey.CauseCompanyItemPut, FlowCause.CompanyItemTaken => TextKey.CauseCompanyItemTaken, FlowCause.FishCaught => TextKey.CauseFishCaught, FlowCause.PrizeWon => TextKey.CausePrizeWon,
-        FlowCause.CardSale => TextKey.CauseCardSale, FlowCause.PaidTravel => TextKey.CausePaidTravel, FlowCause.ChocoboPorter => TextKey.CauseChocoboPorter, FlowCause.MeldFee => TextKey.CauseMeldFee,
+        FlowCause.CardSale => TextKey.CauseCardSale, FlowCause.PaidTravel => TextKey.CausePaidTravel, FlowCause.ChocoboPorter => TextKey.CauseChocoboPorter, FlowCause.MeldFee => TextKey.CauseMeldFee, FlowCause.EventFee => TextKey.CauseEventFee,
         FlowCause.LotteryTicket => TextKey.CauseLotteryTicket, FlowCause.CardMatch => TextKey.CauseCardMatch, FlowCause.WeeklyLottery => TextKey.CauseWeeklyLottery, FlowCause.PointExchange => TextKey.CausePointExchange,
         _ => TextKey.Unclassified });
     private string AssetCaption(AssetKey asset, string saved, LedgerBrowserState s) => FormatAssetName(asset, Name(asset, saved, s));

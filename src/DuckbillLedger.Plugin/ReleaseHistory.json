@@ -1,5 +1,23 @@
 [
   {
+    "Version": "0.6.5.0",
+    "Date": "2027-01-02",
+    "TitleKorean": "행사에서 낸 길",
+    "TitleEnglish": "Gil paid at events",
+    "Korean": [
+      "새해 행사의 점괘 뽑기에 낸 길이 출처 모름이 아니라 행사 비용으로 나옵니다."
+    ],
+    "English": [
+      "Gil paid for a fortune at the new year event is shown as an event fee instead of an unknown source."
+    ],
+    "OtherKorean": [
+      "새로 쌓이는 기록부터 적용됩니다."
+    ],
+    "OtherEnglish": [
+      "Applies to new records only."
+    ]
+  },
+  {
     "Version": "0.6.4.0",
     "Date": "2027-01-02",
     "TitleKorean": "임무 보상의 길과 카드",

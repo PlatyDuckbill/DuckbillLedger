@@ -45,14 +45,16 @@ if (openMode)
 }
 if (serviceMode)
 {
-    var people = game.GetExcelSheet<ENpcBase>()!; var names = game.GetExcelSheet<ENpcResident>()!; var ways = game.GetExcelSheet<Warp>()!; var stands = game.GetExcelSheet<ChocoboTaxiStand>()!; var grades = game.GetExcelSheet<MateriaGrade>()!; var matches = game.GetExcelSheet<TripleTriad>()!;
+    var people = game.GetExcelSheet<ENpcBase>()!; var names = game.GetExcelSheet<ENpcResident>()!; var ways = game.GetExcelSheet<Warp>()!; var stands = game.GetExcelSheet<ChocoboTaxiStand>()!; var grades = game.GetExcelSheet<MateriaGrade>()!; var matches = game.GetExcelSheet<TripleTriad>()!; var talks = game.GetExcelSheet<CustomTalk>()!;
     string Name(uint id) => names.TryGetRow(id, out var row) ? row.Singular.ExtractText() : "";
-    ServicePrice[] Of(uint id) => [.. DuckbillLedger.Plugin.Capture.ServiceSheets.Read(id, people, ways, stands, grades, matches)];
+    ServicePrice[] Of(uint id) => [.. DuckbillLedger.Plugin.Capture.ServiceSheets.Read(id, people, ways, stands, grades, matches, talks)];
     var all = people.Select(row => (Id: row.RowId, Prices: Of(row.RowId))).Where(row => row.Prices.Length > 0).ToArray();
     // The captain with three ways of 40, the airship counter of one town, a porter who also sells a way, a melder, and the seller of the daily lottery.
     var right = Of(1003584) is { Length: 3 } captain && captain.All(price => price is { Cause: FlowCause.PaidTravel, Amount: 40, Territory: > 0 }) && Of(1000106).Contains(new(FlowCause.PaidTravel, 120, 130)) && Of(1000106).Contains(new(FlowCause.PaidTravel, 300, 963)) &&
         Of(1000136) is var both && both.Contains(new(FlowCause.PaidTravel, 80, 148)) && both.Contains(new(FlowCause.ChocoboPorter, 30)) && Of(1017619) is { Length: 12 } melder && melder.Contains(new(FlowCause.MeldFee, 2000)) && Of(1010445) is [{ Cause: FlowCause.LotteryTicket, Amount: 10 }] && Of(1001425).Length == 0 &&
-        Of(1010446) is [{ Cause: FlowCause.WeeklyLottery, Amount: 0 }] && ServicePrices.Lottery(Of(1010451)) == FlowCause.WeeklyLottery && ServicePrices.Lottery(Of(1010445)) == FlowCause.LotteryTicket && ServicePrices.SellsPoints(Of(1011038)) && all.Count(row => ServicePrices.Lottery(row.Prices) is not null) == 3 && all.Count(row => ServicePrices.SellsPoints(row.Prices)) == 1;
+        Of(1010446) is [{ Cause: FlowCause.WeeklyLottery, Amount: 0 }] && ServicePrices.Lottery(Of(1010451)) == FlowCause.WeeklyLottery && ServicePrices.Lottery(Of(1010445)) == FlowCause.LotteryTicket && ServicePrices.SellsPoints(Of(1011038)) && all.Count(row => ServicePrices.Lottery(row.Prices) is not null) == 3 && all.Count(row => ServicePrices.SellsPoints(row.Prices)) == 1 &&
+        // The fortune teller of the new year names the price in the talk. Every person with such a price has only that one.
+        Of(1042654) is [{ Cause: FlowCause.EventFee, Amount: 100, Territory: 0 }] && all.Where(row => row.Prices.Any(price => price.Cause == FlowCause.EventFee)).All(row => row.Prices.Length == 1);
     var unclear = all.Where(row => row.Prices.GroupBy(price => (ServicePrices.Asset(price.Cause), price.Amount)).Any(group => group.Select(price => price.Cause).Distinct().Count() > 1)).Select(row => $"{row.Id} {Name(row.Id)}").ToArray();
     var text = JsonSerializer.Serialize(new { People = all.Length, ByService = all.SelectMany(row => row.Prices.Select(price => price.Cause).Distinct()).GroupBy(cause => cause).ToDictionary(group => group.Key.ToString(), group => group.Count()), Known = right, SamePriceForTwoServices = unclear,
         Examples = all.Where((_, i) => i % Math.Max(1, all.Length / 20) == 0).Select(row => $"{row.Id} {Name(row.Id)}: {string.Join(", ", row.Prices.Select(price => $"{price.Cause} {price.Amount}{(price.Territory > 0 ? " > " + price.Territory : "")}"))}").ToArray() }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });

@@ -17,7 +17,7 @@ internal sealed class GameServicePrices(IDataManager data, IPluginLog log)
     {
         if (people.ContainsKey(person)) return;
         if (people.Count >= 512) people.Clear();
-        people.Add(person, Task.Run(() => ServiceSheets.Read(person, data.GetExcelSheet<ENpcBase>(), data.GetExcelSheet<Warp>(), data.GetExcelSheet<ChocoboTaxiStand>(), data.GetExcelSheet<MateriaGrade>(), data.GetExcelSheet<TripleTriad>())));
+        people.Add(person, Task.Run(() => ServiceSheets.Read(person, data.GetExcelSheet<ENpcBase>(), data.GetExcelSheet<Warp>(), data.GetExcelSheet<ChocoboTaxiStand>(), data.GetExcelSheet<MateriaGrade>(), data.GetExcelSheet<TripleTriad>(), data.GetExcelSheet<CustomTalk>())));
     }
 
     /// <returns>Null while it is being read.</returns>

@@ -1013,6 +1013,7 @@
   <data name="CausePaidTravel" xml:space="preserve"><value>Travel fare</value></data>
   <data name="CauseChocoboPorter" xml:space="preserve"><value>Chocobo porter</value></data>
   <data name="CauseMeldFee" xml:space="preserve"><value>Melding fee</value></data>
+  <data name="CauseEventFee" xml:space="preserve"><value>Event fee</value></data>
   <data name="CauseLotteryTicket" xml:space="preserve"><value>Mini Cactpot</value></data>
   <data name="CauseCardMatch" xml:space="preserve"><value>Triple Triad match</value></data>
   <data name="CardSaleNote" xml:space="preserve"><value>The card and the points you received are exactly what the game gives for it, so this is a card sale.</value></data>

@@ -10,6 +10,8 @@ public static class ServicePrices
 {
     /// <summary>The handlers of the game data by which a person melds materia and sells the daily lottery tickets.</summary>
     public const uint Melding = 0xB0165, DailyLottery = 0x250000, WeeklySale = 0x260000, WeeklyPrize = 0x260001;
+    /// <summary>A talk of a seasonal event states its price in its own data, under this name. Other talks use the word for something else.</summary>
+    public const string EventTalk = "Fes", EventPrice = "LOC_PRICE";
     /// <summary>The one price that no table names. It was seen in the game.</summary>
     public const long LotteryTicket = 10;
     public static readonly AssetKey Gil = new(AssetNamespace.Item, 1), Points = new(AssetNamespace.Item, 29);
@@ -17,7 +19,7 @@ public static class ServicePrices
     /// <summary>What is paid with. Null: not a service of a person.</summary>
     public static AssetKey? Asset(FlowCause cause) => cause switch
     {
-        FlowCause.PaidTravel or FlowCause.ChocoboPorter or FlowCause.MeldFee => Gil,
+        FlowCause.PaidTravel or FlowCause.ChocoboPorter or FlowCause.MeldFee or FlowCause.EventFee => Gil,
         FlowCause.LotteryTicket or FlowCause.CardMatch => Points, _ => null,
     };
 
@@ -33,7 +35,7 @@ public static class ServicePrices
 }
 
 /// <summary>Gil or Gold Saucer points that left the wallet and are exactly what the person takes with whom the character was talking:
-/// a paid way, a ride, melding, a lottery ticket or a card match. The game does not say it, so this stays estimated.</summary>
+/// a paid way, a ride, melding, a seasonal event, a lottery ticket or a card match. The game does not say it, so this stays estimated.</summary>
 public sealed record ServicePayment(ObservationId Id, Guid Receipt, FlowCause Cause, uint Person, long Amount, uint Territory, string Quantity, DateTimeOffset ObservedAt, long MonotonicTicks) : IReadEvidence
 {
     public const string Contract = "service-payment/v1", Version = "quantity-service-payment/v1";

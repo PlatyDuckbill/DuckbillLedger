@@ -63,7 +63,7 @@ internal static class LedgerSymbols
         FlowCause.RetainerTransfer or FlowCause.RetainerItem => (Symbol.Retainer, Own), FlowCause.SaddlebagItem => (Symbol.Chocobo, Own),
         FlowCause.CompanyChestPut or FlowCause.CompanyChestTaken or FlowCause.CompanyItemPut or FlowCause.CompanyItemTaken => (Symbol.Company, Service),
         FlowCause.CardSale => (Symbol.Cards, Shop), FlowCause.PaidTravel => (Symbol.Ship, Service), FlowCause.ChocoboPorter => (Symbol.Chocobo, Service), FlowCause.MeldFee => (Symbol.Gem, Service),
-        FlowCause.LotteryTicket or FlowCause.WeeklyLottery => (Symbol.Ticket, World), FlowCause.PointExchange => (Symbol.Exchange, Shop), FlowCause.CardMatch => (Symbol.Cards, World),
+        FlowCause.LotteryTicket or FlowCause.WeeklyLottery or FlowCause.EventFee => (Symbol.Ticket, World), FlowCause.PointExchange => (Symbol.Exchange, Shop), FlowCause.CardMatch => (Symbol.Cards, World),
         _ => Unknown
     };
 }

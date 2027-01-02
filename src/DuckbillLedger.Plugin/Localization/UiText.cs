@@ -222,7 +222,7 @@ internal enum TextKey
     CauseCurrencyObtained, ExchangedWith,
     CauseQuestGil, CauseServerBonus, CauseCompanyChestPut, CauseCompanyChestTaken, CauseDonation, CauseRepairReward, CauseReceived, CauseGilSpent, CauseMailSent, CauseMannequinPurchase, TradedBoth, RecordQuest, QuestNote, CompanyChestNote,
     TradeNote, TradeItemNote, LearnedNote, UsedNote,
-    CauseCardSale, CausePaidTravel, CauseChocoboPorter, CauseMeldFee, CauseLotteryTicket, CauseCardMatch, CardSaleNote, CardPointsNote, ServiceNote, LotteryNote,
+    CauseCardSale, CausePaidTravel, CauseChocoboPorter, CauseMeldFee, CauseEventFee, CauseLotteryTicket, CauseCardMatch, CardSaleNote, CardPointsNote, ServiceNote, LotteryNote,
     CauseWeeklyLottery, CausePointExchange, PrizeNote, WeeklyNote, PointExchangeNote, PointArrivalNote,
     PeriodThisSession, CompareSession, RecordsHideMoves, RecordsHideMovesNotice, RecordsOnlyMoves, RecordTimes, RecordRepeatOpen, ServerBarSetting, ServerBarNotice, ServerBarOff, ServerBarOpen,
     BalanceWithRetainers, BalanceOwnOnly, BalanceRetainersNotice, BalanceRetainersUnknown, BalanceParts,
